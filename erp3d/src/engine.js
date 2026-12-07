@@ -1334,6 +1334,10 @@ function modernTouches(id, c) {
   if (!_poolTex) { const cv = document.createElement('canvas'); cv.width = cv.height = 128; const g = cv.getContext('2d'); const gr = g.createRadialGradient(64, 64, 0, 64, 64, 64); gr.addColorStop(0, 'rgba(255,214,150,0.9)'); gr.addColorStop(1, 'rgba(255,214,150,0)'); g.fillStyle = gr; g.fillRect(0, 0, 128, 128); _poolTex = new THREE.CanvasTexture(cv); _poolTex.colorSpace = THREE.SRGBColorSpace; }
   const pool = new THREE.Mesh(new THREE.PlaneGeometry(2.4, 2.4), new THREE.MeshBasicMaterial({ map: _poolTex, transparent: true, opacity: 0.32, depthWrite: false, blending: THREE.AdditiveBlending }));
   pool.rotation.x = -Math.PI / 2; pool.position.set(lx + 0.3, 0.02, lz); c.add(pool);
+  { /* coin détente : tapis design à bordure, pouf feutre */
+    const rg = [0x2f6f7a, 0x8a5a44, 0x3b4a5c, 0x6b7f4a][id.length % 4];
+    box(c, 1.75, 0.014, 1.25, rg, lx + 0.32, 0, lz + 0.05, { r: 0.006, cast: false, roughness: 1 }); box(c, 1.55, 0.016, 1.05, mat(0xf0eadc, { roughness: 1 }), lx + 0.32, 0, lz + 0.05, { r: 0.004, cast: false }); box(c, 1.47, 0.018, 0.97, rg, lx + 0.32, 0, lz + 0.05, { r: 0.004, cast: false, roughness: 1 });
+    cyl(c, 0.2, 0.22, 0.34, mat(0xe8dfd0, { roughness: 1 }), lx + 0.05, 0.02, lz + 0.5, 20); cyl(c, 0.2, 0.2, 0.025, mat(0xc9785a, { roughness: 0.9 }), lx + 0.05, 0.36, lz + 0.5, 20); }
   const tx = lx + 0.62, tz = lz + 0.05, wood = mat(0xd8c3a0, { roughness: 0.5 });
   cyl(c, 0.27, 0.27, 0.03, wood, tx, 0.5, tz, 28); cyl(c, 0.018, 0.018, 0.5, metal, tx, 0, tz, 8); cyl(c, 0.16, 0.16, 0.02, metal, tx, 0, tz, 20);
   cyl(c, 0.045, 0.055, 0.17, mat(0xf2efe8, { roughness: 0.3 }), tx, 0.53, tz, 14);
