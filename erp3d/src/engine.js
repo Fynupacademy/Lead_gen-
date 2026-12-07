@@ -1028,6 +1028,7 @@ const FLOORS = {
   facturation: () => new THREE.MeshStandardMaterial({ map: TEX.carpet('#b8a898', 5, 5), roughness: 1 }),
   direction: () => new THREE.MeshStandardMaterial({ map: TEX.concrete(2.4, 2.4), color: 0x6b7782, roughness: 0.28, metalness: 0.1 }),
 };
+if (!LITE) for (const k of ['ventes', 'direction']) { const f = FLOORS[k]; FLOORS[k] = () => { const m = f(); m.envMapIntensity = 1.6; m.roughness = Math.min(m.roughness, 0.18); return m; }; } /* mode complet : sols brillants qui reflètent l'environnement */
 if (SX.bakery) FLOORS.planning = FLOORS.ventes;
 if (SX.shop) FLOORS.ventes = () => new THREE.MeshStandardMaterial({ map: ctex(256, 256, (g, w) => { for (let i = 0; i < 2; i++) for (let j = 0; j < 2; j++) { g.fillStyle = (i + j) % 2 ? '#d9b08a' : '#f1e6cf'; g.fillRect(i * w / 2, j * w / 2, w / 2, w / 2); } g.strokeStyle = 'rgba(120,90,60,.25)'; g.lineWidth = 2; g.strokeRect(0, 0, w, w); }, [6, 6]), roughness: 0.32 });
 function wallWindow(c, x, y, z, w, h, ry) {
