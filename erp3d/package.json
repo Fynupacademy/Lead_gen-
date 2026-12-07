@@ -1,0 +1,3 @@
+{ "name": "erp3d-maquette", "private": true, "version": "1.0.0", "description": "Maquette ERP 3D FynUp (three.js 0.170, un seul HTML par secteur)",
+  "scripts": { "build:all": "for s in general service boulangerie boutique; do ./build_sector.sh $s; done" },
+  "dependencies": { "three": "0.170.0" }, "devDependencies": { "esbuild": "^0.25.0" } }

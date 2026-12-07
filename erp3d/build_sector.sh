@@ -1,0 +1,22 @@
+#!/bin/bash
+# usage: ./build_sector.sh general|service|boulangerie|boutique   -> dist/erp-3d-<secteur>.html (général : erp-3d-fynup.html)
+set -e
+SEC=${1:-general}
+cd "$(dirname "$0")"
+mkdir -p dist
+cat src/head.js src/engine.js src/tail.js > src/_entry.js
+npx esbuild src/_entry.js --bundle --minify --format=iife --target=es2020 --loader:.glb=dataurl --define:__SECTOR__="\"$SEC\"" --outfile=dist/app_$SEC.js --log-level=warning
+SEC=$SEC python3 - <<'PY'
+import base64,os
+sec=os.environ['SEC']
+titles={'general':'FynUp Consulting · Vision ERP 3D (démo)','service':'Services · Maquette 3D','boulangerie':'Boulangerie · Maquette 3D','boutique':'Boulangerie · Maquette 3D'}
+t=open('src/template.html',encoding='utf-8').read().replace('FynUp Consulting · Vision ERP 3D (démo)',titles[sec])
+a=open(f'dist/app_{sec}.js',encoding='utf-8').read().replace('</script','<\\/script')
+pre=''
+p='logo/logo.png'
+if os.path.exists(p):
+    pre='window.__LOGO="data:image/png;base64,'+base64.b64encode(open(p,'rb').read()).decode()+'";'
+out={'general':'dist/erp-3d-fynup.html'}.get(sec,f'dist/erp-3d-{sec}.html')
+open(out,'w',encoding='utf-8').write(t.replace('/*APP*/',pre+a))
+print(out, os.path.getsize(out)//1024,'Ko')
+PY

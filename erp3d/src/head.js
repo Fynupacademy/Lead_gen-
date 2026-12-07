@@ -1,0 +1,260 @@
+import * as THREE from 'three';
+import { OrbitControls } from 'three/examples/jsm/controls/OrbitControls.js';
+import { EffectComposer } from 'three/examples/jsm/postprocessing/EffectComposer.js';
+import { RenderPass } from 'three/examples/jsm/postprocessing/RenderPass.js';
+import { UnrealBloomPass } from 'three/examples/jsm/postprocessing/UnrealBloomPass.js';
+import { OutputPass } from 'three/examples/jsm/postprocessing/OutputPass.js';
+import { RoundedBoxGeometry } from 'three/examples/jsm/geometries/RoundedBoxGeometry.js';
+import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
+import DESK_URL from '../assets/desk.glb';
+import CRANE_URL from '../assets/crane.glb';
+import CAR_URL from '../assets/hf/voiture1_web.glb';
+import TREE2_URL from '../assets/opt/arbre.glb';
+import TOWER_URL from '../assets/opt/tour.glb';
+import CB4 from '../assets/city/b4.glb';
+import CB14 from '../assets/city/b14.glb';
+import CB16 from '../assets/city/b16.glb';
+import CB20 from '../assets/city/b20.glb';
+import CB23 from '../assets/city/b23.glb';
+import CB26 from '../assets/city/b26.glb';
+import CB27 from '../assets/city/b27.glb';
+import CB51 from '../assets/city/b51.glb';
+import AC_trash from '../assets/acc/acc_trash.glb';
+import AC_fountain from '../assets/acc/acc_fountain.glb';
+import VEH_EXC from '../assets/veh/excavator.glb';
+import VEH_DUMP from '../assets/veh/dump-truck.glb';
+import VEH_MIX from '../assets/veh/mixer-truck.glb';
+import PPL_BM from '../assets/ppl/business-man.glb';
+import PPL_BW from '../assets/ppl/business-woman.glb';
+import PPL_CM from '../assets/ppl/casual-man.glb';
+import PPL_CW from '../assets/ppl/casual-woman.glb';
+import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
+import { clone as skClone } from 'three/examples/jsm/utils/SkeletonUtils.js';
+import AC_cone from '../assets/acc/acc_cone.glb';
+import AC_barrier from '../assets/acc/acc_barrier.glb';
+import AC_solar from '../assets/acc/acc_solar.glb';
+import AC_couchA from '../assets/acc/acc_couchA.glb';
+import AC_plant2 from '../assets/acc/acc_plant2.glb';
+import AC_plant3 from '../assets/acc/acc_plant3.glb';
+import AC_forklift from '../assets/acc/acc_forklift.glb';
+import AC_cooler from '../assets/acc/acc_cooler.glb';
+import AC_vending from '../assets/acc/acc_vending.glb';
+import AC_printer from '../assets/acc/acc_printer.glb';
+import AC_box1 from '../assets/acc/acc_box1.glb';
+import AC_box2 from '../assets/acc/acc_box2.glb';
+import AC_box3 from '../assets/acc/acc_box3.glb';
+import AC_shelves from '../assets/acc/acc_shelves.glb';
+import AC_mailbox from '../assets/acc/acc_mailbox.glb';
+import AC_palletB from '../assets/acc/acc_palletB.glb';
+import AC_coffee from '../assets/acc/acc_coffee.glb';
+import { RoomEnvironment } from 'three/examples/jsm/environments/RoomEnvironment.js';
+
+/* =====================================================================
+   FynUp+ CONSULTING · Entreprise 3D
+   Démo : données fictives. Prête à lire une table Supabase (kpi_3d).
+   ===================================================================== */
+
+/* ============================== SECTEUR (même moteur, vocabulaire et chiffres par métier) ============================== */
+const SECTOR = (typeof __SECTOR__ !== 'undefined') ? __SECTOR__ : 'general';
+const SECTORS = {
+  general: {},
+  service: {
+    company: 'Services', trade: true, brand: { name: 'Services', sub: '' },
+    title: 'Entreprise de services',
+    sites: ['Chantier Les Prés', 'Chantier Route du Lac', 'Chantier Centre-ville'],
+    depts: { ventes: { name: 'Ventes & accueil' }, devis: { name: 'Devis' }, planning: { name: 'Planning des interventions', short: 'Planning' }, stock: { name: 'Stock matériel', short: 'Stock' } },
+    data: {
+      ventes: { ca_mois: 38600, objectif: 45000, demandes: 9 },
+      devis: { envoyes: 14, acceptes: 6, en_attente: 5 },
+      planning: { interventions: 18, retards: 1, capacite: 86 },
+      stock: { niveau: 58, articles_bas: 2 },
+      facturation: { impayes: 1700, retards: 2 },
+      direction: { marge: 33, tresorerie: 21400 },
+      site1: { avancement: 80, retard_jours: 0 },
+      site2: { avancement: 45, retard_jours: 1 },
+      site3: { avancement: 92, retard_jours: 0 },
+    },
+  },
+  boulangerie: {
+    company: 'Boulangerie', brand: { name: 'Boulangerie', sub: 'PÂTISSERIE' },
+    title: 'Boulangerie-pâtisserie',
+    noSites: true, bakery: true,
+    depts: {
+      ventes: { name: 'Boutique & caisse', short: 'Boutique' },
+      devis: { name: 'Commandes spéciales', short: 'Commandes' },
+      planning: { name: 'Production & fournées', short: 'Production' },
+      stock: { name: 'Matières premières', short: 'Matières' },
+    },
+    kDevis: 'Commandes confirmées', bDevis: 'Cmdes', bStock: 'Matières', bCa: 'CA',
+    data: {
+      ventes: { ca_mois: 38600, objectif: 45000, demandes: 12 },
+      devis: { envoyes: 16, acceptes: 11, en_attente: 3 },
+      planning: { interventions: 42, retards: 1, capacite: 78 },
+      stock: { niveau: 61, articles_bas: 2 },
+      facturation: { impayes: 1800, retards: 2 },
+      direction: { marge: 31, tresorerie: 14500 },
+      site1: { avancement: 0, retard_jours: 0 }, site2: { avancement: 0, retard_jours: 0 }, site3: { avancement: 0, retard_jours: 0 },
+    },
+    ev: { demande: 'Nouvelle commande en ligne', devisEnv: 'Commande spéciale reçue', devisAcc: 'Commande confirmée', stockOut: 'Sortie de farine et beurre pour la production', delay: 'Fournée décalée', catch: 'Fournée rattrapée' },
+    logic: {
+      ventes: { rows: (s) => [['CA du mois', chf(s.ca_mois)], ['Objectif', chf(s.objectif)], ['Objectif atteint', pct(s.ca_mois, s.objectif) + ' %', pct(s.ca_mois, s.objectif)], ['Commandes en ligne', String(s.demandes)]],
+        todo: { ok: 'Objectif en bonne voie. Rien à traiter.', warn: 'Pousser les produits du jour pour combler l\'écart.', bad: 'Écart important : revoir l\'assortiment et les horaires de vitrine.' } },
+      devis: { sub: (s) => `${s.acceptes}/${s.envoyes} confirmées · ${s.en_attente} en attente`,
+        rows: (s) => [['Commandes reçues', String(s.envoyes)], ['Commandes confirmées', String(s.acceptes)], ['En attente du client', String(s.en_attente)], ['Taux de confirmation', pct(s.acceptes, s.envoyes) + ' %', pct(s.acceptes, s.envoyes)]],
+        todo: { ok: 'Bon taux de confirmation.', warn: 'Appeler les clients qui n\'ont pas confirmé.', bad: 'Revoir les délais et les prix des commandes perdues.' } },
+      planning: { sub: (s) => `${s.interventions} fournées · ${s.retards} retard${s.retards > 1 ? 's' : ''}`,
+        rows: (s) => [['Fournées (semaine)', String(s.interventions)], ['Retards de production', String(s.retards)], ['Capacité des fours', s.capacite + ' %', s.capacite]],
+        todo: { ok: 'Production tenue.', warn: 'Un retard : prévenir la boutique avant l\'ouverture.', bad: 'Plusieurs retards : réorganiser les fournées.' } },
+      stock: { sub: (s) => `Niveau ${s.niveau} % · ${s.articles_bas} matière${s.articles_bas > 1 ? 's' : ''} basse${s.articles_bas > 1 ? 's' : ''}`,
+        rows: (s) => [['Niveau global', s.niveau + ' %', s.niveau], ['Matières sous le seuil', String(s.articles_bas)]],
+        todo: { ok: 'Matières premières suffisantes.', warn: 'Préparer la commande de farine, beurre, œufs.', bad: 'Commande urgente à valider.' } },
+      facturation: { rows: (s) => [['Montant impayé', chf(s.impayes)], ['Factures en retard (clients pro)', String(s.retards)]] },
+    },
+  },
+};
+/* boutique : mêmes données et même métier que la boulangerie, mais bâtiment de commerce, vente devant, laboratoire et bureaux derrière */
+SECTORS.boutique = Object.assign({}, SECTORS.boulangerie, {
+  shop: true, cityK: 0.5,
+  depts: Object.assign({}, SECTORS.boulangerie.depts, {
+    devis: { name: 'Commandes spéciales', short: 'Commandes', x: -10, z: 5 },
+    facturation: { name: 'Administration', short: 'Admin', x: -10, z: -5 },
+    planning: { name: 'Laboratoire & fournées', short: 'Laboratoire' },
+  }),
+});
+const SX = SECTORS[SECTOR] || {};
+
+const CONFIG = {
+  company: SX.company || 'FynUp Consulting',
+  mode: 'demo', // 'demo' | 'supabase'
+  supabase: { url: '', anonKey: '', table: 'kpi_3d', refreshMs: 15000 },
+};
+const REDUCED = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
+try {
+  const saved = JSON.parse(localStorage.getItem('erp3d_cfg') || 'null');
+  if (saved && saved.url) {
+    Object.assign(CONFIG.supabase, { url: saved.url, anonKey: saved.anonKey, table: saved.table || 'kpi_3d' });
+    if (saved.active) CONFIG.mode = 'supabase';
+  }
+} catch (e) { /* stockage indisponible : on reste en démo */ }
+
+const $ = (s) => document.querySelector(s);
+const SC = { ok: 0x2fbf71, warn: 0xf5a524, bad: 0xe5484d };
+const SCSS = { ok: '#2fbf71', warn: '#f5a524', bad: '#e5484d' };
+const STXT = { ok: 'OK', warn: 'À surveiller', bad: 'Urgent' };
+const FONT = '"Fira Sans",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif';
+
+
+/* ============================== DONNÉES ============================== */
+const DEMO0 = () => SX.data ? JSON.parse(JSON.stringify(SX.data)) : ({
+  ventes: { ca_mois: 41200, objectif: 50000, demandes: 7 },
+  devis: { envoyes: 12, acceptes: 4, en_attente: 5 },
+  planning: { interventions: 14, retards: 1, capacite: 82 },
+  stock: { niveau: 34, articles_bas: 3 },
+  facturation: { impayes: 2400, retards: 3 },
+  direction: { marge: 31, tresorerie: 18200 },
+  site1: { avancement: 72, retard_jours: 0 },
+  site2: { avancement: 35, retard_jours: 2 },
+  site3: { avancement: 90, retard_jours: 0 },
+});
+const EMPTY = () => ({
+  ventes: { ca_mois: 0, objectif: 1, demandes: 0 },
+  devis: { envoyes: 0, acceptes: 0, en_attente: 0 },
+  planning: { interventions: 0, retards: 0, capacite: 0 },
+  stock: { niveau: 0, articles_bas: 0 },
+  facturation: { impayes: 0, retards: 0 },
+  direction: { marge: 0, tresorerie: 0 },
+  site1: { avancement: 0, retard_jours: 0 },
+  site2: { avancement: 0, retard_jours: 0 },
+  site3: { avancement: 0, retard_jours: 0 },
+});
+let S = DEMO0();
+
+const nf = new Intl.NumberFormat('fr-CH');
+const chf = (v) => nf.format(Math.round(v)) + ' CHF';
+const pct = (a, b) => (b ? Math.round((a / b) * 100) : 0);
+
+const DEPTS = {
+  ventes: { name: 'Ventes & accueil', short: 'Ventes', x: 0, z: 5, tile: 0xd3ecdb, icon: 'store' },
+  devis: { name: 'Devis', short: 'Devis', x: -10, z: -5, tile: 0xd0e6ef, icon: 'file' },
+  planning: { name: 'Planning', short: 'Planning', x: 0, z: -5, tile: 0xdde2f2, icon: 'cal' },
+  stock: { name: 'Stock', short: 'Stock', x: 10, z: -5, tile: 0xefe2cc, icon: 'box' },
+  facturation: { name: 'Facturation', short: 'Facturation', x: -10, z: 5, tile: 0xf5dfd3, icon: 'receipt' },
+  direction: { name: 'Direction', short: 'Direction', x: 10, z: 5, tile: 0xe0daf0, icon: 'chart' },
+};
+const SITES = SX.noSites ? [] : [
+  { id: 'site1', name: (SX.sites || [])[0] || 'Chantier Les Prés', x: 42, z: -6 },
+  { id: 'site2', name: (SX.sites || [])[1] || 'Chantier Route du Lac', x: -42, z: 4 },
+  { id: 'site3', name: (SX.sites || [])[2] || 'Chantier Centre-ville', x: 15.5, z: 35 },
+];
+if (SX.depts) for (const k in SX.depts) Object.assign(DEPTS[k], SX.depts[k]);
+
+const LOGIC = {
+  ventes: {
+    status: (s) => { const r = s.ca_mois / s.objectif; return r >= 0.8 ? 'ok' : r >= 0.6 ? 'warn' : 'bad'; },
+    sub: (s) => `${pct(s.ca_mois, s.objectif)} % de l'objectif`,
+    rows: (s) => [
+      ['CA du mois', chf(s.ca_mois)], ['Objectif', chf(s.objectif)],
+      ['Objectif atteint', pct(s.ca_mois, s.objectif) + ' %', pct(s.ca_mois, s.objectif)],
+      ['Nouvelles demandes', String(s.demandes)],
+    ],
+    todo: { ok: 'Objectif en bonne voie. Rien à traiter.', warn: 'Relancer les demandes en attente pour combler l\'écart.', bad: 'Écart important : revoir le plan d\'action cette semaine.' },
+  },
+  devis: {
+    status: (s) => { const r = s.envoyes ? s.acceptes / s.envoyes : 1; return r >= 0.4 ? 'ok' : r >= 0.25 ? 'warn' : 'bad'; },
+    sub: (s) => `${s.acceptes}/${s.envoyes} acceptés · ${s.en_attente} en attente`,
+    rows: (s) => [
+      ['Devis envoyés', String(s.envoyes)], ['Devis acceptés', String(s.acceptes)], ['En attente de réponse', String(s.en_attente)],
+      ['Taux d\'acceptation', pct(s.acceptes, s.envoyes) + ' %', pct(s.acceptes, s.envoyes)],
+    ],
+    todo: { ok: 'Bon taux d\'acceptation.', warn: 'Relancer les devis sans réponse (à valider avant envoi).', bad: 'Revoir les prix et les délais des devis refusés.' },
+  },
+  planning: {
+    status: (s) => (s.retards === 0 ? 'ok' : s.retards <= 2 ? 'warn' : 'bad'),
+    sub: (s) => `${s.interventions} interventions · ${s.retards} retard${s.retards > 1 ? 's' : ''}`,
+    rows: (s) => [
+      ['Interventions (semaine)', String(s.interventions)], ['Retards', String(s.retards)],
+      ['Capacité utilisée', s.capacite + ' %', s.capacite],
+    ],
+    todo: { ok: 'Planning tenu.', warn: 'Un retard : prévenir le client concerné.', bad: 'Plusieurs retards : réorganiser les interventions.' },
+  },
+  stock: {
+    status: (s) => (s.niveau >= 50 ? 'ok' : s.niveau >= 25 ? 'warn' : 'bad'),
+    sub: (s) => `Niveau ${s.niveau} % · ${s.articles_bas} article${s.articles_bas > 1 ? 's' : ''} bas`,
+    rows: (s) => [['Niveau global', s.niveau + ' %', s.niveau], ['Articles sous le seuil', String(s.articles_bas)]],
+    todo: { ok: 'Stock suffisant.', warn: 'Préparer une commande fournisseur.', bad: 'Commande urgente à valider.' },
+  },
+  facturation: {
+    status: (s) => (s.impayes < 1000 ? 'ok' : s.impayes < 2000 ? 'warn' : 'bad'),
+    sub: (s) => `${chf(s.impayes)} impayés`,
+    rows: (s) => [['Montant impayé', chf(s.impayes)], ['Factures en retard', String(s.retards)]],
+    todo: { ok: 'Aucun retard de paiement notable.', warn: 'Préparer les rappels.', bad: 'Rappels à valider aujourd\'hui.' },
+  },
+  direction: {
+    status: (s) => (s.marge >= 30 ? 'ok' : s.marge >= 20 ? 'warn' : 'bad'),
+    sub: (s) => `Marge ${s.marge} % · Trésorerie ${chf(s.tresorerie)}`,
+    rows: (s) => [['Marge', s.marge + ' %', Math.min(100, s.marge * 2.5)], ['Trésorerie', chf(s.tresorerie)]],
+    todo: { ok: 'Marge saine.', warn: 'Surveiller la marge ce mois-ci.', bad: 'Marge sous le seuil : revoir les coûts.' },
+  },
+};
+if (SX.logic) for (const k in SX.logic) Object.assign(LOGIC[k], SX.logic[k]);
+const siteStatus = (s) => (s.retard_jours === 0 ? 'ok' : s.retard_jours <= 3 ? 'warn' : 'bad');
+
+/* ============================== ICÔNES (SVG) ============================== */
+const ICONS = {
+  grid: '<rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/>',
+  store: '<path d="M3 9l2-5h14l2 5"/><path d="M4 9v11h16V9"/><path d="M9 20v-6h6v6"/>',
+  file: '<path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5M9 13h6M9 17h6"/>',
+  cal: '<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M8 3v4M16 3v4M3 10h18"/>',
+  box: '<path d="M21 8l-9-5-9 5v8l9 5 9-5z"/><path d="M3 8l9 5 9-5M12 13v8"/>',
+  receipt: '<path d="M6 3h12v18l-3-2-3 2-3-2-3 2z"/><path d="M9 8h6M9 12h6"/>',
+  chart: '<path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/>',
+  pin: '<path d="M12 21s-7-6.2-7-11a7 7 0 0 1 14 0c0 4.8-7 11-7 11z"/><circle cx="12" cy="10" r="2.5"/>',
+  ok: '<circle cx="12" cy="12" r="9"/><path d="M8 12.5l3 3 5-6"/>',
+  warn: '<path d="M12 3l10 18H2z"/><path d="M12 10v5M12 18h.01"/>',
+  bad: '<path d="M8 2h8l6 6v8l-6 6H8l-6-6V8z"/><path d="M12 7v6M12 16.5h.01"/>',
+  x: '<path d="M6 6l12 12M18 6L6 18"/>',
+};
+const svg = (n, cls = 'i') => `<svg class="${cls}" viewBox="0 0 24 24" aria-hidden="true">${ICONS[n]}</svg>`;
+
+
+const ACC_URLS = { trash: AC_trash, fountain: AC_fountain, cone: AC_cone, barrier: AC_barrier, solar: AC_solar, couchA: AC_couchA, plant2: AC_plant2, plant3: AC_plant3, forklift: AC_forklift, cooler: AC_cooler, vending: AC_vending, printer: AC_printer, box1: AC_box1, box2: AC_box2, box3: AC_box3, shelves: AC_shelves, mailbox: AC_mailbox, palletB: AC_palletB, coffee: AC_coffee };
