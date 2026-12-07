@@ -9,7 +9,6 @@ import { ShaderPass } from 'three/examples/jsm/postprocessing/ShaderPass.js';
 import { RoundedBoxGeometry } from 'three/examples/jsm/geometries/RoundedBoxGeometry.js';
 import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
 import DESK_URL from '../assets/desk.glb';
-import CRANE_URL from '../assets/crane.glb';
 import CAR_URL from '../assets/hf/voiture1_web.glb';
 import TREE2_URL from '../assets/opt/arbre.glb';
 import TOWER_URL from '../assets/opt/tour.glb';
@@ -23,9 +22,6 @@ import CB27 from '../assets/city/b27.glb';
 import CB51 from '../assets/city/b51.glb';
 import AC_trash from '../assets/acc/acc_trash.glb';
 import AC_fountain from '../assets/acc/acc_fountain.glb';
-import VEH_EXC from '../assets/veh/excavator.glb';
-import VEH_DUMP from '../assets/veh/dump-truck.glb';
-import VEH_MIX from '../assets/veh/mixer-truck.glb';
 import PPL_BM from '../assets/ppl/business-man.glb';
 import AV_W1 from '../assets/tripo/av_w1.glb';
 import AV_M from '../assets/tripo/av_m.glb';
@@ -176,7 +172,7 @@ const DEPTS = {
   facturation: { name: 'Facturation', short: 'Facturation', x: -10, z: 5, tile: 0xf5dfd3, icon: 'receipt' },
   direction: { name: 'Direction', short: 'Direction', x: 10, z: 5, tile: 0xe0daf0, icon: 'chart' },
 };
-const SITES = SX.noSites ? [] : [
+const SITES = true ? [] : [
   { id: 'site1', name: (SX.sites || [])[0] || 'Chantier Les Prés', x: 42, z: -6 },
   { id: 'site2', name: (SX.sites || [])[1] || 'Chantier Route du Lac', x: -42, z: 4 },
   { id: 'site3', name: (SX.sites || [])[2] || 'Chantier Centre-ville', x: 15.5, z: 35 },

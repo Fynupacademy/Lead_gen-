@@ -1912,7 +1912,7 @@ function recolorGLB(src, fn) {
   const tx = new THREE.CanvasTexture(cv); tx.flipY = false; tx.colorSpace = THREE.SRGBColorSpace; tx.anisotropy = 8; tx.wrapS = bm.map.wrapS; tx.wrapT = bm.map.wrapT;
   const m = bm.clone(); m.map = tx; const g = src.clone(true); g.traverse((o) => { if (o.isMesh) o.material = m; }); return g;
 }
-Promise.all([loadGLB(TREE2_URL), loadGLB(CAR_URL), Promise.resolve(null), loadGLB(CRANE_URL)]).then(([tr, car, vn, cr]) => {
+Promise.all([loadGLB(TREE2_URL), loadGLB(CAR_URL), Promise.resolve(null), Promise.resolve(null)]).then(([tr, car, vn, cr]) => {
   if (tr) {
     prepGLB(tr, 0.5);
     const TREE_BB = new THREE.Box3(); tr.traverse((o) => { if (o.isMesh && o.geometry) { o.geometry.computeBoundingBox(); TREE_BB.union(o.geometry.boundingBox); } });
@@ -1977,7 +1977,6 @@ Promise.all(Object.keys(ACC_URLS).map((k) => loadGLB(ACC_URLS[k]).then((m) => [k
   if (room('planning')) { put(room('planning'), 'cooler', 'h', 1.5, -4.3, 0, -3.6, Math.PI / 2); }
   if (room('devis')) put(room('devis'), 'printer', 'h', 1.2, -4.2, 0, 0.6, Math.PI / 2);
   if (room('stock')) { put(room('stock'), 'shelves', 'h', 2.0, 4.15, 0, 2.9, -Math.PI / 2); put(room('stock'), 'box1', 'h', 0.5, -4.0, 0, -1.7); put(room('stock'), 'box2', 'h', 0.7, -3.3, 0, -1.4, 0.4); put(room('stock'), 'box3', 'h', 0.5, -3.6, 0.7, -1.6, 0.2); put(room('stock'), 'palletB', 'l', 1.2, -4.0, 0, 0.8); }
-  if (room('direction')) put(room('direction'), 'coffee', 'h', 0.5, 4.1, 0.72, -3.2, -Math.PI / 2);
   // mobilier de rue
   [[-10.6, 13.9], [10.6, 13.9]].forEach(([x, z]) => put(scene, 'trash', 'h', 0.95, x, 0, z, R() * 6));
   put(scene, 'fountain', 'l', 4.4, -31, 0.28, 22, 0);
@@ -1990,9 +1989,6 @@ Promise.all(Object.keys(ACC_URLS).map((k) => loadGLB(ACC_URLS[k]).then((m) => [k
   // engins de chantier (vinish.dev, CC BY 4.0) : pelleteuse, camion benne, toupie
   const truck = (url, g, x, z, ry, len) => loadGLB(url).then((m) => { if (!m) return; prepGLB(m, 0.6); const t = normGLB(m, 'l', len); t.position.set(x, 0, z); t.rotation.y = ry; g.add(t); });
   siteGroups.forEach(({ g, idx }) => {
-    if (idx === 0) truck(VEH_EXC, g, 4.2, 6.8, TRK_RY, 6.2);
-    if (idx === 1) truck(VEH_DUMP, g, 4.4, 6.4, TRK_RY, 5.4);
-    if (idx === 2) truck(VEH_MIX, g, -3.6, 7.0, TRK_RY, 5.8);
   });
   // panneaux solaires sur le toit (s'estompent avec le toit)
   if (A.solar && !SHOP) [3.2, 6.1, 9.0, 11.9].forEach((x) => { const g = put(roofG, 'solar', 'l', 2.6, x, roofY + 0.3, -6.4, 0); if (g) g.traverse((m) => { if (m.isMesh) { m.material = fadeMat(m.material.clone()); } }); });
