@@ -58,10 +58,10 @@ if (!LITE) {
 const bloom = new UnrealBloomPass(new THREE.Vector2(256, 256), 0.28, 0.5, 1.1);
 composer.addPass(bloom);
 /* finition colorimétrique : vignette douce + saturation légère (espace linéaire, avant OutputPass) */
-if (!LITE) composer.addPass(new ShaderPass({
+composer.addPass(new ShaderPass({
   uniforms: { tDiffuse: { value: null } },
   vertexShader: 'varying vec2 vUv; void main(){ vUv = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position,1.0); }',
-  fragmentShader: 'uniform sampler2D tDiffuse; varying vec2 vUv; void main(){ vec4 c = texture2D(tDiffuse, vUv); float l = dot(c.rgb, vec3(0.2126,0.7152,0.0722)); c.rgb = mix(vec3(l), c.rgb, 1.07); vec2 q = vUv - 0.5; float v = smoothstep(0.85, 0.2, length(q * vec2(1.0, 0.9))); c.rgb *= mix(0.86, 1.0, v); gl_FragColor = c; }',
+  fragmentShader: 'uniform sampler2D tDiffuse; varying vec2 vUv; void main(){ vec4 c = texture2D(tDiffuse, vUv); float l = dot(c.rgb, vec3(0.2126,0.7152,0.0722)); c.rgb = mix(vec3(l), c.rgb, 1.16); c.rgb = (c.rgb - 0.18) * 1.06 + 0.18; vec2 q = vUv - 0.5; float v = smoothstep(0.85, 0.2, length(q * vec2(1.0, 0.9))); c.rgb *= mix(0.8, 1.0, v); gl_FragColor = c; }',
 }));
 composer.addPass(new OutputPass());
 
@@ -861,7 +861,7 @@ function stripMitten(scene) {
 }
 function addHands(m, bone) {
   let skin = null; m.traverse((o) => { if (o.isSkinnedMesh && /Skin/i.test(o.material.name || '')) skin = o.material; }); if (!skin) return;
-  const hm = skin.clone(); hm.roughness = 0.62; hm.metalness = 0;
+  const hm = skin.clone();
   for (const s of ['L', 'R']) { const hd = bone('Hand_' + s); if (!hd) continue; const H = HAND_GEO[s] || (HAND_GEO[s] = buildHandGeo(s)); const me = new THREE.Mesh(H.geo, hm); me.castShadow = true; me.receiveShadow = true; me.name = 'hand_' + s; hd.add(me); hd.userData.hand = H; }
 }
 
@@ -893,15 +893,19 @@ Promise.all(PEOPLE_URLS.map((u) => new Promise((ok) => new GLTFLoader().load(u, 
     const src = G[n % G.length]; w.fem = (GI[n % G.length] % 2) === 1; const m = skClone(src.scene); const S = 0.97;
     m.scale.setScalar(S); m.traverse((o) => { if (o.isMesh) { o.castShadow = true; o.receiveShadow = true; o.frustumCulled = false; if (o.material) o.material.envMapIntensity = 0.5; } });
     const bone = (nm) => { let r = null; m.traverse((o) => { if (o.name === nm) r = o; }); return r; };
-    { const man = ((GI[n % G.length] % 4) % 2) === 0, k = Math.floor(n / G.length), pk = (arr, d = 0) => arr[(k + d) % arr.length];
-      const SUIT_M = [0x2b3440, 0x1f3a5f, 0x5a4a3c, 0x6b7280, 0x2f4f4f, 0x3b2f2f], SUIT_W = [0x1f3a5f, 0x7a2e4b, 0x2f6f5f, 0x6b4a8a, 0x2b3440, 0xb5483a, 0x3d5a80];
-      const SHIRT_M = [0xffffff, 0xcfe3f3, 0xe8e0cf, 0xc9d6e8, 0xdfe9d5], SHIRT_W = [0xffffff, 0xfde8ef, 0xe3f1fa, 0xfff1d6, 0xe8e0f5];
-      const TIE = [0x7a1f2b, 0x1f4e79, 0x2e6b4f, 0xb58a1f, 0x4a3a7a], TEE_M = [0x0b7285, 0xb84a3a, 0x2f9e6e, 0x6a5acd, 0xe0a526, 0x4f5b6b], KNIT_W = [0xc7852f, 0xb84a6a, 0x4f8fa0, 0x7a9e4f, 0xd9d2c6, 0x8a6bbd];
-      const DEN = [0x4a6fa5, 0x2f3b52, 0x6b7280, 0x1f2a37, 0x8aa0c0], HAIR_ = [0x2b2118, 0x5a3b25, 0xb8803c, 0x1a1a1a, 0x8a4b2d, 0xd9b36a];
-      const pick = (nm) => /Suit|Blazer|Jacket|Coat/i.test(nm) ? pk(man ? SUIT_M : SUIT_W, 1) : /Shirt/i.test(nm) ? pk(man ? SHIRT_M : SHIRT_W, 2) : /Tie_/i.test(nm) ? pk(TIE, 3) : /Tee_/i.test(nm) ? pk(TEE_M, 1) : /Knit/i.test(nm) ? pk(KNIT_W, 1) : /Denim/i.test(nm) ? pk(DEN, 2) : /Hair_(?!Tie)/i.test(nm) ? pk(HAIR_, 4) : null;
+    { const man = ((GI[n % G.length] % 4) % 2) === 0, hs = (sd) => { const v = Math.sin((n + 1) * 12.9898 + sd * 78.233) * 43758.5453; return v - Math.floor(v); }, pk = (arr, sd = 0) => arr[Math.floor(hs(sd) * arr.length) % arr.length];
+      const SUIT_M = [0x2b3440, 0x1f3a5f, 0x7a5c3e, 0x8a919c, 0x2f4f4f, 0x5b2a3a, 0xc2b49a, 0x3d4f7c, 0x1a1a1a, 0x6b7f4a], SUIT_W = [0x1f3a5f, 0x9c2f57, 0x2f8f78, 0x6b4a8a, 0x2b3440, 0xd0663a, 0x3d6fa0, 0xe8dfd0, 0x1f6f52, 0xc9a227];
+      const SHIRT_M = [0xffffff, 0xa9cdee, 0xe8dcc0, 0x8fb3d9, 0xc5dcb8, 0xf2b8a0, 0xb7a8e0, 0x2f5d7a], SHIRT_W = [0xffffff, 0xf7b3c8, 0xa9d4f0, 0xffe08a, 0xcdb7f0, 0x9ee0c5, 0xff9e7a, 0x2f5d7a];
+      const TIE = [0x7a1f2b, 0x1f4e79, 0x2e6b4f, 0xb58a1f, 0x4a3a7a, 0xd0663a, 0x111111, 0x2aa198];
+      const TEE_M = [0x0b7285, 0xd9534a, 0x2f9e6e, 0x6a5acd, 0xf2b01e, 0x4f5b6b, 0xff7a45, 0x1c1c1c, 0xf2f2f2, 0x3b82f6], KNIT_W = [0xe0a02f, 0xd9547a, 0x4f9fb8, 0x8fbf5f, 0xf0ebe0, 0x9b7bd6, 0xc0392b, 0x2f6f5f];
+      const DEN = [0x4a6fa5, 0x2f3b52, 0x6b7280, 0x1f2a37, 0x8aa0c0, 0x7a6a55, 0xd8d2c4], HAIR_ = [0x2b2118, 0x5a3b25, 0xb8803c, 0x1a1a1a, 0x8a4b2d, 0xd9b36a, 0x8e8e8e, 0xa23b2a], SKN = [0xf1c9a5, 0xe0ac85, 0xc68863, 0x8d5a3b, 0xf6d7b8, 0x6b4430], SHOE = [0x111111, 0x3b2a1f, 0x6b4a2f, 0x1f3a5f, 0xf2f2f2, 0xb53a2a];
+      const pick = (nm) => /Suit|Blazer|Jacket|Coat/i.test(nm) ? pk(man ? SUIT_M : SUIT_W, 1) : /Shirt/i.test(nm) ? pk(man ? SHIRT_M : SHIRT_W, 2) : /Tie_/i.test(nm) ? pk(TIE, 3) : /Tee_/i.test(nm) ? pk(TEE_M, 5) : /Knit/i.test(nm) ? pk(KNIT_W, 6) : /Denim/i.test(nm) ? pk(DEN, 7) : /Hair_(?!Tie)/i.test(nm) ? pk(HAIR_, 4) : /^Skin/i.test(nm) ? pk(SKN, 8) : /Leather|Sneaker/i.test(nm) ? pk(SHOE, 9) : null;
       m.traverse((o) => { if (!o.isMesh || !o.material) return; const arr = Array.isArray(o.material); const ms = (arr ? o.material : [o.material]).map((x) => { const c = pick(x.name || ''); if (c == null) return x; const y = x.clone(); y.color.set(c); return y; }); o.material = arr ? ms : ms[0]; }); }
 
     const wrap = new THREE.Group(); wrap.add(m); w.g.add(wrap); w.hips.visible = false; w.sk = { wrap, m, bone }; addHands(m, bone);
+    { const hv = Math.sin((n + 1) * 91.7) * 4375.85; if ((hv - Math.floor(hv)) < 0.38 && !w.helmet) { const hdb = bone('Head'); if (hdb) { const gm = new THREE.MeshStandardMaterial({ color: 0x1b1b1f, roughness: 0.35, metalness: 0.4 }); const gl = new THREE.Group(); gl.name = 'lunettes'; gl.position.set(0, 0.068, 0.128); gl.scale.setScalar(0.7);
+      for (const sx of [-1, 1]) { const r = new THREE.Mesh(new THREE.TorusGeometry(0.036, 0.0045, 8, 20), gm); r.position.x = sx * 0.047; gl.add(r); const arm = new THREE.Mesh(new THREE.BoxGeometry(0.004, 0.004, 0.11), gm); arm.position.set(sx * 0.083, 0, -0.055); gl.add(arm); }
+      const br = new THREE.Mesh(new THREE.BoxGeometry(0.02, 0.004, 0.004), gm); gl.add(br); hdb.add(gl); } } }
     if (w.baker || w.helmet) {
       const kind = (nm) => /Shirt|Tee|Knit|Suit|Blazer|Jacket|Coat|Tie/i.test(nm) ? 'top' : /Denim|Tights|Trouser|Pant/i.test(nm) ? 'bot' : null;
       m.traverse((o) => { if (!o.isMesh || !o.material) return; const arr = Array.isArray(o.material); const ms = (arr ? o.material : [o.material]).map((x) => { const t = kind(x.name || ''); if (!t) return x; const c = x.clone(); c.color.set(t === 'top' ? (w.helmet ? 0xff7a1a : w.baker === 'shop' ? 0x2f5d50 : 0xf6f6f2) : 0x2f3640); return c; }); o.material = arr ? ms : ms[0]; });
@@ -1747,7 +1751,6 @@ function prepGLB(root, env) { root.traverse((o) => { if (o.isMesh) { o.castShado
 /* vernis automobile : reflets nets sur la carrosserie (mode complet uniquement) */
 const _pcache = new Map();
 function polishCar(root) {
-  if (LITE) return;
   const f = (m) => { if (!m || !m.isMeshStandardMaterial || m.isMeshPhysicalMaterial) return m; let p = _pcache.get(m); if (!p) { p = new THREE.MeshPhysicalMaterial(); THREE.MeshStandardMaterial.prototype.copy.call(p, m); p.clearcoat = 0.7; p.clearcoatRoughness = 0.14; p.envMapIntensity = Math.max(m.envMapIntensity || 1, 1.3); _pcache.set(m, p); } return p; };
   root.traverse((o) => { if (o.isMesh) o.material = Array.isArray(o.material) ? o.material.map(f) : f(o.material); });
 }
@@ -1813,7 +1816,7 @@ Promise.all([loadGLB(TREE2_URL), loadGLB(CAR_URL), Promise.resolve(null), loadGL
     for (const sl of treeSlots) {
       const x = sl.g.position.x, z = sl.g.position.z; scene.remove(sl.g);
       const t = normGLB(tr, 'h', 4.8 * sl.s); t.position.set(x, 0, z); t.rotation.y = R() * 6;
-      t.traverse((m) => { if (m.isMesh) { m.material = m.material.clone(); m.material.color.setRGB(0.74 + R() * 0.16, 0.80 + R() * 0.14, 0.70 + R() * 0.16); if (!LITE && TREE_BB) windify(m.material, TREE_BB.min.y, TREE_BB.max.y - TREE_BB.min.y); } });
+      t.traverse((m) => { if (m.isMesh) { m.material = m.material.clone(); m.material.color.setRGB(0.74 + R() * 0.16, 0.80 + R() * 0.14, 0.70 + R() * 0.16); if (TREE_BB) windify(m.material, TREE_BB.min.y, TREE_BB.max.y - TREE_BB.min.y); } });
       scene.add(t);
     }
   }
