@@ -851,6 +851,23 @@ function addHands(m, bone) {
 /* ---- personnages réalistes (vinish.dev, CC BY 4.0) : remplacent les mannequins une fois chargés ---- */
 const PEOPLE_URLS = [PPL_BM, PPL_BW, PPL_CM, PPL_CW];
 const PEOPLE_MIXERS = [];
+/* pauses : de temps en temps un collaborateur se lève, marche vers un coin de la salle, y reste un moment puis revient s'asseoir (même pose, même chaise) */
+function walkTick(w, t, dt) {
+  const k = w.sk, st = w.brk || (w.brk = { s: 'sit', next: 12 + (w.ph % 6) * 9 });
+  const go = (tx, tz) => { const dx = tx - w.g.position.x, dz = tz - w.g.position.z, d = Math.hypot(dx, dz); if (d < 0.08) return true; const sp = Math.min(d, 1.05 * dt); w.g.position.x += (dx / d) * sp; w.g.position.z += (dz / d) * sp; const a = Math.atan2(dx, dz); let da = a - w.g.rotation.y; da = Math.atan2(Math.sin(da), Math.cos(da)); w.g.rotation.y += da * Math.min(1, dt * 8); return false; };
+  if (st.s === 'sit') {
+    if (mode !== 'int' || enterT < 0.9 || t < st.next) return false;
+    st.s = 'out'; st.i = 0; st.home = w.g.position.clone(); st.hr = w.g.rotation.y; const hx = st.home.x, hz = st.home.z, sd = Math.random() < 0.5 ? -1 : 1;
+    const cx = (v) => Math.max(-4.1, Math.min(4.1, v)); st.wp = [[cx(hx - 0.9), Math.min(4.0, hz + 1.3)], [cx(hx - 0.9 + sd * 1.3), Math.min(4.0, hz + 2.3)]];
+    k.rest.forEach(([b, q]) => b.quaternion.copy(q)); k.m.position.y = 0;
+    k.walk.reset().play(); k.idle.reset().play(); return true;
+  }
+  let moving = false;
+  if (st.s === 'out') { if (go(st.wp[st.i][0], st.wp[st.i][1])) { if (++st.i >= st.wp.length) { st.s = 'stay'; st.until = t + 4 + Math.random() * 6; } } else moving = true; }
+  else if (st.s === 'stay') { if (t > st.until) { st.s = 'back'; st.i = st.wp.length - 1; } }
+  else if (st.s === 'back') { const tg = st.i >= 0 ? st.wp[st.i] : [st.home.x, st.home.z]; if (go(tg[0], tg[1])) { if (--st.i < -1) { k.mx.stopAllAction(); k.sitQ.forEach(([b, q]) => b.quaternion.copy(q)); k.m.position.y = k.sitY; w.g.position.copy(st.home); w.g.rotation.y = st.hr; st.s = 'sit'; st.next = t + 35 + Math.random() * 60; return false; } } else moving = true; }
+  k.idle.setEffectiveWeight(moving ? 0 : 1); k.walk.setEffectiveWeight(moving ? 1 : 0); k.mx.update(dt * (moving ? 1 : 1)); return true;
+}
 Promise.all(PEOPLE_URLS.map((u) => new Promise((ok) => new GLTFLoader().load(u, (g) => ok(g), undefined, () => ok(null))))).then((gs) => {
   window.__PPL_SRC = gs; const G = gs.filter(Boolean); if (!G.length) return; G.forEach((g) => stripMitten(g.scene)); const GI = gs.map((g, i) => (g ? i : -1)).filter((i) => i >= 0);
   const _lucas = workers[0]; if (_lucas && !_lucas.baker && !_lucas.helmet && _lucas.g.parent) { _lucas.g.parent.remove(_lucas.g); _lucas.gone = true; }
@@ -875,6 +892,7 @@ Promise.all(PEOPLE_URLS.map((u) => new Promise((ok) => new GLTFLoader().load(u, 
       if (hd) { const tq = new THREE.Group(); tq.position.set(0, 0.17, 0); hd.add(tq); if (w.helmet) { ball(tq, 0.158, 0xf2c200, 0, -0.025, 0, 1, 0.8, 1, { roughness: 0.45 }); cyl(tq, 0.175, 0.175, 0.02, 0xf2c200, 0, -0.05, 0, 18, { roughness: 0.45 }); } else if (w.baker === 'chef') { cyl(tq, 0.12, 0.12, 0.12, 0xffffff, 0, 0, 0, 18, { roughness: 0.9 }); ball(tq, 0.15, 0xffffff, 0, 0.17, 0, 1, 0.8, 1, { roughness: 0.9 }); } else cyl(tq, 0.1, 0.1, 0.05, 0xf4ead6, 0, 0, 0, 16, { roughness: 0.9 }); }
     }
     if (w.sit) {
+      w.sk.rest = []; m.traverse((o) => { if (o.isBone) w.sk.rest.push([o, o.quaternion.clone()]); });
       m.position.y = w.hipY + 0.03 - 0.977 * S;
       for (const s of ['L', 'R']) { const k = s === 'L' ? 1 : -1;
         bone('UpperLeg_' + s).rotation.x = -Math.PI / 2 + 0.05; bone('LowerLeg_' + s).rotation.x = Math.PI / 2 - 0.1;
@@ -906,6 +924,8 @@ Promise.all(PEOPLE_URLS.map((u) => new Promise((ok) => new GLTFLoader().load(u, 
         }
       }
       w.sk.typ = ['L', 'R'].map((q) => { const b = bone('LowerArm_' + q); return { b, v: b.rotation.x }; });
+      w.sk.sitQ = w.sk.rest.map(([b]) => [b, b.quaternion.clone()]); w.sk.sitY = m.position.y;
+      if (w.canWalk) { const mx = new THREE.AnimationMixer(m); w.sk.mx = mx; w.sk.walk = mx.clipAction(src.animations.find((a) => /walk/i.test(a.name)) || src.animations[0]); w.sk.idle = mx.clipAction(src.animations.find((a) => /idle/i.test(a.name)) || src.animations[0]); }
     } else {
       const mx = new THREE.AnimationMixer(m); const idle = mx.clipAction(src.animations.find((a) => /idle/i.test(a.name)) || src.animations[0]); const walk = mx.clipAction(src.animations.find((a) => /walk/i.test(a.name)) || src.animations[0]);
       idle.play(); walk.play(); idle.setEffectiveWeight(1); walk.setEffectiveWeight(0); mx.update(Math.random() * 2);
@@ -915,7 +935,7 @@ Promise.all(PEOPLE_URLS.map((u) => new Promise((ok) => new GLTFLoader().load(u, 
 });
 
 /* ---- mobilier ---- */
-const WOOD = new THREE.MeshStandardMaterial({ color: 0xdde1e5, roughness: 0.42 });
+const WOOD = new THREE.MeshStandardMaterial({ color: 0xf0f2f4, roughness: 0.32 });
 const METAL = mat(0x8a929c, { roughness: 0.35, metalness: 0.7 });
 const DARK = mat(0x2b3440, { roughness: 0.5 });
 function chairAt(c, x, z, ry = 0, col = 0x3b4a5c) {
@@ -927,55 +947,25 @@ function chairAt(c, x, z, ry = 0, col = 0x3b4a5c) {
 }
 const deskWaiters = []; let DESK_GLB = null; const DSC = { x: -0.065, y: 0.365, z: -0.345, w: 0.67, h: 0.34, rx: 0 }; window.__DSC = DSC;
 const DESK_CNT = new Map();
-const KEY_TEX = (() => { const cv = document.createElement('canvas'); cv.width = 512; cv.height = 180; const g = cv.getContext('2d'); g.fillStyle = '#242a31'; g.fillRect(0, 0, 512, 180);
-  const rows = [14, 14, 13, 12, 1]; let y = 8; rows.forEach((n, r) => { const sp = r === 4; const kw = 496 / 14; let xx = 8; if (sp) { rr(g, 8 + 3.4 * kw, y, 7 * kw - 3, 28, 4, '#4a525c'); y += 33; return; } for (let k = 0; k < n; k++) { rr(g, xx, y, kw - 3, 28, 4, k % 7 === 3 ? '#59616b' : '#4a525c'); xx += kw; } y += 33; });
-  const t = new THREE.CanvasTexture(cv); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 4; return t; })();
-const KEY_MAT = new THREE.MeshStandardMaterial({ map: KEY_TEX, roughness: 0.55 });
-const GLOW_MAT = (() => { const cv = document.createElement('canvas'); cv.width = cv.height = 64; const g = cv.getContext('2d'); const gr = g.createRadialGradient(32, 20, 2, 32, 32, 32); gr.addColorStop(0, 'rgba(150,225,255,.55)'); gr.addColorStop(1, 'rgba(150,225,255,0)'); g.fillStyle = gr; g.fillRect(0, 0, 64, 64);
-  return new THREE.MeshBasicMaterial({ map: new THREE.CanvasTexture(cv), transparent: true, depthWrite: false, toneMapped: false, blending: THREE.AdditiveBlending, opacity: 0.45 }); })();
-const GLOW_GEO = new THREE.PlaneGeometry(0.9, 0.62);
-const MUG_COL = [0xffffff, 0x2fbfd0, 0xe0a526, 0xc9785a, 0x2f9e6e, 0x4f5b6b];
-function cable(c, pts, r = 0.0055, col = 0x20262d) { const cu = new THREE.CatmullRomCurve3(pts.map((p) => new THREE.Vector3(...p))); const m = new THREE.Mesh(new THREE.TubeGeometry(cu, 14, r, 6, false), mat(col, { roughness: 0.6 })); m.castShadow = false; c.add(m); return m; }
-function deskProps(c, x, z, v) {
-  const T = 0.77;
-  const mc = MUG_COL[v % MUG_COL.length]; const mx = x - 0.58, mz = z + 0.12;
-  cyl(c, 0.04, 0.036, 0.09, mc, mx, T, mz, 20, { roughness: 0.4, cast: false }); cyl(c, 0.034, 0.034, 0.004, 0x3a2418, mx, T + 0.082, mz, 16, { roughness: 0.3, cast: false });
-  { const h = new THREE.Mesh(new THREE.TorusGeometry(0.025, 0.006, 8, 14, Math.PI), mat(mc, { roughness: 0.4 })); h.position.set(mx + 0.04, T + 0.045, mz); h.rotation.z = -Math.PI / 2; c.add(h); }
-  cyl(c, 0.036, 0.036, 0.1, 0x3b4a5c, x - 0.56, T, z - 0.2, 14, { roughness: 0.5, cast: false });
-  for (let i = 0; i < 3; i++) { const p = cyl(c, 0.004, 0.004, 0.17, [0x1f6fb5, 0xd45d79, 0x222222][i], x - 0.56 + (i - 1) * 0.014, T + 0.04, z - 0.2 + (i % 2) * 0.012, 5, { cast: false }); p.rotation.z = (i - 1) * 0.16; }
-  box(c, 0.2, 0.014, 0.27, [0xf7f3e6, 0xe9f1f7, 0xfff4cf, 0xe6efe0][v % 4], x + 0.5, T, z - 0.02, { r: 0.002, roughness: 0.9, ry: 0.28, cast: false });
-  box(c, 0.012, 0.006, 0.15, 0x1f6fb5, x + 0.5 + 0.03, T + 0.014, z - 0.02, { r: 0.002, cast: false, ry: 0.28 });
-  if (v % 2 === 0) box(c, 0.075, 0.009, 0.15, 0x1f2933, x + 0.62, T, z + 0.2, { r: 0.004, roughness: 0.25, ry: -0.35, cast: false });
-  if (v % 3 === 0) { box(c, 0.2, 0.03, 0.28, 0xf4f4f0, x + 0.6, T, z - 0.18, { r: 0.002, roughness: 0.9, ry: -0.12, cast: false }); box(c, 0.06, 0.004, 0.06, 0xffe066, x + 0.58, T + 0.03, z - 0.2, { r: 0.001, cast: false, ry: 0.4 }); }
-  if (v % 2 === 1) { cyl(c, 0.05, 0.04, 0.07, rpick([0xe9e3d8, 0xc9785a, 0x3b4a5c]), x + 0.66, T, z - 0.3, 12, { roughness: 0.6, cast: false }); for (let i = 0; i < 5; i++) { const a = i * 1.26; const l = new THREE.Mesh(new THREE.IcosahedronGeometry(0.045, 0), mat(rpick([0x5f9a5b, 0x74ad63, 0x4e8a52]), { roughness: 0.8, flat: true })); l.position.set(x + 0.66 + Math.cos(a) * 0.03, T + 0.11 + (i % 2) * 0.04, z - 0.3 + Math.sin(a) * 0.03); l.scale.set(0.8, 1.5, 0.6); l.rotation.y = a; l.castShadow = false; c.add(l); } }
-}
 function desk(c, x, z, o = {}) {
-  let pw = null; const v = (Math.abs(Math.round(x * 7 + z * 13)) + (DESK_CNT.get(c) || 0)) % 6;
-  box(c, 1.6, 0.04, 0.8, WOOD, x, 0.73, z, { r: 0.015, roughness: 0.3 });
-  for (const sx of [-0.74, 0.74]) { box(c, 0.04, 0.73, 0.04, METAL, x + sx, 0, z - 0.33); box(c, 0.04, 0.73, 0.04, METAL, x + sx, 0, z + 0.33); box(c, 0.03, 0.03, 0.66, METAL, x + sx, 0.04, z, { cast: false }); }
-  box(c, 1.1, 0.34, 0.018, 0xe3e8ec, x - 0.2, 0.34, z - 0.34, { r: 0.004, cast: false });
+  const n0 = c.children.length; let pw = null;
+  box(c, 1.6, 0.05, 0.8, WOOD, x, 0.72, z, { r: 0.02 });
+  for (const sx of [-0.75, 0.75]) for (const sz of [-0.34, 0.34]) box(c, 0.05, 0.72, 0.05, METAL, x + sx, 0, z + sz);
   box(c, 0.45, 0.58, 0.66, 0xe3e8ec, x + 0.52, 0.14, z, { r: 0.02, roughness: 0.6 });
-  for (let i = 0; i < 3; i++) { box(c, 0.38, 0.015, 0.02, 0x9aa5b1, x + 0.52, 0.28 + i * 0.17, z + 0.335, { cast: false }); box(c, 0.1, 0.012, 0.012, 0x7b8693, x + 0.52, 0.31 + i * 0.17, z + 0.343, { cast: false }); }
-  const xm = x - 0.1, zm = z - 0.2, sv = (o.scr ?? ((R() * 3) | 0)) % 3;
-  cyl(c, 0.115, 0.125, 0.012, 0x2b3340, xm, 0.77, zm, 24, { roughness: 0.4 }); box(c, 0.045, 0.16, 0.02, 0x2b3340, xm, 0.775, zm - 0.015, { r: 0.006 });
-  box(c, 0.64, 0.37, 0.022, 0x161c24, xm, 0.915, zm - 0.02, { r: 0.01, roughness: 0.35 });
-  { const scr = new THREE.Mesh(new THREE.PlaneGeometry(0.6, 0.335), SCREEN_MATS[sv]); scr.position.set(xm, 1.1, zm - 0.0085); c.add(scr); }
-  { const gl = new THREE.Mesh(GLOW_GEO, GLOW_MAT); gl.rotation.x = -Math.PI / 2; gl.position.set(xm, 0.7718, zm + 0.28); gl.renderOrder = 2; c.add(gl); } /* lumière de l'écran sur le plateau */
-  const xk = x - 0.1, zk = z + 0.12;
-  box(c, 0.45, 0.012, 0.16, 0x1d2228, xk, 0.77, zk, { r: 0.006, roughness: 0.5 });
-  { const k = new THREE.Mesh(new THREE.PlaneGeometry(0.43, 0.15), KEY_MAT); k.rotation.x = -Math.PI / 2; k.position.set(xk, 0.7826, zk); c.add(k); }
-  box(c, 0.26, 0.004, 0.22, 0x2b3340, x + 0.22, 0.77, z + 0.12, { cast: false, r: 0.002, roughness: 0.9 });
-  box(c, 0.062, 0.028, 0.105, 0xe9edf0, x + 0.22, 0.774, z + 0.13, { r: 0.013, roughness: 0.35 });
-  cable(c, [[xk, 0.774, zk - 0.08], [xk, 0.7735, zm + 0.02], [xm + 0.05, 0.7735, zm - 0.01]]);
-  cable(c, [[xm, 0.78, zm - 0.04], [xm, 0.775, z - 0.3], [xm - 0.12, 0.6, z - 0.355], [xm - 0.12, 0.05, z - 0.355]]);
-  deskProps(c, x, z, v);
-  ao(c, 1.7, 0.9, x, z, 1.4); const ch = chairAt(c, x, z + 0.6, Math.PI);
+  for (let i = 0; i < 3; i++) box(c, 0.38, 0.015, 0.02, 0x9aa5b1, x + 0.52, 0.28 + i * 0.17, z + 0.335, { cast: false });
+  // écran, clavier, souris, tasse
+  box(c, 0.2, 0.012, 0.14, DARK, x - 0.1, 0.77, z - 0.18); box(c, 0.04, 0.2, 0.03, DARK, x - 0.1, 0.77, z - 0.2);
+  box(c, 0.66, 0.4, 0.025, DARK, x - 0.1, 0.9, z - 0.22, { r: 0.012 });
+  const sv = (o.scr ?? ((R() * 3) | 0)) % 3; const scr = new THREE.Mesh(new THREE.PlaneGeometry(0.6, 0.34), SCREEN_MATS[sv]); scr.position.set(x - 0.1, 1.1, z - 0.207); c.add(scr);
+  box(c, 0.4, 0.014, 0.13, 0x39424e, x - 0.1, 0.77, z + 0.02, { r: 0.005 }); box(c, 0.06, 0.02, 0.09, 0x39424e, x + 0.25, 0.77, z + 0.03, { r: 0.01 });
+  cyl(c, 0.04, 0.035, 0.09, 0xf2f2f2, x - 0.55, 0.77, z + 0.1, 12);
+  ao(c, 1.7, 0.9, x, z, 1.4); chairAt(c, x, z + 0.95, Math.PI);
   const _di = DESK_CNT.get(c) || 0; DESK_CNT.set(c, _di + 1);
-  if (o.person !== false && _di % 2 === 0) { pw = person(c, x - 0.065, z + 0.58, { sit: true, face: Math.PI }); pw.handT = [0.035, 0.83, 0.36]; }
+  if (o.person !== false && _di % 2 === 0) { pw = person(c, x, z + 0.82, { sit: true, face: Math.PI }); pw.handT = [0, 0.78, 0.24]; pw.canWalk = true; }
+  const added = c.children.slice(n0);
   deskWaiters.push(() => {
-    if (!DESK_GLB.userData.chairOK) return;
-    c.remove(ch); if (pw) { pw.g.position.set(x - 0.065, 0, z + 0.58); pw.g.rotation.y = Math.PI; pw.handT = [0.035, 0.83, 0.36]; }
-    const m = DESK_GLB.clone(); m.position.set(x, 0.62, z + 0.32); c.add(m); (window.__desks = window.__desks || []).push(m);
+    added.forEach((m) => { if (!pw || m !== pw.g) c.remove(m); }); if (pw) { pw.g.position.set(x - 0.065, 0, z + 0.31); pw.g.rotation.y = Math.PI; pw.handT = [0, 0.78, 0.24]; }
+    const m = DESK_GLB.clone(); m.position.set(x, 0.62, z + 0.05); c.add(m); { const sp = new THREE.Mesh(new THREE.PlaneGeometry(DSC.w, DSC.h), SCREEN_MATS[sv]); sp.position.set(DSC.x, DSC.y, DSC.z); sp.rotation.x = DSC.rx; m.add(sp); (window.__desks = window.__desks || []).push(m); } ao(c, 2.1, 1.7, x, z + 0.2, 1.3);
   });
 }
 const accSlots = { plant: [], sofa: [], bench: [], fk: [] };
@@ -1008,15 +998,7 @@ function bookshelf(c, x, z, w = 2.2, h = 1.9) {
   ao(c, w, 0.6, x, z, 1.25);
 }
 let _lpN = 0;
-function laptopTable(c, x, z, rx = 0) {
-  box(c, 0.34, 0.016, 0.235, 0xb9c1c9, x, 0.77, z, { r: 0.006, roughness: 0.3, metalness: 0.7 });
-  { const k = new THREE.Mesh(new THREE.PlaneGeometry(0.3, 0.098), KEY_MAT); k.rotation.x = -Math.PI / 2; k.position.set(x, 0.7864, z - 0.036); c.add(k); }
-  box(c, 0.1, 0.002, 0.065, 0x9aa3ab, x, 0.7862, z + 0.07, { r: 0.001, cast: false });
-  const lid = new THREE.Group(); lid.position.set(x, 0.783, z - 0.115); lid.rotation.x = -0.3; c.add(lid);
-  box(lid, 0.34, 0.225, 0.009, 0x2b3440, 0, 0, 0, { r: 0.004, roughness: 0.35 });
-  const ls = new THREE.Mesh(new THREE.PlaneGeometry(0.31, 0.196), SCREEN_MATS[(_lpN++) % 3]); ls.position.set(0, 0.113, 0.0052); lid.add(ls);
-  box(c, 0.06, 0.04, 0.012, 0x8e979f, x, 0.77, z - 0.115, { cast: false });
-}
+function laptopTable(c, x, z, rx = 0) { box(c, 0.34, 0.02, 0.24, 0xc5ccd3, x, 0.77, z, { roughness: 0.3, metalness: 0.7 }); box(c, 0.34, 0.22, 0.015, 0x2b3440, x, 0.78, z - 0.1, { rot: 0 }); const ls = new THREE.Mesh(new THREE.PlaneGeometry(0.3, 0.18), SCREEN_MATS[(_lpN++) % 3]); ls.position.set(x, 0.89, z - 0.1 + 0.009); c.add(ls); }
 
 /* ============================== SALLES ============================== */
 const rooms = {};
@@ -1028,7 +1010,6 @@ const FLOORS = {
   facturation: () => new THREE.MeshStandardMaterial({ map: TEX.carpet('#b8a898', 5, 5), roughness: 1 }),
   direction: () => new THREE.MeshStandardMaterial({ map: TEX.concrete(2.4, 2.4), color: 0x6b7782, roughness: 0.28, metalness: 0.1 }),
 };
-if (!LITE) for (const k of ['ventes', 'direction']) { const f = FLOORS[k]; FLOORS[k] = () => { const m = f(); m.envMapIntensity = 1.6; m.roughness = Math.min(m.roughness, 0.18); return m; }; } /* mode complet : sols brillants qui reflètent l'environnement */
 if (SX.bakery) FLOORS.planning = FLOORS.ventes;
 if (SX.shop) FLOORS.ventes = () => new THREE.MeshStandardMaterial({ map: ctex(256, 256, (g, w) => { for (let i = 0; i < 2; i++) for (let j = 0; j < 2; j++) { g.fillStyle = (i + j) % 2 ? '#d9b08a' : '#f1e6cf'; g.fillRect(i * w / 2, j * w / 2, w / 2, w / 2); } g.strokeStyle = 'rgba(120,90,60,.25)'; g.lineWidth = 2; g.strokeRect(0, 0, w, w); }, [6, 6]), roughness: 0.32 });
 function wallWindow(c, x, y, z, w, h, ry) {
@@ -1284,9 +1265,9 @@ function buildRoom(id) {
     box(c, 4.2, 0.06, 1.8, WOOD, 0, 0.72, 0.5, { r: 0.03 }); for (const sx of [-1.9, 1.9]) box(c, 0.1, 0.72, 1.5, METAL, sx, 0, 0.5);
     const mapM = new THREE.MeshStandardMaterial({ color: 0xd6ecf2, roughness: 0.6 }); const mp = new THREE.Mesh(new THREE.PlaneGeometry(1.9, 1.0), mapM); mp.rotation.x = -Math.PI / 2; mp.position.set(0, 0.785, 0.5); c.add(mp);
     for (const [px, pz] of [[-0.5, 0.3], [0.3, 0.7], [0.6, 0.2]]) { cyl(c, 0.03, 0.03, 0.16, 0xe5484d, px, 0.78, pz + 0.3, 8); ball(c, 0.06, 0xe5484d, px, 0.97, pz + 0.3); }
-    for (const px of [-1.4, 0, 1.4]) { chairAt(c, px, 1.62, Math.PI, 0x4f5b6b); chairAt(c, px, -0.85, 0, 0x4f5b6b); }
-    for (const px of [-1.4, 1.4]) laptopTable(c, px, 1.1);
-    for (const px of [-1.4, 1.4]) { const pp = person(c, px, 1.58, { sit: true, face: Math.PI }); pp.handT = [0, 0.85, 0.38]; }
+    for (const px of [-1.4, 0, 1.4]) { chairAt(c, px, 1.85, Math.PI, 0x4f5b6b); chairAt(c, px, -0.85, 0, 0x4f5b6b); }
+    for (const px of [-1.4, 1.4]) laptopTable(c, px, 1.12);
+    for (const px of [-1.4, 1.4]) { const pp = person(c, px, 1.72, { sit: true, face: Math.PI }); pp.handT = [0, 0.8, 0.22]; }
     ao(c, 4.4, 2.2, 0, 0.5, 1.3);
     plant(c, 4.2, 3.9, 1.1, true); plant(c, 4.2, -4.2, 1);
     Rm.board = makeBoard(c, 4.4, 1.4, 0, 0.62, BZ, (x, w, h, s) => {
@@ -1339,14 +1320,14 @@ function buildRoom(id) {
     Rm.wps = [[0, 3.6], [3.2, 3.2], [-1.5, 2.0]]; person(c, 0, 3.6, { wps: Rm.wps });
   }
   if (id === 'direction') {
-    box(c, 2.8, 0.06, 1.1, WOOD, -2.2, 0.72, -2.0, { r: 0.03 }); for (const sx of [-3.5, -0.9]) box(c, 0.1, 0.72, 1.0, 0x3b4350, sx, 0, -2.0);
+    box(c, 2.8, 0.06, 1.1, 0xf0f2f4, -2.2, 0.72, -2.0, { r: 0.03, roughness: 0.3 }); for (const sx of [-3.5, -0.9]) box(c, 0.1, 0.72, 1.0, 0x3b4350, sx, 0, -2.0);
     box(c, 0.1, 0.2, 0.1, DARK, -2.3, 0.78, -2.25); box(c, 0.78, 0.44, 0.025, DARK, -2.3, 0.96, -2.3, { r: 0.012 });
     const s2 = new THREE.Mesh(new THREE.PlaneGeometry(0.72, 0.38), SCREEN_MATS[1]); s2.position.set(-2.3, 1.17, -2.287); c.add(s2);
-    box(c, 0.44, 0.014, 0.15, 0x1d2228, -2.3, 0.78, -1.66, { r: 0.006 }); { const k = new THREE.Mesh(new THREE.PlaneGeometry(0.42, 0.14), KEY_MAT); k.rotation.x = -Math.PI / 2; k.position.set(-2.3, 0.7946, -1.66); c.add(k); } box(c, 0.062, 0.028, 0.105, 0xe9edf0, -1.85, 0.78, -1.62, { r: 0.013, roughness: 0.35 }); cyl(c, 0.04, 0.036, 0.09, 0xffffff, -3.3, 0.78, -1.75, 20, { roughness: 0.4, cast: false }); box(c, 0.2, 0.01, 0.28, 0xf2efe8, -1.4, 0.78, -1.9, { cast: false });
+    box(c, 0.42, 0.014, 0.14, 0x39424e, -2.3, 0.78, -1.66); box(c, 0.2, 0.01, 0.28, 0xf2efe8, -1.4, 0.78, -1.9, { cast: false });
     box(c, 0.56, 0.12, 0.54, 0x1f2a37, -2.3, 0.42, -1.08, { r: 0.05, roughness: 0.4 }); box(c, 0.56, 0.7, 0.1, 0x1f2a37, -2.3, 0.5, -0.85, { r: 0.05, roughness: 0.4 }); cyl(c, 0.04, 0.04, 0.34, METAL, -2.3, 0.08, -1.08, 8); ao(c, 3, 1.3, -2.2, -1.5, 1.3);
-    { const dp = person(c, -2.3, -1.2, { sit: true, face: Math.PI, top: 0x1f2a37 }); dp.handT = [0, 0.845, 0.33]; dp.nick = 'Maxime'; }
+    { const dp = person(c, -2.3, -1.2, { sit: true, face: Math.PI, top: 0x1f2a37 }); dp.handT = [0, 0.82, 0.33]; dp.nick = 'Maxime'; }
     box(c, 4.6, 0.012, 2.8, 0x3b4a5c, 2.6, 0, 1.8, { cast: false, roughness: 1 });
-    box(c, 2.8, 0.06, 1.3, WOOD, 2.6, 0.72, 1.8, { r: 0.03 }); for (const sx of [1.4, 3.8]) box(c, 0.1, 0.72, 1.1, 0x3b4350, sx, 0, 1.8);
+    box(c, 2.8, 0.06, 1.3, 0xf0f2f4, 2.6, 0.72, 1.8, { r: 0.03, roughness: 0.3 }); for (const sx of [1.4, 3.8]) box(c, 0.1, 0.72, 1.1, 0x3b4350, sx, 0, 1.8);
     for (const px of [1.9, 3.3]) { chairAt(c, px, 3.0, Math.PI, 0x2a2f45); chairAt(c, px, 0.6, 0, 0x2a2f45); }
    
     cyl(c, 0.14, 0.12, 0.2, 0xe9e3d8, 2.6, 0.78, 1.8, 14); ao(c, 3, 1.5, 2.6, 1.8, 1.3);
@@ -1420,7 +1401,7 @@ SITES.forEach((s, idx) => {
 /* ---- parking, véhicules, décor ---- */
 const vehSlots = [];
 function carMesh(kind, color) {
-  const g = new THREE.Group(); vehSlots.push({ g, kind });
+  const g = new THREE.Group(); g.visible = false; vehSlots.push({ g, kind }); /* masqué tant que le modèle 3D réaliste n'est pas chargé (plus de voitures « carrées ») */
   const body = mat(color, { roughness: 0.28, metalness: 0.5 }), glass = mat(0x24313d, { roughness: 0.08, metalness: 0.3 });
   if (kind === 'van') {
     box(g, 1.6, 1.35, 2.7, mat(0xffffff, { roughness: 0.35, metalness: 0.2 }), 0, 0.38, -0.35, { r: 0.12 }); box(g, 1.5, 1.0, 1.15, body, 0, 0.38, 1.45, { r: 0.14 }); box(g, 1.4, 0.45, 0.04, glass, 0, 0.95, 2.0, { r: 0.02 }); box(g, 1.62, 0.1, 2.7, body, 0, 1.6, -0.35, { r: 0.04 });
@@ -1432,7 +1413,7 @@ function carMesh(kind, color) {
   for (const sx of [-0.78, 0.78]) for (const sz of kind === 'van' ? [-1.2, 1.5] : [-1.0, 1.0]) { const w = cyl(g, 0.34, 0.34, 0.24, 0x1d2126, sx, 0, sz, 16); w.rotation.z = Math.PI / 2; w.position.y = 0.34; const rim = cyl(g, 0.2, 0.2, 0.26, 0xcfd6dc, sx, 0, sz, 12, { metalness: 0.8, roughness: 0.3 }); rim.rotation.z = Math.PI / 2; rim.position.y = 0.34; }
   ao(g, 1.7, 3.2, 0, 0, 1.25, 0.02); return g;
 }
-const movers = [];
+const movers = []; window.__movers = movers;
 const addMover = (path, y, color, s, speed, dir) => { const g = carMesh('car', color); scene.add(g); movers.push({ g, path, y, s, speed, dir }); };
 // une vitesse par voie : jamais de dépassement, donc jamais de voiture qui en traverse une autre
 [10, 95].forEach((s) => addMover(RING, 0.05, 0xf08c3a, s, 3.8, 1));
@@ -1555,6 +1536,7 @@ function updateWorld(dt, t) {
   for (const w of workers) {
     const L = w.limbs;
     if (w.gone) continue;
+    if (w.sk && w.sit && w.canWalk && w.sk.sitQ && walkTick(w, t, dt)) continue;
     if (w.sk && w.sit) { if (w.sk.typ) { const b = Math.sin(t * 9 + w.ph); w.sk.typ[0].b.rotation.x = w.sk.typ[0].v + b * 0.05; w.sk.typ[1].b.rotation.x = w.sk.typ[1].v - b * 0.05; } const hb = w.sk.head || (w.sk.head = w.sk.bone('Head')); if (hb) { hb.rotation.y = Math.sin(t * 0.4 + w.ph) * 0.2 * Math.max(0, Math.sin(t * 0.13 + w.ph * 2)); hb.rotation.x = 0.05 + Math.sin(t * 0.9 + w.ph) * 0.02; } continue; }
     if (w.sit) { const b = Math.sin(t * 5 + w.ph); L[-1].fa.rotation.x = -0.75 + b * 0.05; L[1].fa.rotation.x = -0.75 - b * 0.05; w.head.rotation.x = 0.1 + Math.sin(t * 0.8 + w.ph) * 0.04; continue; }
     let moving = false;
@@ -1714,15 +1696,14 @@ new GLTFLoader().load(DESK_URL, (g) => {
       for (let t = 0; t < nT; t++) { const i0 = IX ? IX[t * 3] : t * 3, i1 = IX ? IX[t * 3 + 1] : t * 3 + 1, i2 = IX ? IX[t * 3 + 2] : t * 3 + 2; const a = vid(i0), b = vid(i1), c = vid(i2); tv.push([i0, i1, i2]); tid.push(a); par[find(a)] = find(b); par[find(b)] = find(c); }
       const comp = new Map();
       for (let t = 0; t < nT; t++) { const r = find(tid[t]); let c = comp.get(r); if (!c) { c = { n: 0, b: [1e9, 1e9, 1e9, -1e9, -1e9, -1e9] }; comp.set(r, c); } c.n++; for (const vi of tv[t]) { const x = P.getX(vi), y = P.getY(vi), z = P.getZ(vi); c.b[0] = Math.min(c.b[0], x); c.b[1] = Math.min(c.b[1], y); c.b[2] = Math.min(c.b[2], z); c.b[3] = Math.max(c.b[3], x); c.b[4] = Math.max(c.b[4], y); c.b[5] = Math.max(c.b[5], z); } }
-      let big = null; comp.forEach((c, r) => { const cx = (c.b[0] + c.b[3]) / 2, cz = (c.b[2] + c.b[5]) / 2; if (cx > 0.03 && cx < 0.8 && cz > -0.1 && cz < 0.7 && (!big || c.n > comp.get(big).n)) big = r; });
+      let big = null; comp.forEach((c, r) => { if (!big || c.n > comp.get(big).n) big = r; });
       const chairIx = [], deskIx = []; let cxs = 0, cn = 0;
-      for (let t = 0; t < nT; t++) { const r = find(tid[t]), c = comp.get(r); const cx = (c.b[0] + c.b[3]) / 2, cz = (c.b[2] + c.b[5]) / 2; const isChair = r === big; (isChair ? chairIx : deskIx).push(...tv[t]); if (isChair) { cxs += cx; cn++; } }
+      for (let t = 0; t < nT; t++) { const r = find(tid[t]), c = comp.get(r); const cx = (c.b[0] + c.b[3]) / 2, cz = (c.b[2] + c.b[5]) / 2; const isChair = cx > 0.03 && cx < 0.8 && cz > -0.1 && cz < 0.7; (isChair ? chairIx : deskIx).push(...tv[t]); if (isChair) { cxs += cx; cn++; } }
       if (chairIx.length) {
         const S = msh.scale.x, cx = cxs / cn;
         const mk = (ix) => { const ng = new THREE.BufferGeometry(); for (const k in gm.attributes) ng.setAttribute(k, gm.attributes[k]); ng.setIndex(ix); ng.computeBoundingSphere(); return ng; };
         const chair = new THREE.Mesh(mk(chairIx), msh.material); chair.position.copy(msh.position); chair.scale.copy(msh.scale); chair.rotation.copy(msh.rotation); chair.name = 'desk_chair';
-        chair.position.x += -0.065 - cx * S; msh.parent.add(chair); msh.parent.remove(msh); DESK_GLB.userData.chairOK = true;
-        { const bb = new THREE.Box3(), v = new THREE.Vector3(); for (let i = 0; i < chairIx.length; i++) bb.expandByPoint(v.set(P.getX(chairIx[i]), P.getY(chairIx[i]), P.getZ(chairIx[i]))); DESK_GLB.updateMatrixWorld(true); bb.applyMatrix4(chair.matrixWorld); DESK_GLB.userData.cbb = bb; window.__chairBB = bb.min.toArray().concat(bb.max.toArray()); }
+        chair.position.x += -0.065 - cx * S; msh.geometry = mk(deskIx); msh.parent.add(chair);
       }
     }
   } catch (e) { /* on garde le modèle tel quel */ }
@@ -1808,11 +1789,11 @@ Promise.all([loadGLB(TREE2_URL), loadGLB(CAR_URL), Promise.resolve(null), loadGL
   }
   let ci = 0;
   for (const sl of vehSlots) {
-    const isVan = sl.kind === 'van'; const src = isVan ? vn : cars[(ci++ * 5 + 1) % (cars.length || 1)]; if (!src) continue;
+    const isVan = sl.kind === 'van'; const src = isVan ? vn : cars[(ci++ * 5 + 1) % (cars.length || 1)]; if (!src) { sl.g.visible = true; continue; }
     while (sl.g.children.length) sl.g.remove(sl.g.children[0]);
     const m = normGLB(src, 'l', isVan ? 4.4 : 4.1);
     if (!isVan) { const w = new THREE.Group(); w.add(m); w.rotation.y = Math.PI / 2; sl.g.add(w); } else sl.g.add(m);
-    ao(sl.g, 1.9, 4.3, 0, 0, 1.3, 0.02);
+    ao(sl.g, 1.9, 4.3, 0, 0, 1.3, 0.02); sl.g.visible = true;
   }
   if (cr) {
     prepGLB(cr, 0.4);

@@ -26,22 +26,23 @@ node qa/qaw.js erp-3d-fynup.html g all       # 4 vues (dessus, côté, face, arr
 python3 qa/mont.py g ../shots/sheet.png      # planche de contrôle (lancer depuis qa/)
 node qa/qar.js erp-3d-fynup.html Rg          # 2 vues de chacune des 6 salles
 ```
-Hooks de debug : `window.__erp` (enter, select, flyTo, camera, controls), `__DEPTS`, `__workers`, `__desks`, `__chairBB`, `__PPL_SRC` (modèles de personnages source).
+Hooks de debug : `window.__erp` (enter, select, flyTo, camera, controls), `__DEPTS`, `__workers`, `__desks`, `__PPL_SRC` (modèles de personnages source).
 Pour des gros plans : `controls.minDistance = 0.05; camera.near = 0.03`, attendre `controls.enabled` (fin du tween) avant de forcer la caméra.
 
 ## Ce qui a changé (7 déc. 2026)
 - **Mains** : le maillage « moufle » des GLB est retiré (`stripMitten`) et remplacé par une main articulée procédurale (`buildHandGeo`) : paume, 4 doigts à 3 phalanges, pouce, poignet. Géométrie partagée, matériau = peau du personnage. Orientation absolue (paume vers le bas, doigts vers l'écran) calculée dans le repère de la personne ; mini IK sur UpperArm + LowerArm.
-- **Bureau** : le GLB de bureau (texture bruitée, taches noires) est remplacé par un poste dessiné par code (`desk`, `deskProps`) : plateau, piètement, caisson, écran fin + pied, clavier à touches texturées (`KEY_TEX`), tapis + souris, câbles, tasse, pot à crayons, bloc-notes, téléphone, plante, lumière d'écran sur le plateau. Seule la **chaise** du GLB est conservée (plus grosse composante connexe uniquement).
-- **Géométrie assise (règle)** : bureau centré en (x, z), bord avant du plateau à z+0.4. Personne à (x-0.065, z+0.58), face π ; clavier à z+0.12 ; poignets (`handT`) = [0.035, 0.83, 0.36] (hauteur poignet = dessus des touches + 0.05). Le torse ne traverse plus le plateau.
-- **Planning** : portables posés à z=1.1 (plateau jusqu'à 1.4), clavier texturé, écran incliné ; chaises à 1.62, personnes à 1.58.
-- **Direction** : Maxime (`nick`) à son bureau, clavier + souris + tasse ; aucun collaborateur autour de la grande table (volontaire).
+- **Design de base conservé** : bureau GLB d'origine (avec sa chaise recentrée), décor, ville, voitures et couleurs inchangés. Vérifié par comparaison de la vue extérieure avec la maquette d'origine. Les mains articulées s'adaptent au clavier du GLB (`handT` d'origine).
+- **Planning** : portables reculés de 1,3 à 1,12 pour tenir entièrement sur le plateau (bord à 1,4).
+- **Direction** : Maxime (`nick`) à son bureau ; aucun collaborateur autour de la grande table (volontaire).
+- **Pauses** (`walkTick`) : les collaborateurs des bureaux se lèvent de temps en temps, marchent dans la salle (waypoints bornés à ±4,1 m), restent quelques secondes puis se rassoient exactement dans la même pose.
+- **Véhicules** : les voitures dessinées par code sont masquées tant que le modèle 3D n'est pas chargé (plus de voitures « carrées » au démarrage sur un PC lent).
 - Prénoms : « Lucas » supprimé partout ; « Maxime » réservé au directeur. Pas de chemise rose pour les hommes.
 - Vie : tête des assis qui glisse parfois vers le côté, frappe au clavier.
 
 ## Pièges rencontrés
 - Le zip de sources ne contient pas `assets/` (sauf `opt/`) : les GLB ont été récupérés depuis les dataurl du HTML construit (ordre = ordre des `import` de head.js).
 - `geometry.boundingBox` d'un maillage découpé par index compte TOUS les sommets : calculer la boîte depuis l'index (`__chairBB`).
-- Le GLB de bureau est un maillage généré (2 800 composantes, texture en fragments) : ne pas le réutiliser pour des gros plans.
+- Le GLB de bureau est un maillage généré (texture en fragments, taches noires visibles de très près) : c'est le design d'origine, volontairement conservé. Un essai de bureau procédural a été retiré à la demande de Pierrot (le design de base doit rester).
 - Un Chromium logiciel ne mesure pas la fluidité GPU : tester `?q=low` / `?q=high` sur l'Intel Iris Xe de Pierrot.
 - Les captures gros plan exigent `camera.near` bas et d'attendre la fin du tween caméra.
 - Envoi vers le PC : 25 Mo max par fichier.
