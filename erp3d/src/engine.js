@@ -258,7 +258,8 @@ function nameTick() {
   for (const [, v] of nameTags) {
     const ok = v.scope === 'int' ? inside : outside;
     if (!ok || !attached(v.anchor)) { v.el.style.display = 'none'; continue; }
-    v.anchor.getWorldPosition(_nv); const d = camera.position.distanceTo(_nv); const md = v.scope === 'int' ? 80 : 34;
+    v.anchor.getWorldPosition(_nv); const d = camera.position.distanceTo(_nv); if (v.scope === 'int' && sel && sel.type === 'room' && roomOf(v.anchor) !== sel.id) { v.el.style.display = 'none'; continue; } /* seule la salle ouverte affiche ses prénoms */
+    const md = v.scope === 'int' ? 38 : 34; /* vue d'ensemble : pas de prénoms (ils masquaient les pastilles des salles) */
     const op = Math.min(1, (md - d) / 12); if (op <= 0) { v.el.style.display = 'none'; continue; }
     _nv.project(camera); if (_nv.z > 1 || _nv.z < -1) { v.el.style.display = 'none'; continue; }
     v.el.style.display = 'block'; v.el.style.opacity = op.toFixed(2);
