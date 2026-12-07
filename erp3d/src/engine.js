@@ -992,8 +992,17 @@ function desk(c, x, z, o = {}) {
   const added = c.children.slice(n0);
   deskWaiters.push(() => {
     added.forEach((m) => { if (!pw || m !== pw.g) c.remove(m); }); if (pw) { pw.g.position.set(x - 0.065, 0, z + 0.31); pw.g.rotation.y = Math.PI; pw.handT = [0, 0.78, 0.24]; }
-    const m = DESK_GLB.clone(); m.position.set(x, 0.62, z + 0.05); c.add(m); { const sp = new THREE.Mesh(new THREE.PlaneGeometry(DSC.w, DSC.h), SCREEN_MATS[sv]); sp.position.set(DSC.x, DSC.y, DSC.z); sp.rotation.x = DSC.rx; m.add(sp); (window.__desks = window.__desks || []).push(m); } ao(c, 2.1, 1.7, x, z + 0.2, 1.3);
+    const m = DESK_GLB.clone(); m.position.set(x, 0.62, z + 0.05); c.add(m); { const sp = new THREE.Mesh(new THREE.PlaneGeometry(DSC.w, DSC.h), SCREEN_MATS[sv]); sp.position.set(DSC.x, DSC.y, DSC.z); sp.rotation.x = DSC.rx; m.add(sp); (window.__desks = window.__desks || []).push(m); } ao(c, 2.1, 1.7, x, z + 0.2, 1.3); deskProps(c, x, z, sv);
   });
+}
+/* accessoires de bureau : carnet, tasse, lampe articulée, mini-plante, câble — donnent une vraie impression « travaillé » */
+function deskProps(c, x, z, k) {
+  const y = 0.77, h = (k * 7 + Math.round(x * 3) + Math.round(z * 5)) & 7;
+  box(c, 0.2, 0.012, 0.28, rpick([0xf2f0ea, 0x2b3440, 0x4f8fa0, 0xc9785a]), x + 0.38, y, z + 0.12, { r: 0.004, cast: false }); box(c, 0.14, 0.004, 0.02, 0xdfe5ea, x + 0.38, y + 0.014, z + 0.1, { cast: false });
+  const mug = cyl(c, 0.035, 0.032, 0.085, rpick([0xf2f2f2, 0x2f9e6e, 0xc9785a, 0x2a4d8f]), x - 0.52, y, z + 0.14, 14, { roughness: 0.4 }); void mug;
+  if (h & 1) { cyl(c, 0.05, 0.05, 0.012, 0x20262e, x + 0.62, y, z - 0.14, 16, { metalness: 0.6 }); box(c, 0.012, 0.26, 0.012, 0x20262e, x + 0.62, y, z - 0.14, { cast: false }); box(c, 0.2, 0.012, 0.03, 0x20262e, x + 0.54, y + 0.26, z - 0.14, { cast: false }); box(c, 0.06, 0.03, 0.04, 0xfff1c9, x + 0.45, y + 0.235, z - 0.14, { cast: false, emissive: 0xfff1c9 }); }
+  if (h & 2) { cyl(c, 0.04, 0.03, 0.06, 0xe9e3d8, x - 0.68, y, z - 0.12, 12, { roughness: 0.6 }); for (let i = 0; i < 4; i++) { const a = i * 1.6; ball(c, 0.032, rpick([0x5f9a5b, 0x74ad63]), x - 0.68 + Math.cos(a) * 0.025, y + 0.09 + (i % 2) * 0.03, z - 0.12 + Math.sin(a) * 0.025, 1, 1.4, 0.8, { roughness: 0.8 }); } }
+  if (h & 4) { box(c, 0.1, 0.01, 0.15, 0x1b1f25, x + 0.14, y, z + 0.14, { cast: false, roughness: 0.5 }); box(c, 0.012, 0.012, 0.15, 0x1b1f25, x + 0.14, y, z - 0.1, { cast: false }); }
 }
 const accSlots = { plant: [], sofa: [], bench: [], fk: [] };
 function plant(c, x, z, s = 1, tall = false) {
