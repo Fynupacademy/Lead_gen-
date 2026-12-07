@@ -1239,6 +1239,22 @@ function tradePallets(c) {
   box(c, 0.6, 0.3, 0.32, 0xd9382b, 4.0, 0, 3.5, { r: 0.04, roughness: 0.5 }); box(c, 0.3, 0.05, 0.05, 0x2b3440, 4.0, 0.3, 3.5, { r: 0 });
   box(c, 0.6, 0.3, 0.32, 0x2b6cb0, 4.0, 0.3, 3.5, { r: 0.04, roughness: 0.5 });
 }
+/* touches d'intérieur modernes : lampadaire design à halo chaud, table d'appoint avec vase et feuillage */
+let _poolTex = null;
+function modernTouches(id, c) {
+  if (id === 'stock') return;
+  const lx = -4.35, lz = 0.7, metal = mat(0x2b2f36, { roughness: 0.35, metalness: 0.8 });
+  cyl(c, 0.17, 0.19, 0.025, metal, lx, 0, lz, 24); cyl(c, 0.012, 0.012, 1.5, metal, lx, 0.02, lz, 8);
+  const shade = new THREE.Mesh(new THREE.CylinderGeometry(0.2, 0.26, 0.3, 24, 1, true), new THREE.MeshStandardMaterial({ color: 0xfff1d6, emissive: 0xffd9a0, emissiveIntensity: 1.5, side: THREE.DoubleSide, roughness: 0.9 }));
+  shade.position.set(lx, 1.62, lz); c.add(shade);
+  if (!_poolTex) { const cv = document.createElement('canvas'); cv.width = cv.height = 128; const g = cv.getContext('2d'); const gr = g.createRadialGradient(64, 64, 0, 64, 64, 64); gr.addColorStop(0, 'rgba(255,214,150,0.9)'); gr.addColorStop(1, 'rgba(255,214,150,0)'); g.fillStyle = gr; g.fillRect(0, 0, 128, 128); _poolTex = new THREE.CanvasTexture(cv); _poolTex.colorSpace = THREE.SRGBColorSpace; }
+  const pool = new THREE.Mesh(new THREE.PlaneGeometry(2.4, 2.4), new THREE.MeshBasicMaterial({ map: _poolTex, transparent: true, opacity: 0.32, depthWrite: false, blending: THREE.AdditiveBlending }));
+  pool.rotation.x = -Math.PI / 2; pool.position.set(lx + 0.3, 0.02, lz); c.add(pool);
+  const tx = lx + 0.62, tz = lz + 0.05, wood = mat(0xd8c3a0, { roughness: 0.5 });
+  cyl(c, 0.27, 0.27, 0.03, wood, tx, 0.5, tz, 28); cyl(c, 0.018, 0.018, 0.5, metal, tx, 0, tz, 8); cyl(c, 0.16, 0.16, 0.02, metal, tx, 0, tz, 20);
+  cyl(c, 0.045, 0.055, 0.17, mat(0xf2efe8, { roughness: 0.3 }), tx, 0.53, tz, 14);
+  ball(c, 0.1, 0x5f9356, tx, 0.78, tz, 1, 1.15, 1, { roughness: 0.9 }); ball(c, 0.07, 0x7fae6c, tx + 0.06, 0.86, tz - 0.03, 1, 1, 1, { roughness: 0.9 });
+}
 function buildRoom(id) {
   const d = DEPTS[id], Rm = { id, dyn: {} };
   const g = new THREE.Group(); g.position.set(d.x, FLOOR_Y, d.z); g.userData.pick = { type: 'room', id }; interior.add(g); pickRoots.push(g);
@@ -1250,6 +1266,7 @@ function buildRoom(id) {
   const c = new THREE.Group(); c.position.y = 0.08; g.add(c); Rm.c = c;
   Rm.label = makeLabel(g, 0, 2.0, -1.6); Rm.label.onclick = () => select({ type: 'room', id });
   const BZ = -4.68;
+  modernTouches(id, c);
   if (SX.bakery && bakeryRoom(id, c, Rm, BZ)) { rooms[id] = Rm; return Rm; }
 
   if (id === 'ventes') {
