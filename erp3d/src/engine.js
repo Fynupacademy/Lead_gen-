@@ -867,7 +867,7 @@ function addHands(m, bone) {
 
 /* ---- personnages réalistes (vinish.dev, CC BY 4.0) : remplacent les mannequins une fois chargés ---- */
 const PEOPLE_URLS = [PPL_BM];
-const TRIPO_URLS = [AV_W1, AV_M, AV_W3, AV_W2], TRIPO_FEM = [true, false, true, true];
+const TRIPO_URLS = [AV_W1, AV_M, AV_W3, AV_M2, AV_W2], TRIPO_FEM = [true, false, true, false, true];
 const PEOPLE_MIXERS = [];
 /* pauses : de temps en temps un collaborateur se lève, marche vers un coin de la salle, y reste un moment puis revient s'asseoir (même pose, même chaise) */
 function walkTick(w, t, dt) {
