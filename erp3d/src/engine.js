@@ -109,7 +109,7 @@ function drawAsphalt(g, w, kind) {
   const tracks = kind === 'ring' ? [0.26, 0.74] : kind === 'branch' ? [0.25, 0.75] : [];
   for (const c of tracks) for (const o of [-0.085, 0.085]) { const x = (c + o) * w, gr = g.createLinearGradient(x - w * 0.05, 0, x + w * 0.05, 0); gr.addColorStop(0, 'rgba(18,20,24,0)'); gr.addColorStop(0.5, 'rgba(18,20,24,0.26)'); gr.addColorStop(1, 'rgba(18,20,24,0)'); g.fillStyle = gr; g.fillRect(x - w * 0.05, 0, w * 0.1, w); }
   // grain de granulat
-  specks(g, w, 14000, '16,18,22', 0.2, 0.5, 1); specks(g, w, 9000, '150,154,160', 0.12, 0.34, 1); specks(g, w, 2200, '190,194,198', 0.14, 0.4, 2); specks(g, w, 1800, '10,12,14', 0.2, 0.5, 2);
+  specks(g, w, 14000, '16,18,22', 0.2, 0.5, 1); specks(g, w, 7000, '150,154,160', 0.08, 0.2, 1); specks(g, w, 900, '190,194,198', 0.08, 0.22, 2); specks(g, w, 1800, '10,12,14', 0.2, 0.5, 2);
   // fissures fines
   g.lineCap = 'round'; for (let n = 0; n < 5; n++) { let x = R() * w, y = R() * w; g.strokeStyle = 'rgba(14,16,18,0.45)'; g.lineWidth = 1.2; g.beginPath(); g.moveTo(x, y); for (let k = 0; k < 7; k++) { x += (R() - 0.5) * 26; y += 10 + R() * 18; g.lineTo(x, y); } g.stroke(); }
   // lignes blanches (usées par endroits)
@@ -1728,6 +1728,13 @@ function normGLB(src, mode, size, base) {
   return grp;
 }
 function prepGLB(root, env) { root.traverse((o) => { if (o.isMesh) { o.castShadow = true; o.receiveShadow = true; const ms = Array.isArray(o.material) ? o.material : [o.material]; ms.forEach((m) => { if (m.envMapIntensity !== undefined) m.envMapIntensity = env; }); } }); }
+/* vernis automobile : reflets nets sur la carrosserie (mode complet uniquement) */
+const _pcache = new Map();
+function polishCar(root) {
+  if (LITE) return;
+  const f = (m) => { if (!m || !m.isMeshStandardMaterial || m.isMeshPhysicalMaterial) return m; let p = _pcache.get(m); if (!p) { p = new THREE.MeshPhysicalMaterial(); THREE.MeshStandardMaterial.prototype.copy.call(p, m); p.clearcoat = 0.7; p.clearcoatRoughness = 0.14; p.envMapIntensity = Math.max(m.envMapIntensity || 1, 1.3); _pcache.set(m, p); } return p; };
+  root.traverse((o) => { if (o.isMesh) o.material = Array.isArray(o.material) ? o.material.map(f) : f(o.material); });
+}
 const loadGLB = (url) => new Promise((ok) => new GLTFLoader().load(url, (g) => ok(g.scene), undefined, () => ok(null)));
 /* roues séparées du bloc carrosserie pour pouvoir les faire tourner */
 function splitCarWheels(root) {
@@ -1786,7 +1793,7 @@ Promise.all([loadGLB(TREE2_URL), loadGLB(CAR_URL), Promise.resolve(null), loadGL
     // peintures : bleu d'origine, rouge, blanc, graphite, argent, turquoise
     const P = [null, (h, s, v) => [2, s, v], (h, s, v) => [h, 0.04, Math.min(0.96, v * 1.05 + 0.2)], (h, s, v) => [h, 0.06, v * 0.38], (h, s, v) => [h, 0.05, v * 0.85], (h, s, v) => [178, s, v], (h, s, v) => [32, s, v], (h, s, v) => [142, s * 0.8, v * 0.72]];
     splitCarWheels(car);
-    cars = P.map((f) => { const c = f ? recolorGLB(car, f) : car; prepGLB(c, 0.9); return c; });
+    cars = P.map((f) => { const c = f ? recolorGLB(car, f) : car; prepGLB(c, 0.9); polishCar(c); return c; });
   }
   let ci = 0;
   for (const sl of vehSlots) {
@@ -1880,7 +1887,7 @@ loadGLB(TOWER_URL).then((src) => {
     const tx = new THREE.CanvasTexture(cv); tx.flipY = false; tx.colorSpace = THREE.SRGBColorSpace; tx.anisotropy = 8; tx.wrapS = bm.map.wrapS; tx.wrapT = bm.map.wrapT;
     const m = bm.clone(); m.map = tx; return m;
   });
-  const variants = mats.map((m) => { const g = src.clone(true); g.traverse((o) => { if (o.isMesh) o.material = m; }); prepGLB(g, 0.9); return g; });
+  const variants = mats.map((m) => { const g = src.clone(true); g.traverse((o) => { if (o.isMesh) o.material = m; }); prepGLB(g, 0.9); polishCar(g); return g; });
   let TW_N = 0; const sb = new THREE.Box3().setFromObject(src).getSize(new THREE.Vector3()); const ASP = Math.max(sb.x, sb.z) / sb.y;
   const place = (vi, h, x, z, ry) => { if ((TW_N++ % 5) === 2 || (TW_N % 5) === 4) return null; const g = normGLB(variants[vi % variants.length], 'h', h); g.position.set(x, 0, z); g.rotation.y = ry; scene.add(g); return g; };
   // rangée principale derrière la rue (hauteurs variées, largeur proportionnelle)

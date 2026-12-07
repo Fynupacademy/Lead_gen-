@@ -5,7 +5,7 @@ const { chromium } = require('playwright'); const SH = require('path').resolve(_
   const b = await chromium.launch({args:['--no-sandbox','--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader','--ignore-gpu-blocklist']});
   const pg = await b.newPage({viewport:{width:+W,height:+H}});
   const errs=[]; pg.on('console',m=>{if(m.type()==='error')errs.push(m.text())}); pg.on('pageerror',e=>errs.push('PAGEERROR '+String(e).slice(0,300)));
-  await pg.goto('file://'+require('path').resolve(__dirname,'../dist')+'/'+f+'?q=low'); await pg.waitForTimeout(5000);
+  await pg.goto('file://'+require('path').resolve(__dirname,'../dist')+'/'+f+'?q='+(process.env.Q||'low')); await pg.waitForTimeout(5000);
   await pg.addStyleTag({content:'body > *:not(canvas){display:none !important}'});
   await pg.evaluate(()=>window.__erp.enter()); await pg.waitForFunction(()=>window.__erp.controls.enabled,null,{timeout:120000,polling:500}); await pg.waitForTimeout(1500);
   const list = await pg.evaluate(()=>{ window.__erp.camera.near=0.03; window.__erp.camera.updateProjectionMatrix(); window.__erp.controls.minDistance=0.05;

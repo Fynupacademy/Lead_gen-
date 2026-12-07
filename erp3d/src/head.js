@@ -156,17 +156,7 @@ const DEMO0 = () => SX.data ? JSON.parse(JSON.stringify(SX.data)) : ({
   site2: { avancement: 35, retard_jours: 2 },
   site3: { avancement: 90, retard_jours: 0 },
 });
-const EMPTY = () => ({
-  ventes: { ca_mois: 0, objectif: 1, demandes: 0 },
-  devis: { envoyes: 0, acceptes: 0, en_attente: 0 },
-  planning: { interventions: 0, retards: 0, capacite: 0 },
-  stock: { niveau: 0, articles_bas: 0 },
-  facturation: { impayes: 0, retards: 0 },
-  direction: { marge: 0, tresorerie: 0 },
-  site1: { avancement: 0, retard_jours: 0 },
-  site2: { avancement: 0, retard_jours: 0 },
-  site3: { avancement: 0, retard_jours: 0 },
-});
+const EMPTY = () => { const d = DEMO0(); for (const k of Object.keys(d)) for (const f of Object.keys(d[k])) d[k][f] = f === 'objectif' ? 1 : 0; return d; };
 let S = DEMO0();
 
 const nf = new Intl.NumberFormat('fr-CH');
