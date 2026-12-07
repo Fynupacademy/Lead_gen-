@@ -866,7 +866,8 @@ function addHands(m, bone) {
 }
 
 /* ---- personnages réalistes (vinish.dev, CC BY 4.0) : remplacent les mannequins une fois chargés ---- */
-const PEOPLE_URLS = [PPL_BM, PPL_BW, PPL_CM, PPL_CW];
+const PEOPLE_URLS = [PPL_BM];
+const TRIPO_URLS = [AV_W1, AV_M, AV_W2];
 const PEOPLE_MIXERS = [];
 /* pauses : de temps en temps un collaborateur se lève, marche vers un coin de la salle, y reste un moment puis revient s'asseoir (même pose, même chaise) */
 function walkTick(w, t, dt) {
@@ -885,11 +886,79 @@ function walkTick(w, t, dt) {
   else if (st.s === 'back') { const tg = st.i >= 0 ? st.wp[st.i] : [st.home.x, st.home.z]; if (go(tg[0], tg[1])) { if (--st.i < -1) { k.mx.stopAllAction(); k.sitQ.forEach(([b, q]) => b.quaternion.copy(q)); k.m.position.y = k.sitY; w.g.position.copy(st.home); w.g.rotation.y = st.hr; st.s = 'sit'; st.next = t + 35 + Math.random() * 60; return false; } } else moving = true; }
   k.idle.setEffectiveWeight(moving ? 0 : 1); k.walk.setEffectiveWeight(moving ? 1 : 0); k.mx.update(dt * (moving ? 1 : 1)); return true;
 }
-Promise.all(PEOPLE_URLS.map((u) => new Promise((ok) => new GLTFLoader().load(u, (g) => ok(g), undefined, () => ok(null))))).then((gs) => {
-  window.__PPL_SRC = gs; const G = gs.filter(Boolean); if (!G.length) return; G.forEach((g) => stripMitten(g.scene)); const GI = gs.map((g, i) => (g ? i : -1)).filter((i) => i >= 0);
+/* ---- avatars « haut de gamme » (Tripo, squelette Mixamo) : poses calculées par visée d'os (aucune animation embarquée) ---- */
+const TP_S = 1.72, _tv1 = new THREE.Vector3(), _tv2 = new THREE.Vector3(), _tq1 = new THREE.Quaternion(), _tq2 = new THREE.Quaternion(), _tq3 = new THREE.Quaternion(), _tWQ = new THREE.Quaternion();
+function tpAim(b, c, d) { /* oriente l'os b pour que le segment b→c pointe vers d (monde) */
+  b.updateWorldMatrix(true, false); c.updateWorldMatrix(true, false); b.getWorldPosition(_tv1); c.getWorldPosition(_tv2); _tv2.sub(_tv1).normalize();
+  _tq1.setFromUnitVectors(_tv2, d); b.getWorldQuaternion(_tq2); _tq2.premultiply(_tq1); b.parent.getWorldQuaternion(_tq3).invert(); b.quaternion.copy(_tq2.premultiply(_tq3)); b.updateMatrixWorld(true);
+}
+const _tD = new THREE.Vector3();
+function tpDir(x, y, z) { return _tD.set(x, y, z).normalize().applyQuaternion(_tWQ); } /* direction exprimée dans le repère du personnage (z devant, x gauche, y haut) */
+function tpPose(w, mode, ph, t) {
+  const k = w.tp, B = k.b, m = k.m; for (const [b, q] of k.rest) b.quaternion.copy(q); m.updateMatrixWorld(true);
+  k.wrap.updateMatrixWorld(true); k.wrap.getWorldQuaternion(_tWQ);
+  const sgn = (s) => (s === 'L' ? 1 : -1) * k.sg;
+  const sit = mode === 'sit';
+  m.position.y = sit ? 0.55 - k.hipH : (mode === 'walk' ? Math.abs(Math.cos(ph)) * 0.025 : 0);
+  for (const s of ['L', 'R']) {
+    const sx = sgn(s), U = B[(s === 'L' ? 'Left' : 'Right') + 'UpLeg'], Lg = B[(s === 'L' ? 'Left' : 'Right') + 'Leg'], F = B[(s === 'L' ? 'Left' : 'Right') + 'Foot'], T = B[(s === 'L' ? 'Left' : 'Right') + 'ToeBase'];
+    let th = 0, kb = 0; if (mode === 'walk') { const p = ph + (s === 'L' ? 0 : Math.PI); th = Math.sin(p) * 0.5; kb = Math.max(0, -Math.cos(p)) * 0.7; }
+    if (sit) { tpAim(U, Lg, tpDir(sx * 0.12, -0.03, 1)); tpAim(Lg, F, tpDir(sx * 0.03, -1, 0.06)); tpAim(F, T, tpDir(0, -0.25, 1)); }
+    else { tpAim(U, Lg, tpDir(sx * 0.03, -Math.cos(th), Math.sin(th))); tpAim(Lg, F, tpDir(0, -Math.cos(th - kb), Math.sin(th - kb))); tpAim(F, T, tpDir(0, -0.22, 1)); }
+  }
+  for (const s of ['L', 'R']) {
+    const sx = sgn(s), A = B[(s === 'L' ? 'Left' : 'Right') + 'Arm'], FA = B[(s === 'L' ? 'Left' : 'Right') + 'ForeArm'], H = B[(s === 'L' ? 'Left' : 'Right') + 'Hand'], M = B[(s === 'L' ? 'Left' : 'Right') + 'HandMiddle1'];
+    if (sit && w.handT) { /* IK à deux segments : le poignet vient sur le clavier */
+      A.updateWorldMatrix(true, false); const S = k.wrap.worldToLocal(A.getWorldPosition(new THREE.Vector3())), a = k.la, b2 = k.lf;
+      const ty = w.handT[1] + Math.sin(t * 9 + w.ph + (s === 'L' ? 0 : 2)) * 0.006, T = new THREE.Vector3(w.handT[0] + sx * 0.1, ty, w.handT[2]);
+      const v = T.clone().sub(S), dd = Math.min(v.length(), a + b2 - 0.002), u = v.normalize(), xx = (a * a - b2 * b2 + dd * dd) / (2 * dd), hh = Math.sqrt(Math.max(0, a * a - xx * xx));
+      const pole = new THREE.Vector3(sx * 0.6, -1, -0.3); pole.addScaledVector(u, -pole.dot(u)).normalize();
+      const E = S.clone().addScaledVector(u, xx).addScaledVector(pole, hh), Tt = S.clone().addScaledVector(u, dd);
+      tpAim(A, FA, E.clone().sub(S).normalize().applyQuaternion(_tWQ)); tpAim(FA, H, Tt.clone().sub(E).normalize().applyQuaternion(_tWQ)); tpAim(H, M, tpDir(-sx * 0.08, -0.2, 1));
+    } else {
+      const sw = mode === 'walk' ? -Math.sin(ph + (s === 'L' ? 0 : Math.PI)) * 0.45 : 0, bd = mode === 'walk' ? 0.35 : 0.12;
+      tpAim(A, FA, tpDir(sx * 0.14, -Math.cos(sw), Math.sin(sw))); tpAim(FA, H, tpDir(sx * 0.1, -Math.cos(sw + bd), Math.sin(sw + bd))); tpAim(H, M, tpDir(sx * 0.06, -1, 0.1));
+    }
+  }
+  if (B.Head && B.HeadTop_End) tpAim(B.Head, B.HeadTop_End, tpDir(0, 1, 0.05 + Math.sin(t * 0.9 + w.ph) * 0.03));
+}
+function tpTick(w, t, dt) {
+  const k = w.tp; let moving = false;
+  const go = (tx, tz) => { const dx = tx - w.g.position.x, dz = tz - w.g.position.z, d = Math.hypot(dx, dz); if (d < 0.08) return true; const sp = Math.min(d, w.speed * dt); w.g.position.x += (dx / d) * sp; w.g.position.z += (dz / d) * sp; const a = Math.atan2(dx, dz); let da = a - w.g.rotation.y; da = Math.atan2(Math.sin(da), Math.cos(da)); w.g.rotation.y += da * Math.min(1, dt * 8); return false; };
+  let mode = k.sit ? 'sit' : 'stand';
+  if (k.sit && w.canWalk) {
+    const st = w.brk || (w.brk = { s: 'sit', next: 14 + (w.ph % 6) * 9 });
+    if (st.s === 'sit') { if (mode3d() && t >= st.next) { st.s = 'out'; st.i = 0; st.home = w.g.position.clone(); st.hr = w.g.rotation.y; const hx = st.home.x, hz = st.home.z, sd = Math.random() < 0.5 ? -1 : 1, cx = (v) => Math.max(-4.1, Math.min(4.1, v)); st.wp = [[cx(hx - 0.9), Math.min(4.0, hz + 1.3)], [cx(hx - 0.9 + sd * 1.3), Math.min(4.0, hz + 2.3)]]; } }
+    if (st.s === 'out') { if (go(st.wp[st.i][0], st.wp[st.i][1])) { if (++st.i >= st.wp.length) { st.s = 'stay'; st.until = t + 4 + Math.random() * 6; } } else moving = true; mode = moving ? 'walk' : 'stand'; }
+    else if (st.s === 'stay') { mode = 'stand'; if (t > st.until) { st.s = 'back'; st.i = st.wp.length - 1; } }
+    else if (st.s === 'back') { const tg = st.i >= 0 ? st.wp[st.i] : [st.home.x, st.home.z]; if (go(tg[0], tg[1])) { if (--st.i < -1) { w.g.position.copy(st.home); w.g.rotation.y = st.hr; st.s = 'sit'; st.next = t + 35 + Math.random() * 60; mode = 'sit'; } else mode = 'stand'; } else { moving = true; mode = 'walk'; } }
+  } else if (!k.sit && w.wps) {
+    if (w.wait > 0) w.wait -= dt;
+    else { const [tx, tz] = w.wps[w.i]; if (go(tx, tz)) { w.i = (w.i + 1) % w.wps.length; w.wait = 1.2 + Math.random() * 2.5; } else moving = true; }
+    if (moving) mode = 'walk';
+  }
+  if (moving) w.walk += dt * w.speed * 6.2;
+  if (!moving && mode === k.last && (k.fr = (k.fr || 0) + 1) % 3) return; k.last = mode;
+  tpPose(w, mode, w.walk, t);
+}
+const mode3d = () => mode === 'int' && enterT >= 0.9;
+function tpSetup(w, n, src) {
+  const m = skClone(src.scene), wrap = new THREE.Group(); wrap.add(m); w.g.add(wrap); m.scale.setScalar(TP_S); m.rotation.y = -Math.PI / 2;
+  m.traverse((o) => { if (o.isMesh) { o.castShadow = true; o.receiveShadow = true; o.frustumCulled = false; if (o.material) { o.material = o.material.clone(); o.material.envMapIntensity = 0.45; o.material.metalness = 0; o.material.roughness = Math.max(0.6, o.material.roughness ?? 0.6); } } });
+  const B = {}, rest = []; m.traverse((o) => { if (o.isBone) { B[o.name.replace(/^mixamorig:?/, '')] = o; rest.push([o, o.quaternion.clone()]); } });
+  m.updateWorldMatrix(true, true); wrap.updateWorldMatrix(true, true);
+  const P = (b) => wrap.worldToLocal(b.getWorldPosition(new THREE.Vector3()));
+  const k = { m, wrap, b: B, rest, hipH: P(B.Hips).y, sg: P(B.LeftArm).x >= 0 ? 1 : -1, la: P(B.LeftArm).distanceTo(P(B.LeftForeArm)), lf: P(B.LeftForeArm).distanceTo(P(B.LeftHand)), sit: !!w.sit };
+  w.tp = k; w.fem = n % 3 !== 1; w.hips.visible = false; tpPose(w, k.sit ? 'sit' : 'stand', 0, 0);
+}
+Promise.all([...PEOPLE_URLS.map((u) => new Promise((ok) => new GLTFLoader().load(u, (g) => ok(g), undefined, () => ok(null)))), ...TRIPO_URLS.map((u) => new Promise((ok) => { const l = new GLTFLoader(); l.setMeshoptDecoder(MeshoptDecoder); l.load(u, (g) => ok(g), undefined, (e) => { console.error('TRIPO', e && e.message); ok(null); }); }))]).then((all) => {
+  const gs = all.slice(0, PEOPLE_URLS.length), TG = all.slice(PEOPLE_URLS.length).filter(Boolean); window.__TP_SRC = TG;
+  window.__PPL_SRC = gs; const G = gs.filter(Boolean); if (!G.length && !TG.length) return; G.forEach((g) => stripMitten(g.scene)); const GI = gs.map((g, i) => (g ? i : -1)).filter((i) => i >= 0);
   const _lucas = workers[0]; if (_lucas && !_lucas.baker && !_lucas.helmet && _lucas.g.parent) { _lucas.g.parent.remove(_lucas.g); _lucas.gone = true; }
   workers.forEach((w, n) => {
     if (w.gone) return;
+    if (TG.length && !w.baker && !w.helmet) { tpSetup(w, n, TG[n % TG.length]); return; }
+    if (!G.length) return;
     const src = G[n % G.length]; w.fem = (GI[n % G.length] % 2) === 1; const m = skClone(src.scene); const S = 0.97;
     m.scale.setScalar(S); m.traverse((o) => { if (o.isMesh) { o.castShadow = true; o.receiveShadow = true; o.frustumCulled = false; if (o.material) o.material.envMapIntensity = 0.5; } });
     const bone = (nm) => { let r = null; m.traverse((o) => { if (o.name === nm) r = o; }); return r; };
@@ -1589,6 +1658,7 @@ function updateWorld(dt, t) {
   for (const w of workers) {
     const L = w.limbs;
     if (w.gone) continue;
+    if (w.tp) { tpTick(w, t, dt); continue; }
     if (w.sk && w.sit && w.canWalk && w.sk.sitQ && walkTick(w, t, dt)) continue;
     if (w.sk && w.sit) { if (w.sk.typ) { const b = Math.sin(t * 9 + w.ph); w.sk.typ[0].b.rotation.x = w.sk.typ[0].v + b * 0.05; w.sk.typ[1].b.rotation.x = w.sk.typ[1].v - b * 0.05; } const hb = w.sk.head || (w.sk.head = w.sk.bone('Head')); if (hb) { hb.rotation.y = Math.sin(t * 0.4 + w.ph) * 0.2 * Math.max(0, Math.sin(t * 0.13 + w.ph * 2)); hb.rotation.x = 0.05 + Math.sin(t * 0.9 + w.ph) * 0.02; } continue; }
     if (w.sit) { const b = Math.sin(t * 5 + w.ph); L[-1].fa.rotation.x = -0.75 + b * 0.05; L[1].fa.rotation.x = -0.75 - b * 0.05; w.head.rotation.x = 0.1 + Math.sin(t * 0.8 + w.ph) * 0.04; continue; }

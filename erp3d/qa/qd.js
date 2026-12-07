@@ -1,10 +1,14 @@
+// usage: Q=high node qd.js <file> <prefix> <idx,idx..>  — plans rapprochés (face / profil / 3-4) d'avatars
 const { chromium } = require('playwright'); const SH = require('path').resolve(__dirname,'../shots');
 (async()=>{
+ const [,, f, pre, sel='3'] = process.argv;
  const b = await chromium.launch({args:['--no-sandbox','--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader','--ignore-gpu-blocklist']});
- const pg = await b.newPage({viewport:{width:1000,height:640}});
- await pg.goto('file://'+require('path').resolve(__dirname,'../dist/'+process.argv[2])+'?q=high'); await pg.waitForTimeout(5000);
+ const pg = await b.newPage({viewport:{width:800,height:600}}); const errs=[]; pg.on('pageerror',e=>errs.push(String(e).slice(0,300))); pg.on('console',m=>{if(m.type()==='error')errs.push(m.text().slice(0,200))});
+ await pg.goto('file://'+require('path').resolve(__dirname,'../dist/'+f)+'?q='+(process.env.Q||'high')); await pg.waitForTimeout(6000);
  await pg.addStyleTag({content:'body > *:not(canvas){display:none !important}'});
- await pg.evaluate(()=>window.__erp.enter()); await pg.waitForFunction(()=>window.__erp.controls.enabled,null,{timeout:120000,polling:500});
- await pg.evaluate(()=>window.__erp.select({type:'room',id:'ventes'})); await pg.waitForTimeout(3000);
- await pg.evaluate(()=>{const e=window.__erp,m=window.__desks[0],v=new e.camera.position.constructor();m.getWorldPosition(v);e.controls.minDistance=0.5;e.camera.position.set(v.x+0.9,v.y+1.5,v.z+1.9);e.controls.target.set(v.x,v.y+0.3,v.z);e.controls.update();});
- await pg.waitForTimeout(2000); await pg.screenshot({path:SH+'/N_desk.png',timeout:170000}); await b.close();})();
+ await pg.evaluate(()=>window.__erp.enter()); await pg.waitForFunction(()=>window.__erp.controls.enabled,null,{timeout:120000,polling:500}); await pg.waitForTimeout(1500);
+ await pg.evaluate(()=>{window.__erp.camera.near=0.03;window.__erp.camera.updateProjectionMatrix();window.__erp.controls.minDistance=0.05;});
+ for (const i of sel.split(',').map(Number)) for (const [nm,v] of Object.entries({front:[0.5,0.3,2.3],side:[2.3,0.3,0.2],tq:[1.6,0.7,1.7]})) {
+  await pg.evaluate(([i,v])=>{const e=window.__erp,w=window.__workers[i],V=w.g.position.constructor,p=w.g.getWorldPosition(new V()),d=w.g.getWorldDirection(new V()),c=e.camera;const fx=d.x,fz=d.z,rx=-fz,rz=fx;const T=[p.x,p.y+(w.sit?0.75:0.95),p.z];c.position.set(T[0]+rx*v[0]+fx*v[2],T[1]+v[1],T[2]+rz*v[0]+fz*v[2]);e.controls.target.set(...T);e.controls.update();c.lookAt(...T);},[i,v]);
+  await pg.waitForTimeout(1200); await pg.screenshot({path:`${SH}/${pre}_w${i}_${nm}.png`,timeout:170000}); }
+ console.log('errs',errs.slice(0,5)); await b.close();})();
