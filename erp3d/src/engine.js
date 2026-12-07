@@ -1256,9 +1256,8 @@ function bakeryRoom(id, c, Rm, BZ) {
     for (let i = 0; i < 3; i++) box(c, 0.46, 0.12, 0.46, 0xf2b8c6, -1.5, 0.9 + i * 0.12, -1.2, { r: 0.01 });
     for (let i = 0; i < 2; i++) box(c, 0.46, 0.12, 0.46, 0xf2b8c6, 1.5, 0.9 + i * 0.12, -1.2, { r: 0.01 });
     desk(c, -3.0, 2.2);
-    box(c, 1.2, 0.72, 0.8, WOOD, 3.5, 0, 3.0, { r: 0.02 }); box(c, 0.5, 0.04, 0.4, 0xffffff, 3.5, 0.9, 3.0);
-    Rm.dyn.papers = []; for (let i = 0; i < 10; i++) Rm.dyn.papers.push(box(c, 0.5, 0.08, 0.36, 0xffffff, 3.5, 1.02 + i * 0.08, 2.5, { cast: false }));
-    ao(c, 1.3, 0.9, 3.5, 3.0, 1.4); plant(c, 4.2, -2.4, 1);
+    Rm.dyn.papers = []; loungeSofa(c, id, 3.95, 3.0, -Math.PI / 2);
+    plant(c, 4.2, -2.4, 1);
     Rm.board = makeBoard(c, 3.4, 1.35, 0, 0.65, BZ, (x, w, h, s, st) => {
       txt(x, 'TAUX DE CONFIRMATION', 28, 38, 24, '#4f5b6b', 700); txt(x, pct(s.acceptes, s.envoyes) + ' %', 28, 106, 78, '#1f2a37', 700);
       txt(x, `${s.envoyes} reçues · ${s.acceptes} confirmées`, 28, 164, 24, '#4f5b6b', 600); barFill(x, 28, 190, w - 56, 20, s.envoyes ? s.acceptes / s.envoyes : 0, st);
@@ -1326,6 +1325,16 @@ function tradePallets(c) {
   box(c, 0.6, 0.3, 0.32, 0x2b6cb0, 4.0, 0.3, 3.5, { r: 0.04, roughness: 0.5 });
 }
 /* touches d'intérieur modernes : lampadaire design à halo chaud, table d'appoint avec vase et feuillage */
+function loungeSofa(c, id, px, pz, ry = Math.PI / 2) { /* canapé design : assise tissu, coussins, pieds bois */
+    const col = [0x3b4a5c, 0x8a5a44, 0x2f6f7a, 0x5b6b4a][id.length % 4], fab = mat(col, { roughness: 0.95 }), oak = mat(0xc89b6a, { roughness: 0.5 });
+    const sg = new THREE.Group(); sg.position.set(px, 0, pz); sg.rotation.y = ry; c.add(sg);
+    box(sg, 2.1, 0.26, 0.9, fab, 0, 0.16, 0, { r: 0.07 }); box(sg, 2.1, 0.5, 0.2, fab, 0, 0.3, -0.36, { r: 0.08 });
+    for (const s of [-1, 1]) box(sg, 0.16, 0.34, 0.9, fab, s * 1.0, 0.24, 0, { r: 0.06 });
+    for (const s of [-1, 1]) box(sg, 0.9, 0.12, 0.62, fab, s * 0.47, 0.42, 0.06, { r: 0.05 });
+    for (const s of [-1, 1]) box(sg, 0.8, 0.34, 0.1, fab, s * 0.47, 0.5, -0.2, { r: 0.05 });
+    for (const sx of [-0.95, 0.95]) for (const sz of [-0.36, 0.36]) cyl(sg, 0.025, 0.02, 0.16, oak, sx, 0, sz, 8);
+    ao(c, 2.3, 1.2, px, pz, 1.35);
+}
 let _poolTex = null;
 function modernTouches(id, c) {
   if (id !== 'ventes' && id !== 'direction') return;
@@ -1336,16 +1345,7 @@ function modernTouches(id, c) {
   if (!_poolTex) { const cv = document.createElement('canvas'); cv.width = cv.height = 128; const g = cv.getContext('2d'); const gr = g.createRadialGradient(64, 64, 0, 64, 64, 64); gr.addColorStop(0, 'rgba(255,214,150,0.9)'); gr.addColorStop(1, 'rgba(255,214,150,0)'); g.fillStyle = gr; g.fillRect(0, 0, 128, 128); _poolTex = new THREE.CanvasTexture(cv); _poolTex.colorSpace = THREE.SRGBColorSpace; }
   const pool = new THREE.Mesh(new THREE.PlaneGeometry(2.4, 2.4), new THREE.MeshBasicMaterial({ map: _poolTex, transparent: true, opacity: 0.32, depthWrite: false, blending: THREE.AdditiveBlending }));
   pool.rotation.x = -Math.PI / 2; pool.position.set(lx + 0.3, 0.02, lz); c.add(pool);
-  { /* canapé design : assise tissu, coussins, pieds bois */
-    const col = [0x3b4a5c, 0x8a5a44, 0x2f6f7a, 0x5b6b4a][id.length % 4], fab = mat(col, { roughness: 0.95 }), oak = mat(0xc89b6a, { roughness: 0.5 });
-    const sg = new THREE.Group(); sg.position.set(-3.95, 0, 0.55); sg.rotation.y = Math.PI / 2; c.add(sg);
-    box(sg, 2.1, 0.26, 0.9, fab, 0, 0.16, 0, { r: 0.07 }); box(sg, 2.1, 0.5, 0.2, fab, 0, 0.3, -0.36, { r: 0.08 });
-    for (const s of [-1, 1]) box(sg, 0.16, 0.34, 0.9, fab, s * 1.0, 0.24, 0, { r: 0.06 });
-    for (const s of [-1, 1]) box(sg, 0.9, 0.12, 0.62, fab, s * 0.47, 0.42, 0.06, { r: 0.05 });
-    for (const s of [-1, 1]) box(sg, 0.8, 0.34, 0.1, fab, s * 0.47, 0.5, -0.2, { r: 0.05 });
-    for (const sx of [-0.95, 0.95]) for (const sz of [-0.36, 0.36]) cyl(sg, 0.025, 0.02, 0.16, oak, sx, 0, sz, 8);
-    ao(c, 2.3, 1.2, -3.95, 0.55, 1.35);
-  }
+  loungeSofa(c, id, -3.95, 0.55);
   const tx = -4.05, tz = -0.85, wood = mat(0xd8c3a0, { roughness: 0.5 });
   cyl(c, 0.27, 0.27, 0.03, wood, tx, 0.5, tz, 28); cyl(c, 0.018, 0.018, 0.5, metal, tx, 0, tz, 8); cyl(c, 0.16, 0.16, 0.02, metal, tx, 0, tz, 20);
 }
@@ -1381,9 +1381,7 @@ function buildRoom(id) {
   }
   if (id === 'devis') {
     desk(c, -3, -1.8); desk(c, 0, -1.8); desk(c, 3, -1.8);
-    box(c, 1.2, 0.72, 0.8, WOOD, 3.5, 0, 3.0, { r: 0.02 }); box(c, 0.6, 0.3, 0.5, 0xd7dde3, 3.5, 0.72, 3.0, { r: 0.04 }); box(c, 0.5, 0.04, 0.4, 0xffffff, 3.5, 0.9, 3.0);
-    Rm.dyn.papers = []; for (let i = 0; i < 10; i++) Rm.dyn.papers.push(box(c, 0.5, 0.08, 0.36, 0xffffff, 3.5, 1.02 + i * 0.08, 2.5 + 0.0, { cast: false }));
-    ao(c, 1.3, 0.9, 3.5, 3.0, 1.4);
+    Rm.dyn.papers = []; loungeSofa(c, id, 3.95, 3.0, -Math.PI / 2);
     plant(c, -4.2, 3.9, 1.1); plant(c, 4.2, -4.0, 1);
     wallWindow(c, -4.78, 0.9, -1.8, 1.7, 1.2, Math.PI / 2); wallWindow(c, -4.78, 0.9, 2.2, 1.7, 1.2, Math.PI / 2);
     Rm.board = makeBoard(c, 3.4, 1.35, 0, 0.65, BZ, (x, w, h, s, st) => {
@@ -1438,9 +1436,7 @@ function buildRoom(id) {
   if (id === 'facturation') {
     desk(c, -3, -2.0); desk(c, 0, -2.0); desk(c, 3, -2.0);
     for (let i = 0; i < 3; i++) cabinet(c, -3.6 + i * 0.95, -4.3);
-    box(c, 1.2, 0.72, 0.8, WOOD, -3.4, 0, 2.9, { r: 0.02 }); for (let i = 0; i < 5; i++) box(c, 0.5, 0.08, 0.36, 0xffffff, -3.7, 0.74 + i * 0.08, 2.9, { cast: false });
-    Rm.dyn.red = []; for (let i = 0; i < 10; i++) Rm.dyn.red.push(box(c, 0.5, 0.1, 0.36, 0xe5484d, -3.1, 0.74 + i * 0.1, 2.9, { cast: false }));
-    ao(c, 1.3, 0.9, -3.4, 2.9, 1.4);
+    Rm.dyn.red = []; loungeSofa(c, id, -3.95, 3.0);
     
     wallWindow(c, -4.78, 0.9, 0.0, 1.8, 1.2, Math.PI / 2); wallWindow(c, -4.78, 0.9, 3.4, 1.4, 1.2, Math.PI / 2);
     Rm.board = makeBoard(c, 3.0, 1.35, 3.1, 0.65, BZ, (x, w, h, s, st) => {
@@ -1972,10 +1968,10 @@ Promise.all(Object.keys(ACC_URLS).map((k) => loadGLB(ACC_URLS[k]).then((m) => [k
   if (A.forklift) accSlots.fk.forEach((sl) => { sl.fk.visible = false; put(sl.c, 'forklift', 'l', 2.5, sl.fk.position.x, 0, sl.fk.position.z, sl.fk.rotation.y); });
   // accessoires de bureau
   const room = (id) => rooms[id] && rooms[id].c;
-  if (room('ventes')) { put(room('ventes'), 'cooler', 'h', 1.5, 4.35, 0, -0.9, -Math.PI / 2); put(room('ventes'), 'vending', 'h', 2.0, 4.3, 0, -1.9, -Math.PI / 2); }
-  if (room('facturation')) put(room('facturation'), 'printer', 'h', 1.2, 4.2, 0, 0.9, -Math.PI / 2);
+  if (room('ventes')) { put(room('ventes'), 'cooler', 'h', 1.5, 4.35, 0, 1.3, -Math.PI / 2); put(room('ventes'), 'vending', 'h', 2.0, 4.3, 0, 2.5, -Math.PI / 2); }
+  if (room('facturation')) put(room('facturation'), 'printer', 'h', 1.2, 4.2, 0, 0.9, Math.PI);
   if (room('planning')) { put(room('planning'), 'cooler', 'h', 1.5, -4.3, 0, -3.6, Math.PI / 2); }
-  if (room('devis')) put(room('devis'), 'printer', 'h', 1.2, -4.2, 0, 0.6, Math.PI / 2);
+  if (room('devis')) put(room('devis'), 'printer', 'h', 1.2, -4.2, 0, 0.6, 0);
   if (room('stock')) { put(room('stock'), 'shelves', 'h', 2.0, 4.15, 0, 2.9, -Math.PI / 2); put(room('stock'), 'box1', 'h', 0.5, -4.0, 0, -1.7); put(room('stock'), 'box2', 'h', 0.7, -3.3, 0, -1.4, 0.4); put(room('stock'), 'box3', 'h', 0.5, -3.6, 0.7, -1.6, 0.2); put(room('stock'), 'palletB', 'l', 1.2, -4.0, 0, 0.8); }
   // mobilier de rue
   [[-10.6, 13.9], [10.6, 13.9]].forEach(([x, z]) => put(scene, 'trash', 'h', 0.95, x, 0, z, R() * 6));
