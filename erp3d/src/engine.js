@@ -1486,9 +1486,6 @@ function siteCompound(g, idx) {
   run(xA, zA, xB, zA); run(xA, zA, xA, zB); run(xB, zA, xB, zB); run(xA, zB, -GWH, zB); run(GWH, zB, xB, zB);
   for (const sx of [-GWH, GWH]) { const p = new THREE.Mesh(new THREE.BoxGeometry(0.2, 1.7, 0.2), pmat); p.position.set(sx, 0.85, zB); p.castShadow = true; g.add(p); const bc = new THREE.Mesh(new THREE.SphereGeometry(0.11, 12, 8), BEACON); bc.position.set(sx, 1.78, zB); g.add(bc); }
   const pt = TEX.paving(0.7, 0.8); const pv2 = new THREE.Mesh(new THREE.PlaneGeometry(2.8, 3.1), new THREE.MeshStandardMaterial({ map: pt, color: 0xc9c3b6, roughness: 0.9 })); pv2.rotation.x = -Math.PI / 2; pv2.position.set(0, 0.062, 12.05); pv2.receiveShadow = true; g.add(pv2);
-  // ouvriers (casque, gilet orange)
-  person(g, -4.5, 2.8, { wps: [[-4.6, 2.6], [-4.6, -2.7], [-2.2, -2.9], [-4.6, -2.7]], speed: 0.7, helmet: true, out: true, top: 0xff7a1a });
-  person(g, 3.3, -1.2, { wps: [[3.3, -1.2], [3.3, 1.1], [1.0, 3.6], [3.3, 1.1]], speed: 0.8, helmet: true, out: true, top: 0xff7a1a });
 }
 const SITE_BEACONS = BEACON;
 SITES.forEach((s, idx) => {
