@@ -47,3 +47,12 @@ Pour des gros plans : `controls.minDistance = 0.05; camera.near = 0.03`, attendr
 - Un Chromium logiciel ne mesure pas la fluidité GPU : tester `?q=low` / `?q=high` sur l'Intel Iris Xe de Pierrot.
 - Les captures gros plan exigent `camera.near` bas et d'attendre la fin du tween caméra.
 - Envoi vers le PC : 25 Mo max par fichier.
+
+## Finition « jeu vidéo » (mode complet uniquement, le mode léger reste inchangé)
+- **Occlusion ambiante (GTAO)** : ancre meubles, personnages et voitures au sol. Le verre et les sprites sont exclus de la passe.
+- **Finition colorimétrique** : vignette douce + saturation légère, avant OutputPass.
+- **Vernis des voitures** (`polishCar`) : clearcoat et reflets.
+- **Vent dans les arbres** (`windify`) : déformation en vertex shader, aucun coût CPU.
+- **Asphalte** : granulation réduite.
+- **Tests** : `Q=high node qa/qar.js ...` pour tester le mode complet (par défaut `?q=low`).
+- **Supabase** : `EMPTY()` est construit depuis les données du secteur, donc la table `kpi_3d` (colonnes `dept`, `key`, `value`) marche dans les 4 secteurs.

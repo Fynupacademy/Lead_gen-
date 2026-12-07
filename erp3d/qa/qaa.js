@@ -2,7 +2,7 @@ const { chromium } = require('playwright'); const SH=require('path').resolve(__d
 (async()=>{ const [,,f,pre]=process.argv;
  const b=await chromium.launch({args:['--no-sandbox','--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader','--ignore-gpu-blocklist']});
  const pg=await b.newPage({viewport:{width:900,height:560}}); const errs=[]; pg.on('pageerror',e=>errs.push(String(e).slice(0,200))); pg.on('console',m=>{if(m.type()==='error')errs.push(m.text())});
- await pg.goto('file://'+require('path').resolve(__dirname,'../dist')+'/'+f+'?q=low'); await pg.waitForTimeout(6000);
+ await pg.goto('file://'+require('path').resolve(__dirname,'../dist')+'/'+f+'?q='+(process.env.Q||'low')); await pg.waitForTimeout(6000);
  await pg.addStyleTag({content:'body > *:not(canvas){display:none !important}'});
  await pg.evaluate(()=>window.__erp.enter()); await pg.waitForFunction(()=>window.__erp.controls.enabled,null,{timeout:120000,polling:500});
  await pg.evaluate(()=>{ const e=window.__erp; e.select({type:'room',id:'devis'}); }); await pg.waitForFunction(()=>window.__erp.controls.enabled,null,{timeout:120000,polling:500});

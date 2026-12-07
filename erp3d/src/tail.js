@@ -299,6 +299,7 @@ function frame() {
   updateV3(dt, t, inside);
   flagT = t;
   updateLabels();
+  if (!REDUCED) WIND.value = t;
   composer.render();
   requestAnimationFrame(frame);
 }

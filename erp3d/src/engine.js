@@ -45,8 +45,24 @@ scene.add(sun);
 const rt = new THREE.WebGLRenderTarget(4, 4, { type: THREE.HalfFloatType, samples: LITE ? 0 : 4 });
 const composer = new EffectComposer(renderer, rt);
 composer.addPass(new RenderPass(scene, camera));
+/* occlusion ambiante (GTAO) : ancre meubles, personnages et voitures au sol. Verre et sprites exclus de la passe. */
+let gtao = null;
+if (!LITE) {
+  gtao = new GTAOPass(scene, camera, innerWidth, innerHeight);
+  gtao.output = GTAOPass.OUTPUT.Default; gtao.blendIntensity = 0.85;
+  gtao.updateGtaoMaterial({ radius: 0.7, distanceExponent: 1.6, thickness: 1.5, scale: 1.1, samples: 12, distanceFallOff: 1.2, screenSpaceRadius: false });
+  gtao.updatePdMaterial({ lumaPhi: 10, depthPhi: 2, normalPhi: 3, radius: 6, rings: 2, samples: 12 });
+  gtao.overrideVisibility = function () { const c = this._visibilityCache; this.scene.traverse((o) => { c.set(o, o.visible); const ms = o.material ? (Array.isArray(o.material) ? o.material : [o.material]) : []; if (o.isPoints || o.isLine || o.isSprite || ms.some((m) => m.transparent || m.depthWrite === false)) o.visible = false; }); };
+  composer.addPass(gtao);
+}
 const bloom = new UnrealBloomPass(new THREE.Vector2(256, 256), 0.28, 0.5, 1.1);
 composer.addPass(bloom);
+/* finition colorimétrique : vignette douce + saturation légère (espace linéaire, avant OutputPass) */
+if (!LITE) composer.addPass(new ShaderPass({
+  uniforms: { tDiffuse: { value: null } },
+  vertexShader: 'varying vec2 vUv; void main(){ vUv = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position,1.0); }',
+  fragmentShader: 'uniform sampler2D tDiffuse; varying vec2 vUv; void main(){ vec4 c = texture2D(tDiffuse, vUv); float l = dot(c.rgb, vec3(0.2126,0.7152,0.0722)); c.rgb = mix(vec3(l), c.rgb, 1.07); vec2 q = vUv - 0.5; float v = smoothstep(0.85, 0.2, length(q * vec2(1.0, 0.9))); c.rgb *= mix(0.86, 1.0, v); gl_FragColor = c; }',
+}));
 composer.addPass(new OutputPass());
 
 /* ---- aides ---- */
@@ -1735,6 +1751,19 @@ function polishCar(root) {
   const f = (m) => { if (!m || !m.isMeshStandardMaterial || m.isMeshPhysicalMaterial) return m; let p = _pcache.get(m); if (!p) { p = new THREE.MeshPhysicalMaterial(); THREE.MeshStandardMaterial.prototype.copy.call(p, m); p.clearcoat = 0.7; p.clearcoatRoughness = 0.14; p.envMapIntensity = Math.max(m.envMapIntensity || 1, 1.3); _pcache.set(m, p); } return p; };
   root.traverse((o) => { if (o.isMesh) o.material = Array.isArray(o.material) ? o.material.map(f) : f(o.material); });
 }
+/* vent léger dans les feuillages (déformation en vertex shader, aucun coût CPU) */
+const WIND = { value: 0 };
+function windify(m, h0, hl) {
+  m.onBeforeCompile = (sh) => {
+    sh.uniforms.uWind = WIND;
+    sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nuniform float uWind;')
+      .replace('#include <begin_vertex>', `#include <begin_vertex>
+float hh = clamp((position.y - ${h0.toFixed(4)}) / ${hl.toFixed(4)}, 0.0, 1.0); float sw = hh * hh * ${(hl * 0.035).toFixed(4)};
+transformed.x += sin(uWind * 1.4 + position.y * 3.0 + position.z * 2.0) * sw;
+transformed.z += cos(uWind * 1.1 + position.y * 2.5 + position.x * 2.0) * sw;`);
+  };
+  m.customProgramCacheKey = () => 'wind' + h0.toFixed(3) + hl.toFixed(3);
+}
 const loadGLB = (url) => new Promise((ok) => new GLTFLoader().load(url, (g) => ok(g.scene), undefined, () => ok(null)));
 /* roues séparées du bloc carrosserie pour pouvoir les faire tourner */
 function splitCarWheels(root) {
@@ -1780,10 +1809,11 @@ function recolorGLB(src, fn) {
 Promise.all([loadGLB(TREE2_URL), loadGLB(CAR_URL), Promise.resolve(null), loadGLB(CRANE_URL)]).then(([tr, car, vn, cr]) => {
   if (tr) {
     prepGLB(tr, 0.5);
+    const TREE_BB = new THREE.Box3(); tr.traverse((o) => { if (o.isMesh && o.geometry) { o.geometry.computeBoundingBox(); TREE_BB.union(o.geometry.boundingBox); } });
     for (const sl of treeSlots) {
       const x = sl.g.position.x, z = sl.g.position.z; scene.remove(sl.g);
       const t = normGLB(tr, 'h', 4.8 * sl.s); t.position.set(x, 0, z); t.rotation.y = R() * 6;
-      t.traverse((m) => { if (m.isMesh) { m.material = m.material.clone(); m.material.color.setRGB(0.74 + R() * 0.16, 0.80 + R() * 0.14, 0.70 + R() * 0.16); } });
+      t.traverse((m) => { if (m.isMesh) { m.material = m.material.clone(); m.material.color.setRGB(0.74 + R() * 0.16, 0.80 + R() * 0.14, 0.70 + R() * 0.16); if (!LITE && TREE_BB) windify(m.material, TREE_BB.min.y, TREE_BB.max.y - TREE_BB.min.y); } });
       scene.add(t);
     }
   }
