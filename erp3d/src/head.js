@@ -30,6 +30,7 @@ import PPL_BM from '../assets/ppl/business-man.glb';
 import AV_W1 from '../assets/tripo/av_w1.glb';
 import AV_M from '../assets/tripo/av_m.glb';
 import AV_W2 from '../assets/tripo/av_w2.glb';
+import AV_W3 from '../assets/tripo/av_w3.glb';
 import { MeshoptDecoder } from 'three/examples/jsm/libs/meshopt_decoder.module.js';
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
 import { clone as skClone } from 'three/examples/jsm/utils/SkeletonUtils.js';

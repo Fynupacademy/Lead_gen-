@@ -867,7 +867,7 @@ function addHands(m, bone) {
 
 /* ---- personnages réalistes (vinish.dev, CC BY 4.0) : remplacent les mannequins une fois chargés ---- */
 const PEOPLE_URLS = [PPL_BM];
-const TRIPO_URLS = [AV_W1, AV_M, AV_W2];
+const TRIPO_URLS = [AV_W1, AV_M, AV_W3, AV_W2], TRIPO_FEM = [true, false, true, true];
 const PEOPLE_MIXERS = [];
 /* pauses : de temps en temps un collaborateur se lève, marche vers un coin de la salle, y reste un moment puis revient s'asseoir (même pose, même chaise) */
 function walkTick(w, t, dt) {
@@ -942,14 +942,14 @@ function tpTick(w, t, dt) {
   tpPose(w, mode, w.walk, t);
 }
 const mode3d = () => mode === 'int' && enterT >= 0.9;
-function tpSetup(w, n, src) {
+function tpSetup(w, n, src, fem) {
   const m = skClone(src.scene), wrap = new THREE.Group(); wrap.add(m); w.g.add(wrap); m.scale.setScalar(TP_S); m.rotation.y = -Math.PI / 2;
   m.traverse((o) => { if (o.isMesh) { o.castShadow = true; o.receiveShadow = true; o.frustumCulled = false; if (o.material) { o.material = o.material.clone(); o.material.envMapIntensity = 0.45; o.material.metalness = 0; o.material.roughness = Math.max(0.6, o.material.roughness ?? 0.6); } } });
   const B = {}, rest = []; m.traverse((o) => { if (o.isBone) { B[o.name.replace(/^mixamorig:?/, '')] = o; rest.push([o, o.quaternion.clone()]); } });
   m.updateWorldMatrix(true, true); wrap.updateWorldMatrix(true, true);
   const P = (b) => wrap.worldToLocal(b.getWorldPosition(new THREE.Vector3()));
-  const k = { m, wrap, b: B, rest, hipH: P(B.Hips).y, sg: P(B.LeftArm).x >= 0 ? 1 : -1, la: P(B.LeftArm).distanceTo(P(B.LeftForeArm)), lf: P(B.LeftForeArm).distanceTo(P(B.LeftHand)), sit: !!w.sit };
-  w.tp = k; w.fem = n % 3 !== 1; w.hips.visible = false; tpPose(w, k.sit ? 'sit' : 'stand', 0, 0);
+  const k = { m, wrap, b: B, rest, hipH: P(B.Hips).y, sg: P(B.LeftArm).x >= 0 ? 1 : -1, la: P(B.LeftArm).distanceTo(P(B.LeftForeArm)), lf: P(B.LeftForeArm).distanceTo(P(B.LeftHand)), sit: !!w.sit, fem };
+  w.tp = k; w.fem = k.fem; w.hips.visible = false; tpPose(w, k.sit ? 'sit' : 'stand', 0, 0);
 }
 Promise.all([...PEOPLE_URLS.map((u) => new Promise((ok) => new GLTFLoader().load(u, (g) => ok(g), undefined, () => ok(null)))), ...TRIPO_URLS.map((u) => new Promise((ok) => { const l = new GLTFLoader(); l.setMeshoptDecoder(MeshoptDecoder); l.load(u, (g) => ok(g), undefined, (e) => { console.error('TRIPO', e && e.message); ok(null); }); }))]).then((all) => {
   const gs = all.slice(0, PEOPLE_URLS.length), TG = all.slice(PEOPLE_URLS.length).filter(Boolean); window.__TP_SRC = TG;
@@ -957,7 +957,7 @@ Promise.all([...PEOPLE_URLS.map((u) => new Promise((ok) => new GLTFLoader().load
   const _lucas = workers[0]; if (_lucas && !_lucas.baker && !_lucas.helmet && _lucas.g.parent) { _lucas.g.parent.remove(_lucas.g); _lucas.gone = true; }
   workers.forEach((w, n) => {
     if (w.gone) return;
-    if (TG.length && !w.baker && !w.helmet) { tpSetup(w, n, TG[n % TG.length]); return; }
+    if (TG.length && !w.baker && !w.helmet) { const ai = n % TG.length; tpSetup(w, n, TG[ai], TRIPO_FEM[ai]); return; }
     if (!G.length) return;
     const src = G[n % G.length]; w.fem = (GI[n % G.length] % 2) === 1; const m = skClone(src.scene); const S = 0.97;
     m.scale.setScalar(S); m.traverse((o) => { if (o.isMesh) { o.castShadow = true; o.receiveShadow = true; o.frustumCulled = false; if (o.material) o.material.envMapIntensity = 0.5; } });
