@@ -1,6 +1,6 @@
 /* ============================== MOTEUR 3D ============================== */
 const QP = new URLSearchParams(location.search);
-const FORCE_HIGH = QP.get('q') === 'high';
+const FORCE_HIGH = QP.get('q') === 'high' || QP.get('q') === 'ultra';
 const canvas = $('#c');
 const renderer = new THREE.WebGLRenderer({ canvas, antialias: false, powerPreference: 'high-performance' });
 renderer.shadowMap.enabled = true;
@@ -36,7 +36,7 @@ scene.add(new THREE.HemisphereLight(0xdcecff, 0xc9b99f, 0.55));
 const sun = new THREE.DirectionalLight(0xfff0d4, 2.3);
 sun.position.set(46, 78, 36);
 sun.castShadow = true;
-sun.shadow.mapSize.set(1024, 1024);
+sun.shadow.mapSize.set(QP.get('q') === 'ultra' ? 4096 : LITE ? 1536 : 2048, QP.get('q') === 'ultra' ? 4096 : LITE ? 1536 : 2048); /* ombres plus nettes (la résolution adaptative protège la fluidité) */
 Object.assign(sun.shadow.camera, { left: -72, right: 72, top: 72, bottom: -72, near: 10, far: 240 });
 sun.shadow.bias = -0.0004; sun.shadow.normalBias = 0.05; sun.shadow.radius = 3.5;
 scene.add(sun);

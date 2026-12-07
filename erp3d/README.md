@@ -36,6 +36,7 @@ Pour des gros plans : `controls.minDistance = 0.05; camera.near = 0.03`, attendr
 - **Direction** : Maxime (`nick`) à son bureau ; aucun collaborateur autour de la grande table (volontaire).
 - **Pauses** (`walkTick`) : les collaborateurs des bureaux se lèvent de temps en temps, marchent dans la salle (waypoints bornés à ±4,1 m), restent quelques secondes puis se rassoient exactement dans la même pose.
 - **Véhicules** : les voitures dessinées par code sont masquées tant que le modèle 3D n'est pas chargé (plus de voitures « carrées » au démarrage sur un PC lent).
+- **Définition** : résolution max 1,5 (léger) / 2 (complet) / 2,5 (`?q=ultra`, force le mode complet, ombres 4096), ombres du soleil 1536 (léger) / 2048 (complet). La résolution adaptative (`adaptRes`) descend toute seule si ça saccade (plancher 0,7). Prénoms visibles seulement dans la salle ouverte.
 - Prénoms : « Lucas » supprimé partout ; « Maxime » réservé au directeur. Pas de chemise rose pour les hommes.
 - Vie : tête des assis qui glisse parfois vers le côté, frappe au clavier.
 

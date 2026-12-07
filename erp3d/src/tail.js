@@ -248,7 +248,7 @@ function toast(msg) { const t = $('#toast'); t.textContent = msg; t.style.displa
 let PR_MAX = 1, PR_CUR = 0;
 function resize() {
   const w = innerWidth, h = innerHeight;
-  PR_MAX = Math.min(devicePixelRatio || 1, FORCE_HIGH ? 2 : LITE ? 1.1 : 1.75); if (PR_CUR > PR_MAX || !PR_CUR) PR_CUR = PR_MAX;
+  PR_MAX = Math.min(Math.max(devicePixelRatio || 1, QP.get('q') === 'ultra' ? 2 : 1.5), QP.get('q') === 'ultra' ? 2.5 : FORCE_HIGH ? 2 : LITE ? 1.5 : 2); if (PR_CUR > PR_MAX || !PR_CUR) PR_CUR = PR_MAX;
   const pr = PR_CUR; renderer.setPixelRatio(pr); renderer.setSize(w, h, false); composer.setPixelRatio(pr); composer.setSize(w, h); bloom.setSize(w * 0.5, h * 0.5);
   camera.aspect = w / h;
   camera.fov = Math.min(64, 28 * Math.max(1, 1.55 / camera.aspect));
