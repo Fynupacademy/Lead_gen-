@@ -960,11 +960,17 @@ const WOOD = new THREE.MeshStandardMaterial({ color: 0xf0f2f4, roughness: 0.32 }
 const METAL = mat(0x8a929c, { roughness: 0.35, metalness: 0.7 });
 const DARK = mat(0x2b3440, { roughness: 0.5 });
 function chairAt(c, x, z, ry = 0, col = 0x3b4a5c) {
+  /* chaise de réunion ergonomique moderne : assise capitonnée, dossier résille avec cadre, accoudoirs, pied chromé 5 branches sur roulettes */
   const g = new THREE.Group(); g.position.set(x, 0, z); g.rotation.y = ry; c.add(g);
-  box(g, 0.5, 0.07, 0.48, col, 0, 0.44, 0, { r: 0.03, roughness: 0.85 }); box(g, 0.46, 0.5, 0.06, col, 0, 0.5, -0.24, { r: 0.03, roughness: 0.85 });
-  cyl(g, 0.035, 0.035, 0.32, METAL, 0, 0.12, 0, 8); cyl(g, 0.26, 0.26, 0.03, DARK, 0, 0.08, 0, 5);
-  for (let i = 0; i < 5; i++) { const a = (i / 5) * Math.PI * 2; cyl(g, 0.025, 0.025, 0.08, DARK, Math.cos(a) * 0.24, 0, Math.sin(a) * 0.24, 6); }
-  ao(g, 0.6, 0.6, 0, 0, 1.4); return g;
+  const chrome = mat(0xc9d1d8, { roughness: 0.18, metalness: 0.95 }), fab = mat(col, { roughness: 0.9 }), meshM = mat(0x20252d, { roughness: 1 });
+  box(g, 0.5, 0.08, 0.5, fab, 0, 0.43, 0, { r: 0.035 });
+  box(g, 0.44, 0.5, 0.035, meshM, 0, 0.52, -0.245, { r: 0.012 });
+  box(g, 0.48, 0.03, 0.05, chrome, 0, 1.0, -0.25, { r: 0.012 }); box(g, 0.03, 0.5, 0.05, chrome, -0.235, 0.52, -0.25, { r: 0.012 }); box(g, 0.03, 0.5, 0.05, chrome, 0.235, 0.52, -0.25, { r: 0.012 });
+  box(g, 0.2, 0.12, 0.045, fab, 0, 1.0, -0.265, { r: 0.02 });
+  for (const sx of [-0.27, 0.27]) { box(g, 0.035, 0.2, 0.035, chrome, sx, 0.5, -0.05, { r: 0 }); box(g, 0.05, 0.03, 0.3, meshM, sx, 0.7, -0.08, { r: 0.012 }); }
+  cyl(g, 0.03, 0.04, 0.3, chrome, 0, 0.14, 0, 12); cyl(g, 0.06, 0.06, 0.04, DARK, 0, 0.1, 0, 14);
+  for (let k = 0; k < 5; k++) { const a = (k / 5) * Math.PI * 2 + 0.3, ax = Math.cos(a), az = Math.sin(a); const arm = box(g, 0.34, 0.03, 0.045, chrome, ax * 0.17, 0.08, az * 0.17, { r: 0 }); arm.rotation.y = -a; ball(g, 0.032, 0x1b1f25, ax * 0.33, 0.045, az * 0.33, 1, 1, 1, { roughness: 0.6 }); }
+  ao(g, 0.65, 0.65, 0, 0, 1.4); return g;
 }
 const deskWaiters = []; let DESK_GLB = null; const DSC = { x: -0.065, y: 0.365, z: -0.345, w: 0.67, h: 0.34, rx: 0 }; window.__DSC = DSC;
 const DESK_CNT = new Map();
