@@ -704,7 +704,7 @@ const hq = new THREE.Group(); scene.add(hq); hq.userData.pick = { type: 'hq' }; 
 slab(hq, W + 1.6, D + 1.6, 0.18, 2.2, mat(0xc9cfd4, { roughness: 0.7 }), 0, 0, 0, 0.06);
 for (let i = 0; i < 3; i++) box(hq, 5.5 - i * 0.2, 0.1, 0.5, 0xc4cacf, 0, i * 0.1, D / 2 + 1.1 + (2 - i) * 0.5, { roughness: 0.9 });
 let fountainTick = null; const SHOP = !!SX.shop; let shopTick = null; let parkTick = null; let signTick = null; let flowTick = null;
-const PLASTER = new THREE.MeshStandardMaterial({ color: SHOP ? 0xf0e3ca : 0x222a32, roughness: SHOP ? 0.8 : 0.42, metalness: SHOP ? 0 : 0.35 });
+const PLASTER = new THREE.MeshStandardMaterial({ color: SHOP ? 0xf0e3ca : 0x12aec6, roughness: SHOP ? 0.8 : 0.45, metalness: SHOP ? 0 : 0.05 });
 box(hq, W + 0.4, WALL_H, 0.4, PLASTER, 0, 0.3, -D / 2);
 box(hq, 0.4, WALL_H, D, PLASTER, -W / 2, 0.3, 0);
 box(hq, W + 0.4, 0.8, 0.45, SHOP ? 0x2f5d50 : 0x12aec6, 0, 0.3, -D / 2 - 0.1, { roughness: 0.5 });
@@ -715,9 +715,9 @@ for (const [px, pz] of [[-W / 2, -D / 2], [W / 2, -D / 2]]) { cyl(hq, 0.62, 0.62
 const frontG = new THREE.Group(); hq.add(frontG);
 const trimMF = new THREE.MeshBasicMaterial({ color: 0x35d3e8, toneMapped: false });
 const rightG = new THREE.Group(); hq.add(rightG);
-const wallM = fadeMat(new THREE.MeshStandardMaterial({ color: 0x222a32, roughness: 0.42, metalness: 0.35 }));
+const wallM = fadeMat(new THREE.MeshStandardMaterial({ color: SHOP ? 0x222a32 : 0x12aec6, roughness: 0.45, metalness: SHOP ? 0.35 : 0.05 }));
 const bandM = fadeMat(new THREE.MeshStandardMaterial({ color: 0x12aec6, roughness: 0.45 }));
-const frameM = fadeMat(new THREE.MeshStandardMaterial({ color: 0x26323d, roughness: 0.35, metalness: 0.6 }));
+const frameM = fadeMat(new THREE.MeshStandardMaterial({ color: SHOP ? 0x26323d : 0x0e93aa, roughness: 0.4, metalness: SHOP ? 0.6 : 0.15 }));
 const glassM = fadeMat(new THREE.MeshPhysicalMaterial({ color: 0x6fb2d2, roughness: 0.04, metalness: 0.1, transparent: true, opacity: 0.34, clearcoat: 1, envMapIntensity: 1.6 }));
 const awnM = fadeMat(new THREE.MeshStandardMaterial({ color: 0xf4f7f8, roughness: 0.3, metalness: 0.1 }));
 function facadeLine(g, len, axis, off) {
@@ -983,9 +983,9 @@ Promise.all([...PEOPLE_URLS.map((u) => new Promise((ok) => new GLTFLoader().load
   const _lucas = workers[0]; if (_lucas && !_lucas.baker && !_lucas.helmet && _lucas.g.parent) { _lucas.g.parent.remove(_lucas.g); _lucas.gone = true; }
   workers.forEach((w, n) => {
     if (w.gone) return;
-    if (TG.length && !w.baker && !w.helmet) { const R0 = Object.values(rooms).findIndex((q) => q.c === w.g.parent); w.rm = R0 >= 0 ? Object.values(rooms)[R0] : null; const TI = TRIPO_URLS.indexOf(AV_T1), pool = TG.map((_, i) => i).filter((i) => i !== TI); let ai = n % TG.length;
+    if (TG.length && !w.baker && !w.helmet) { const R0 = Object.values(rooms).findIndex((q) => q.c === w.g.parent); w.rm = R0 >= 0 ? Object.values(rooms)[R0] : null; w.rmk = R0 >= 0 ? Object.keys(rooms)[R0] : '?'; window.__W = workers; const TI = TRIPO_URLS.indexOf(AV_T1), pool = TG.map((_, i) => i).filter((i) => i !== TI); let ai = n % TG.length;
       if (w.tech && TI >= 0 && TI < TG.length) ai = TI;
-      else if (R0 >= 0) { const used = (_rmUsed[R0] = _rmUsed[R0] || new Set()), want = w.sit ? 'stand' : 'sit'; /* un avatar assis ici sera debout ailleurs (et inversement) */ const cand = pool.filter((i) => !used.has(i)); cand.sort((a, b) => ((_lastP[a] === want ? 0 : 1) - (_lastP[b] === want ? 0 : 1)) || ((_cnt[a] || 0) - (_cnt[b] || 0)) || (((a - R0 * 3) % pool.length + pool.length) % pool.length - ((b - R0 * 3) % pool.length + pool.length) % pool.length)); ai = cand.length ? cand[0] : pool[n % pool.length]; used.add(ai); _lastP[ai] = w.sit ? 'sit' : 'stand'; _cnt[ai] = (_cnt[ai] || 0) + 1; }
+      else if (R0 >= 0) { const used = (_rmUsed[R0] = _rmUsed[R0] || new Set()), want = w.sit ? 'stand' : 'sit'; /* un avatar assis ici sera debout ailleurs (et inversement) */ const cand = pool.filter((i) => !used.has(i)); cand.sort((a, b) => ((_cnt[a] || 0) - (_cnt[b] || 0)) || ((_lastP[a] === want ? 0 : 1) - (_lastP[b] === want ? 0 : 1)) || (((a - R0 * 3) % pool.length + pool.length) % pool.length - ((b - R0 * 3) % pool.length + pool.length) % pool.length)); ai = cand.length ? cand[0] : pool[n % pool.length]; used.add(ai); _lastP[ai] = w.sit ? 'sit' : 'stand'; _cnt[ai] = (_cnt[ai] || 0) + 1; }
       w.nick = AV_NAMES[ai]; w.tpi = ai; tpSetup(w, n, TG[ai], TRIPO_FEM[ai]); return; }
     if (!G.length) return;
     const src = G[n % G.length]; w.fem = (GI[n % G.length] % 2) === 1; const m = skClone(src.scene); const S = 0.97;
@@ -1385,6 +1385,14 @@ function buildRoom(id) {
   Rm.frameMat = new THREE.MeshStandardMaterial({ color: SC.ok, emissive: SC.ok, emissiveIntensity: 0.6, roughness: 0.5 });
   box(g, 9.5, 0.03, 0.09, Rm.frameMat, 0, 0.08, -4.7, { cast: false }); box(g, 9.5, 0.03, 0.09, Rm.frameMat, 0, 0.08, 4.7, { cast: false });
   box(g, 0.09, 0.03, 9.5, Rm.frameMat, -4.7, 0.08, 0, { cast: false }); box(g, 0.09, 0.03, 9.5, Rm.frameMat, 4.7, 0.08, 0, { cast: false });
+  /* alerte : halo rouge au sol (vue intérieure) + balise pulsante au-dessus du toit (vue extérieure) */
+  Rm.alarm = new THREE.Mesh(new THREE.PlaneGeometry(9.4, 9.4), new THREE.MeshBasicMaterial({ color: 0xff3b3b, transparent: true, opacity: 0, depthWrite: false, blending: THREE.AdditiveBlending, toneMapped: false })); Rm.alarm.rotation.x = -Math.PI / 2; Rm.alarm.position.y = 0.12; Rm.alarm.visible = false; Rm.alarm.renderOrder = 5; g.add(Rm.alarm);
+  { const bg = new THREE.Group(); bg.position.set(d.x, roofY + 0.9, d.z); bg.visible = false;
+    const bm = () => new THREE.MeshBasicMaterial({ color: 0xff3b3b, transparent: true, opacity: 0.8, depthWrite: false, toneMapped: false });
+    const ring = new THREE.Mesh(new THREE.TorusGeometry(1.5, 0.12, 8, 40), bm()); ring.rotation.x = Math.PI / 2; bg.add(ring);
+    const col = new THREE.Mesh(new THREE.CylinderGeometry(0.1, 1.1, 5, 16, 1, true), bm()); col.position.y = 2.5; col.material.opacity = 0.28; bg.add(col);
+    const dot = new THREE.Mesh(new THREE.SphereGeometry(0.42, 16, 12), bm()); dot.position.y = 5.3; bg.add(dot);
+    roofG.add(bg); Rm.beacon = { g: bg, ring, col, dot }; }
   const c = new THREE.Group(); c.position.y = 0.08; g.add(c); Rm.c = c;
   Rm.label = makeLabel(g, 0, 2.0, -1.6); Rm.label.onclick = () => select({ type: 'room', id });
   const BZ = -4.68;
@@ -1957,7 +1965,7 @@ function recolorGLB(src, fn) {
   const tx = new THREE.CanvasTexture(cv); tx.flipY = false; tx.colorSpace = THREE.SRGBColorSpace; tx.anisotropy = 8; tx.wrapS = bm.map.wrapS; tx.wrapT = bm.map.wrapT;
   const m = bm.clone(); m.map = tx; const g = src.clone(true); g.traverse((o) => { if (o.isMesh) o.material = m; }); return g;
 }
-Promise.all([loadGLB(TREE2_URL), Promise.resolve(null), Promise.resolve(null), Promise.resolve(null)]).then(([tr, car, vn, cr]) => {
+Promise.all([loadGLB(TREE2_URL), loadGLB(CAR_A_URL), loadGLB(CAR_B_URL), Promise.resolve(null), Promise.resolve(null)]).then(([tr, carA, carB, vn, cr]) => {
   if (tr) {
     prepGLB(tr, 0.5);
     const TREE_BB = new THREE.Box3(); tr.traverse((o) => { if (o.isMesh && o.geometry) { o.geometry.computeBoundingBox(); TREE_BB.union(o.geometry.boundingBox); } });
@@ -1970,17 +1978,27 @@ Promise.all([loadGLB(TREE2_URL), Promise.resolve(null), Promise.resolve(null), P
   }
   if (vn) prepGLB(vn, 0.6);
   let cars = [];
-  if (car) {
-    // peintures : bleu d'origine, rouge, blanc, graphite, argent, turquoise
-    const P = [null, (h, s, v) => [2, s, v], (h, s, v) => [h, 0.04, Math.min(0.96, v * 1.05 + 0.2)], (h, s, v) => [h, 0.06, v * 0.38], (h, s, v) => [h, 0.05, v * 0.85], (h, s, v) => [178, s, v], (h, s, v) => [32, s, v], (h, s, v) => [142, s * 0.8, v * 0.72]];
-    splitCarWheels(car);
-    cars = P.map((f) => { const c = f ? recolorGLB(car, f) : car; prepGLB(c, 0.9); polishCar(c); return c; });
+  { // 2 modèles de voiture (Meshy) × teintes de carrosserie : seuls les pixels clairs peu saturés (peinture blanche) changent
+    const tint = (src, hue, sat, vf) => {
+      let bm = null; src.traverse((o) => { if (o.isMesh && !bm) bm = Array.isArray(o.material) ? o.material[0] : o.material; });
+      if (!bm || !bm.map || !bm.map.image) return src;
+      const img = bm.map.image, TW = img.width || img.naturalWidth, TH = img.height || img.naturalHeight;
+      const cv = document.createElement('canvas'); cv.width = TW; cv.height = TH; const cx = cv.getContext('2d', { willReadFrequently: true }); cx.drawImage(img, 0, 0);
+      const id = cx.getImageData(0, 0, TW, TH), d = id.data;
+      const hsv2rgb = (h, s2, v) => { const c = v * s2, x = c * (1 - Math.abs(((h / 60) % 2) - 1)), m = v - c; let r = 0, g = 0, b = 0; if (h < 60) { r = c; g = x; } else if (h < 120) { r = x; g = c; } else if (h < 180) { g = c; b = x; } else if (h < 240) { g = x; b = c; } else if (h < 300) { r = x; b = c; } else { r = c; b = x; } return [(r + m) * 255, (g + m) * 255, (b + m) * 255]; };
+      for (let k = 0; k < d.length; k += 4) { const mx = Math.max(d[k], d[k + 1], d[k + 2]), mn = Math.min(d[k], d[k + 1], d[k + 2]), v = mx / 255, s2 = mx ? (mx - mn) / mx : 0; if (s2 < 0.2 && v > 0.6) { const [r, g, b] = hsv2rgb(hue, sat * (0.6 + 0.4 * v), Math.min(1, v * vf)); d[k] = r; d[k + 1] = g; d[k + 2] = b; } }
+      cx.putImageData(id, 0, 0);
+      const tx = new THREE.CanvasTexture(cv); tx.flipY = false; tx.colorSpace = THREE.SRGBColorSpace; tx.anisotropy = 8; tx.wrapS = bm.map.wrapS; tx.wrapT = bm.map.wrapT;
+      const m = bm.clone(); m.map = tx; const g = src.clone(true); g.traverse((o) => { if (o.isMesh) o.material = m; }); return g;
+    };
+    const COLS = [[0, 0, 1], [4, 0.78, 0.95], [212, 0.7, 0.9], [28, 0.85, 1], [0, 0, 0.42], [178, 0.7, 0.9], [270, 0.5, 0.85], [0, 0, 0.78], [140, 0.55, 0.75]];
+    COLS.forEach(([h, sa, vf]) => { [[carA, 3.7], [carB, 4.1]].forEach(([mdl, len]) => { if (!mdl) return; const c = sa === 0 && vf === 1 ? mdl : tint(mdl, h, sa, vf); prepGLB(c, 0.9); polishCar(c); c.userData.len = len; cars.push(c); }); });
   }
   let ci = 0;
   for (const sl of vehSlots) {
     const isVan = sl.kind === 'van'; const src = isVan ? vn : cars[(ci++ * 5 + 1) % (cars.length || 1)]; if (!src) { sl.g.visible = true; continue; }
     while (sl.g.children.length) sl.g.remove(sl.g.children[0]);
-    const m = normGLB(src, 'l', isVan ? 4.4 : 4.1);
+    const m = normGLB(src, 'l', isVan ? 4.4 : (src.userData.len || 4.1));
     if (!isVan) { const w = new THREE.Group(); w.add(m); w.rotation.y = Math.PI / 2; sl.g.add(w); } else sl.g.add(m);
     ao(sl.g, 1.9, 4.3, 0, 0, 1.3, 0.02); sl.g.visible = true;
   }
@@ -2047,17 +2065,18 @@ loadGLB(TOWER_URL).then((src) => {
   const img = bm.map.image, TW = img.width || img.naturalWidth, TH = img.height || img.naturalHeight;
   const cv0 = document.createElement('canvas'); cv0.width = TW; cv0.height = TH; const cx0 = cv0.getContext('2d', { willReadFrequently: true }); cx0.drawImage(img, 0, 0);
   const base = cx0.getImageData(0, 0, TW, TH);
+  // suppression de la végétation des terrasses : les verts de la texture deviennent du béton clair
+  { const bd = base.data; for (let k = 0; k < bd.length; k += 4) { const r = bd[k], g = bd[k + 1], b2 = bd[k + 2]; if (g > r * 1.04 && g > b2 * 1.12 && g > 40) { const l = 205 + ((r + g) & 15); bd[k] = l; bd[k + 1] = l + 2; bd[k + 2] = l + 4; } } cx0.putImageData(base, 0, 0); }
   // teintes cibles du verre (degrés) : seul le verre (bleu-vert) change, les cadres blancs et panneaux pastel restent intacts
   const HUES = [null, 214, 262, 30, 160, 330];
   const rgb2hsv = (r, g, b) => { const mx = Math.max(r, g, b), mn = Math.min(r, g, b), d = mx - mn; let h = 0; if (d) { if (mx === r) h = ((g - b) / d) % 6; else if (mx === g) h = (b - r) / d + 2; else h = (r - g) / d + 4; h *= 60; if (h < 0) h += 360; } return [h, mx ? d / mx : 0, mx / 255]; };
   const hsv2rgb = (h, s, v) => { const c = v * s, x = c * (1 - Math.abs(((h / 60) % 2) - 1)), m = v - c; let r = 0, g = 0, b = 0; if (h < 60) { r = c; g = x; } else if (h < 120) { r = x; g = c; } else if (h < 180) { g = c; b = x; } else if (h < 240) { g = x; b = c; } else if (h < 300) { r = x; b = c; } else { r = c; b = x; } return [(r + m) * 255, (g + m) * 255, (b + m) * 255]; };
   const mats = HUES.map((hue) => {
-    if (hue === null) return bm;
     const out = cx0.createImageData(TW, TH); out.data.set(base.data);
     const d = out.data;
     for (let k = 0; k < d.length; k += 4) {
       const [h, s, v] = rgb2hsv(d[k], d[k + 1], d[k + 2]);
-      if (h > 150 && h < 235 && s > 0.28) { const nh = (hue + (h - 188) * 0.5 + 360) % 360; const [r, g, b] = hsv2rgb(nh, s, v); d[k] = r; d[k + 1] = g; d[k + 2] = b; }
+      if (hue !== null && h > 150 && h < 235 && s > 0.28) { const nh = (hue + (h - 188) * 0.5 + 360) % 360; const [r, g, b] = hsv2rgb(nh, s, v); d[k] = r; d[k + 1] = g; d[k + 2] = b; }
     }
     const cv = document.createElement('canvas'); cv.width = TW; cv.height = TH; cv.getContext('2d').putImageData(out, 0, 0);
     const tx = new THREE.CanvasTexture(cv); tx.flipY = false; tx.colorSpace = THREE.SRGBColorSpace; tx.anisotropy = 8; tx.wrapS = bm.map.wrapS; tx.wrapT = bm.map.wrapT;

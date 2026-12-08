@@ -28,7 +28,28 @@ function applyState() {
   const worst = ['bad', 'warn', 'ok'].find((k) => Object.values(statusOf).includes(k));
   hqLabel.set(CONFIG.company, { ok: 'Tout est sous contrôle', warn: 'Quelques points à surveiller', bad: 'Un point urgent à traiter' }[worst], worst);
   renderKpis(); renderNav(); if (sel) renderPanel();
+  updateAlerts();
 }
+/* ---- alertes : bandeau cliquable + notification quand un département passe au rouge ---- */
+const prevSt = {};
+function updateAlerts() {
+  const bad = Object.keys(DEPTS).filter((id) => statusOf[id] === 'bad');
+  for (const id of bad) if (prevSt[id] && prevSt[id] !== 'bad') { feed(`<b style="color:#e5484d">⚠ ${DEPTS[id].name}</b> · ${LOGIC[id].sub(S[id])}`); toast(`⚠ Alerte · ${DEPTS[id].name} : ${LOGIC[id].sub(S[id])}`); }
+  for (const id of Object.keys(DEPTS)) prevSt[id] = statusOf[id];
+  const sb = $('#simAlert'); if (sb) sb.style.display = CONFIG.mode === 'demo' ? '' : 'none';
+  const el = $('#alertbar'); if (!el) return;
+  if (!bad.length) { el.style.display = 'none'; return; }
+  el.style.display = 'flex';
+  const html = bad.map((id) => `<button type="button" data-go="room:${id}"><span class="dot"></span><b>${DEPTS[id].name}</b> ${LOGIC[id].sub(S[id])}</button>`).join('');
+  if (el.dataset.h !== html) { el.dataset.h = html; el.innerHTML = html; }
+}
+const ALERT_SIM = { ventes: (s) => { s.ca_mois = Math.round(s.objectif * 0.45); }, devis: (s) => { s.acceptes = Math.floor(s.envoyes * 0.15); }, planning: (s) => { s.retards = 4; }, stock: (s) => { s.niveau = 12; s.articles_bas = Math.max(s.articles_bas || 0, 5); }, facturation: (s) => { s.impayes = 3200; s.retards = Math.max(s.retards || 0, 5); }, direction: (s) => { s.marge = 14; } };
+function simulateAlert() {
+  const ids = Object.keys(DEPTS).filter((id) => statusOf[id] !== 'bad' && ALERT_SIM[id] && S[id]);
+  if (!ids.length) { for (const id of Object.keys(DEPTS)) { if (S[id] && DEMO0()[id]) Object.assign(S[id], DEMO0()[id]); } applyState(); feed('Tout est revenu à la normale'); return; }
+  const id = ids[(Math.random() * ids.length) | 0]; ALERT_SIM[id](S[id]); flash[id] = 1; applyState();
+}
+window.simulateAlert = simulateAlert;
 
 function renderKpis() {
   const v = S.ventes, d = S.devis, f = S.facturation, k = S.stock;
@@ -162,6 +183,8 @@ $('#nav').addEventListener('click', (e) => {
   if (k === 'overview') { if (mode === 'ext') { sel = null; flyTo(EXT.pos, EXT.tgt); renderNav(); renderPanel(); } else select(null); }
   else select({ type: k, id });
 });
+$('#alertbar').addEventListener('click', (e) => { const b = e.target.closest('button'); if (!b) return; const [k, id] = b.dataset.go.split(':'); select({ type: k, id }); });
+$('#simAlert').addEventListener('click', () => simulateAlert());
 $('#bEnter').addEventListener('click', () => (mode === 'ext' ? enter() : exit()));
 document.addEventListener('keydown', (e) => {
   if (e.key !== 'Escape') return;
@@ -293,6 +316,9 @@ function frame() {
     const bad = R.st === 'bad', fl = flash[id] || 0;
     R.frameMat.emissiveIntensity = REDUCED ? 0.6 : 0.45 + (bad ? 0.5 * (0.5 + 0.5 * Math.sin(t * 4)) : 0) + fl * 1.2;
     if (fl) flash[id] = Math.max(0, fl - dt * 0.6);
+    const pu = 0.5 + 0.5 * Math.sin(t * 5);
+    if (R.alarm) { R.alarm.visible = bad && inside; R.alarm.material.opacity = REDUCED ? 0.12 : 0.05 + 0.2 * pu; }
+    if (R.beacon) { const B = R.beacon; B.g.visible = bad; if (bad) { B.ring.scale.setScalar(1 + 0.35 * pu); B.ring.material.opacity = 0.9 - 0.5 * pu; B.dot.position.y = 5.3 + 0.35 * Math.sin(t * 3); B.dot.material.opacity = 0.55 + 0.45 * pu; } }
   }
   for (const id in sites) { sites[id].label.visible = !inside; sites[id].flag.rotation.y = REDUCED ? 0 : Math.sin(t * 2 + 1) * 0.25; }
   updateWorld(dt, t);
