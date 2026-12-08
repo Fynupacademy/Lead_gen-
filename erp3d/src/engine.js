@@ -222,13 +222,13 @@ function darkLogoPlane(parent, w, h, x, y, z, ry = 0) {
   const tmp = document.createElement('canvas'); tmp.width = cv.width; tmp.height = cv.height; const tg = tmp.getContext('2d');
   const t = ptex(cv);
   const redraw = () => {
-    g.clearRect(0, 0, cv.width, cv.height); g.fillStyle = '#082432'; g.fillRect(0, 0, cv.width, cv.height); g.strokeStyle = '#35d3e8'; g.lineWidth = 8; g.strokeRect(6, 6, cv.width - 12, cv.height - 12);
+    g.clearRect(0, 0, cv.width, cv.height); g.fillStyle = '#03141d'; g.fillRect(0, 0, cv.width, cv.height); g.strokeStyle = '#4fe6f5'; g.lineWidth = 10; g.strokeRect(6, 6, cv.width - 12, cv.height - 12);
     tg.clearRect(0, 0, tmp.width, tmp.height); drawLogo(tg, tmp.width / 2, tmp.height / 2, tmp.height * 0.7, tmp.width * 0.8, false);
-    tg.globalCompositeOperation = 'source-in'; const gr = tg.createLinearGradient(0, 0, tmp.width, 0); gr.addColorStop(0, '#ffffff'); gr.addColorStop(1, '#8fe9f5'); tg.fillStyle = gr; tg.fillRect(0, 0, tmp.width, tmp.height); tg.globalCompositeOperation = 'source-over';
+    tg.globalCompositeOperation = 'source-in'; const gr = tg.createLinearGradient(0, 0, tmp.width, 0); gr.addColorStop(0, '#ffffff'); gr.addColorStop(1, '#a6f1fa'); tg.fillStyle = gr; tg.fillRect(0, 0, tmp.width, tmp.height); tg.globalCompositeOperation = 'source-over';
     g.drawImage(tmp, 0, 0); t.needsUpdate = true;
   };
   redraw(); LOGO.subs.push(redraw);
-  const m = new THREE.Mesh(new THREE.PlaneGeometry(w, h), new THREE.MeshStandardMaterial({ map: t, roughness: 0.4, emissive: 0xffffff, emissiveMap: t, emissiveIntensity: 0.55 }));
+  const m = new THREE.Mesh(new THREE.PlaneGeometry(w, h), new THREE.MeshBasicMaterial({ map: t, toneMapped: false }));
   m.position.set(x, y, z); m.rotation.y = ry; parent.add(m); return m;
 }
 
@@ -300,7 +300,7 @@ function makeBoard(parent, w, h, x, y, z, drawFn, ry = 0) {
   const ctx = cv.getContext('2d'); const tex = ptex(cv);
   const g = new THREE.Group(); g.position.set(x, 0, z); g.rotation.y = ry; parent.add(g);
   box(g, w + 0.16, h + 0.16, 0.07, 0x26303b, 0, y - 0.08, 0, { r: 0.03, roughness: 0.4, metalness: 0.4 });
-  const bm = new THREE.MeshBasicMaterial({ map: tex, toneMapped: false }); bm.color.setScalar(0.86);
+  const bm = new THREE.MeshBasicMaterial({ map: tex, toneMapped: false }); bm.color.setScalar(1.0);
   const plane = new THREE.Mesh(new THREE.PlaneGeometry(w, h), bm); plane.position.set(0, y + h / 2, 0.04); g.add(plane);
   let last = null;
   const paint = () => {
@@ -310,7 +310,7 @@ function makeBoard(parent, w, h, x, y, z, drawFn, ry = 0) {
     const sx = ((BT * 0.28) % 1.6 - 0.3) * W2; const gr = ctx.createLinearGradient(sx - 60, 0, sx + 60, 0); gr.addColorStop(0, 'rgba(18,174,198,0)'); gr.addColorStop(0.5, 'rgba(18,174,198,.13)'); gr.addColorStop(1, 'rgba(18,174,198,0)'); ctx.fillStyle = gr; ctx.fillRect(sx - 60, 0, 120, H2);
     const bx = W2 - 96, by = 10; ctx.fillStyle = 'rgba(255,255,255,.9)'; ctx.fillRect(bx - 6, by - 4, 92, 26);
     ctx.fillStyle = Math.sin(BT * 5) > 0 ? '#e5484d' : 'rgba(229,72,77,.35)'; ctx.beginPath(); ctx.arc(bx + 6, by + 9, 5, 0, 6.3); ctx.fill();
-    ctx.fillStyle = '#4f5b6b'; ctx.font = '700 13px sans-serif'; ctx.fillText('LIVE', bx + 16, by + 14);
+    ctx.fillStyle = '#1b2733'; ctx.font = '700 13px sans-serif'; ctx.fillText('LIVE', bx + 16, by + 14);
     for (let i = 0; i < 5; i++) { const hh = 5 + (Math.sin(BT * 3 + i * 1.4) * 0.5 + 0.5) * 12; ctx.fillStyle = '#12aec6'; ctx.fillRect(bx + 52 + i * 6, by + 20 - hh, 4, hh); }
     tex.needsUpdate = true;
   };
@@ -763,7 +763,7 @@ if (!SHOP) (function fynupSign() {
   for (const sx of [-4.6, 4.6]) { const sup = new THREE.Mesh(new THREE.BoxGeometry(0.3, 1.6, 0.3), fadeMat(new THREE.MeshStandardMaterial({ color: 0xcfd8de, roughness: 0.5, metalness: 0.3 }))); sup.position.set(sx, -SH / 2 - 0.5, -0.2); g0.add(sup); }
   const mk = (halo) => { const cv = document.createElement('canvas'); cv.width = Math.round(SW * k * (halo ? 0.5 : 1)); cv.height = Math.round(SH * k * (halo ? 0.5 : 1)); const g = cv.getContext('2d'); const t = ptex(cv);
     const redraw = () => { g.clearRect(0, 0, cv.width, cv.height); g.save(); if (halo) { g.scale(0.5, 0.5); g.shadowColor = '#35d3e8'; g.shadowBlur = 40; } const W = SW * k, H = SH * k; for (let n = 0; n < (halo ? 3 : 1); n++) drawLogo(g, W / 2, H / 2, H * 0.74, W * 0.82, true); g.restore();
-      if (!halo) { g.globalCompositeOperation = 'source-in'; const gr = g.createLinearGradient(0, 0, cv.width, 0); gr.addColorStop(0, '#16708f'); gr.addColorStop(0.55, '#1f8fb5'); gr.addColorStop(1, '#29ABD4'); g.fillStyle = gr; g.fillRect(0, 0, cv.width, cv.height); g.globalCompositeOperation = 'source-over'; } t.needsUpdate = true; };
+      if (!halo) { g.globalCompositeOperation = 'source-in'; const gr = g.createLinearGradient(0, 0, cv.width, 0); gr.addColorStop(0, '#06384b'); gr.addColorStop(0.55, '#0a6a8a'); gr.addColorStop(1, '#0e86ad'); g.fillStyle = gr; g.fillRect(0, 0, cv.width, cv.height); g.globalCompositeOperation = 'source-over'; } t.needsUpdate = true; };
     redraw(); LOGO.subs.push(redraw); return t; };
   const vs = 'varying vec2 vUv; void main(){ vUv = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position,1.0); }';
   const logoFs = 'uniform sampler2D map; uniform float uT; uniform float uOp; uniform float uHalo; varying vec2 vUv; void main(){ vec4 c = texture2D(map, vUv); float d = fract(vUv.x*0.85 + vUv.y*0.22 - uT*0.16); float band = smoothstep(0.0,0.05,d)*(1.0-smoothstep(0.05,0.22,d)); float pulse = 0.85 + 0.15*sin(uT*2.0); vec3 col = c.rgb*(uHalo>0.5 ? 1.0 : 1.05) + band*vec3(0.35,0.95,1.0)*(uHalo>0.5 ? 1.4 : 1.1); float a = c.a*uOp*(uHalo>0.5 ? (0.55*pulse + band*0.6) : 1.0); gl_FragColor = vec4(col, a); }';
@@ -1264,8 +1264,8 @@ function bakeryRoom(id, c, Rm, BZ) {
     box(c, 0.9, 1.1, 0.05, 0x1d2b28, -3.4, 0.25, 3.3, { r: 0.01, ry: 0.3 }); box(c, 0.96, 0.05, 0.08, 0x8a5a33, -3.4, 0.2, 3.3, { r: 0, ry: 0.3 });
     
     Rm.board = makeBoard(c, 3.4, 1.35, 0, 0.65, BZ, (x, w, h, s, st) => {
-      txt(x, 'OBJECTIF DU MOIS', 28, 38, 24, '#4f5b6b', 700); txt(x, pct(s.ca_mois, s.objectif) + ' %', 28, 106, 78, '#1f2a37', 700);
-      txt(x, chf(s.ca_mois), 28, 164, 26, '#4f5b6b', 600); barFill(x, 28, 190, w - 56, 20, s.ca_mois / s.objectif, st);
+      txt(x, 'OBJECTIF DU MOIS', 28, 38, 24, '#1b2733', 700); txt(x, pct(s.ca_mois, s.objectif) + ' %', 28, 106, 78, '#1f2a37', 700);
+      txt(x, chf(s.ca_mois), 28, 164, 26, '#1b2733', 600); barFill(x, 28, 190, w - 56, 20, s.ca_mois / s.objectif, st);
     });
     person(c, -0.3, 0.1, { face: 0, stand: true, top: 0xf6d7dd, baker: 'shop' });
     Rm.wps = [[-3, 4.2], [2.2, 4.2]]; person(c, -3, 4.2, { wps: Rm.wps });
@@ -1287,8 +1287,8 @@ function bakeryRoom(id, c, Rm, BZ) {
     Rm.dyn.papers = []; loungeSofa(c, id, 3.95, 3.0, -Math.PI / 2);
     plant(c, 4.2, -2.4, 1);
     Rm.board = makeBoard(c, 3.4, 1.35, 0, 0.65, BZ, (x, w, h, s, st) => {
-      txt(x, 'TAUX DE CONFIRMATION', 28, 38, 24, '#4f5b6b', 700); txt(x, pct(s.acceptes, s.envoyes) + ' %', 28, 106, 78, '#1f2a37', 700);
-      txt(x, `${s.envoyes} reçues · ${s.acceptes} confirmées`, 28, 164, 24, '#4f5b6b', 600); barFill(x, 28, 190, w - 56, 20, s.envoyes ? s.acceptes / s.envoyes : 0, st);
+      txt(x, 'TAUX DE CONFIRMATION', 28, 38, 24, '#1b2733', 700); txt(x, pct(s.acceptes, s.envoyes) + ' %', 28, 106, 78, '#1f2a37', 700);
+      txt(x, `${s.envoyes} reçues · ${s.acceptes} confirmées`, 28, 164, 24, '#1b2733', 600); barFill(x, 28, 190, w - 56, 20, s.envoyes ? s.acceptes / s.envoyes : 0, st);
     });
     person(c, 0, -0.3, { face: Math.PI, stand: true, top: 0xf6d7dd, baker: 'chef' });
     Rm.wps = [[-1.5, 3.9], [2.0, 3.9], [2.0, 1.3], [-1.5, 1.3]]; person(c, -1.5, 3.9, { wps: Rm.wps });
@@ -1307,7 +1307,7 @@ function bakeryRoom(id, c, Rm, BZ) {
     for (let l = 0; l < 4; l++) for (let i = 0; i < 3; i++) baguette(c, -4.4 + i * 0.12, 0.35 + l * 0.38, 2.4, 0);
     for (let i = 0; i < 4; i++) { sackB(c, -3.2, 0.02 + (i % 2) * 0.18 + Math.floor(i / 2) * 0.36, -1.8 + (i % 2) * 0.02, i * 0.1); }
     Rm.board = makeBoard(c, 4.4, 1.4, 0, 0.62, BZ, (x, w, h, s) => {
-      txt(x, 'SEMAINE · ' + s.interventions + ' fournées', 26, 32, 22, '#4f5b6b', 700);
+      txt(x, 'SEMAINE · ' + s.interventions + ' fournées', 26, 32, 22, '#1b2733', 700);
       const cols = 7, rows = 3, gx = 26, gy = 60, cw = (w - 52) / cols, ch = (h - gy - 16) / rows, late = Math.min(s.retards, 21), done = Math.min(s.interventions, 21);
       for (let i = 0; i < cols * rows; i++) { const cx = gx + (i % cols) * cw, cy = gy + Math.floor(i / cols) * ch; rr(x, cx + 3, cy + 3, cw - 6, ch - 6, 7, i < late ? '#e5484d' : i < done ? '#12aec6' : '#dde3ea'); if (i < late) txt(x, '!', cx + cw / 2, cy + ch / 2 + 1, 30, '#fff', 800, 'center'); }
     });
@@ -1333,8 +1333,8 @@ function bakeryRoom(id, c, Rm, BZ) {
     cyl(c, 0.38, 0.38, 0.9, 0x2f6f8f, 4.2, 0, 2.0, 14, { roughness: 0.5 });
     box(c, 0.12, 0.012, 7.5, 0xf2c200, -4.3, 0.0, 0.0, { cast: false, roughness: 1 });
     Rm.board = makeBoard(c, 2.4, 1.35, 3.4, 0.65, BZ, (x, w, h, s, st) => {
-      txt(x, 'MATIÈRES PREMIÈRES', 22, 36, 20, '#4f5b6b', 700); txt(x, s.niveau + ' %', 22, 104, 70, '#1f2a37', 700);
-      txt(x, s.articles_bas + ' matière' + (s.articles_bas > 1 ? 's' : '') + ' basse' + (s.articles_bas > 1 ? 's' : ''), 22, 160, 22, '#4f5b6b', 600); barFill(x, 22, 184, w - 44, 18, s.niveau / 100, st);
+      txt(x, 'MATIÈRES PREMIÈRES', 22, 36, 20, '#1b2733', 700); txt(x, s.niveau + ' %', 22, 104, 70, '#1f2a37', 700);
+      txt(x, s.articles_bas + ' matière' + (s.articles_bas > 1 ? 's' : '') + ' basse' + (s.articles_bas > 1 ? 's' : ''), 22, 160, 22, '#1b2733', 600); barFill(x, 22, 184, w - 44, 18, s.niveau / 100, st);
     });
     Rm.wps = [[-3.0, -1.5], [2.2, -1.5], [2.2, 1.4], [-3.0, 1.4]]; person(c, -3.0, -1.5, { wps: Rm.wps, baker: 'chef' });
     return true;
@@ -1410,8 +1410,8 @@ function buildRoom(id) {
     
     poster(c, -3.0, 1.0, BZ + 0.02, 1.2, 0.9, 0, 1); poster(c, 3.0, 1.0, BZ + 0.02, 1.2, 0.9, 0, 2);
     Rm.board = makeBoard(c, 3.4, 1.35, 0, 0.65, BZ, (x, w, h, s, st) => {
-      txt(x, 'OBJECTIF DU MOIS', 28, 38, 24, '#4f5b6b', 700); txt(x, pct(s.ca_mois, s.objectif) + ' %', 28, 106, 78, '#1f2a37', 700);
-      txt(x, chf(s.ca_mois), 28, 164, 26, '#4f5b6b', 600); barFill(x, 28, 190, w - 56, 20, s.ca_mois / s.objectif, st);
+      txt(x, 'OBJECTIF DU MOIS', 28, 38, 24, '#1b2733', 700); txt(x, pct(s.ca_mois, s.objectif) + ' %', 28, 106, 78, '#1f2a37', 700);
+      txt(x, chf(s.ca_mois), 28, 164, 26, '#1b2733', 600); barFill(x, 28, 190, w - 56, 20, s.ca_mois / s.objectif, st);
     });
     Rm.wps = [[-3, 3.4], [-0.6, 3.0], [-2.8, 1.8]]; person(c, -3, 3.4, { wps: Rm.wps });
   }
@@ -1421,8 +1421,8 @@ function buildRoom(id) {
     plant(c, -4.2, 3.9, 1.1); plant(c, 4.2, -4.0, 1);
     wallWindow(c, -4.78, 0.9, -1.8, 1.7, 1.2, Math.PI / 2); wallWindow(c, -4.78, 0.9, 2.2, 1.7, 1.2, Math.PI / 2);
     Rm.board = makeBoard(c, 3.4, 1.35, 0, 0.65, BZ, (x, w, h, s, st) => {
-      txt(x, 'TAUX D\'ACCEPTATION', 28, 38, 24, '#4f5b6b', 700); txt(x, pct(s.acceptes, s.envoyes) + ' %', 28, 106, 78, '#1f2a37', 700);
-      txt(x, `${s.envoyes} envoyés · ${s.acceptes} acceptés`, 28, 164, 24, '#4f5b6b', 600); barFill(x, 28, 190, w - 56, 20, s.envoyes ? s.acceptes / s.envoyes : 0, st);
+      txt(x, 'TAUX D\'ACCEPTATION', 28, 38, 24, '#1b2733', 700); txt(x, pct(s.acceptes, s.envoyes) + ' %', 28, 106, 78, '#1f2a37', 700);
+      txt(x, `${s.envoyes} envoyés · ${s.acceptes} acceptés`, 28, 164, 24, '#1b2733', 600); barFill(x, 28, 190, w - 56, 20, s.envoyes ? s.acceptes / s.envoyes : 0, st);
     });
     Rm.wps = [[-2.5, 3.4], [0.4, 2.5], [-1.6, 3.9]]; person(c, -2.5, 3.4, { wps: Rm.wps });
   }
@@ -1436,7 +1436,7 @@ function buildRoom(id) {
     ao(c, 4.4, 2.2, 0, 0.5, 1.3);
     plant(c, 4.2, -4.2, 1);
     Rm.board = makeBoard(c, 4.4, 1.4, 0, 0.62, BZ, (x, w, h, s) => {
-      txt(x, 'SEMAINE · ' + s.interventions + ' interventions', 26, 32, 22, '#4f5b6b', 700);
+      txt(x, 'SEMAINE · ' + s.interventions + ' interventions', 26, 32, 22, '#1b2733', 700);
       const cols = 7, rows = 3, gx = 26, gy = 60, cw = (w - 52) / cols, ch = (h - gy - 16) / rows, late = Math.min(s.retards, 21), done = Math.min(s.interventions, 21);
       for (let i = 0; i < cols * rows; i++) { const cx = gx + (i % cols) * cw, cy = gy + Math.floor(i / cols) * ch; rr(x, cx + 3, cy + 3, cw - 6, ch - 6, 7, i < late ? '#e5484d' : i < done ? '#12aec6' : '#dde3ea'); if (i < late) txt(x, '!', cx + cw / 2, cy + ch / 2 + 1, 30, '#fff', 800, 'center'); }
     });
@@ -1466,8 +1466,8 @@ function buildRoom(id) {
     box(c, 0.9, 0.5, 0.6, 0x4a90c2, 4.0, 0, -1.6, { r: 0.05 }); box(c, 0.9, 0.5, 0.6, 0x4a90c2, 4.0, 0.5, -1.6, { r: 0.05 }); ao(c, 1, 0.7, 4.0, -1.6, 1.3);
     cyl(c, 0.38, 0.38, 0.9, 0x2f6f8f, 4.2, 0, 0.6, 14, { roughness: 0.5 });
     Rm.board = makeBoard(c, 2.4, 1.35, 3.4, 0.65, BZ, (x, w, h, s, st) => {
-      txt(x, 'NIVEAU DE STOCK', 22, 36, 20, '#4f5b6b', 700); txt(x, s.niveau + ' %', 22, 104, 70, '#1f2a37', 700);
-      txt(x, s.articles_bas + ' article' + (s.articles_bas > 1 ? 's' : '') + ' bas', 22, 160, 22, '#4f5b6b', 600); barFill(x, 22, 184, w - 44, 18, s.niveau / 100, st);
+      txt(x, 'NIVEAU DE STOCK', 22, 36, 20, '#1b2733', 700); txt(x, s.niveau + ' %', 22, 104, 70, '#1f2a37', 700);
+      txt(x, s.articles_bas + ' article' + (s.articles_bas > 1 ? 's' : '') + ' bas', 22, 160, 22, '#1b2733', 600); barFill(x, 22, 184, w - 44, 18, s.niveau / 100, st);
     });
   }
   if (id === 'facturation') {
@@ -1477,7 +1477,7 @@ function buildRoom(id) {
     
     wallWindow(c, -4.78, 0.9, 0.0, 1.8, 1.2, Math.PI / 2); wallWindow(c, -4.78, 0.9, 3.4, 1.4, 1.2, Math.PI / 2);
     Rm.board = makeBoard(c, 3.0, 1.35, 3.1, 0.65, BZ, (x, w, h, s, st) => {
-      txt(x, 'IMPAYÉS', 22, 36, 20, '#4f5b6b', 700); txt(x, nf.format(Math.round(s.impayes)), 22, 104, 70, '#1f2a37', 700);
+      txt(x, 'IMPAYÉS', 22, 36, 20, '#1b2733', 700); txt(x, nf.format(Math.round(s.impayes)), 22, 104, 70, '#1f2a37', 700);
       txt(x, 'CHF · ' + s.retards + ' facture' + (s.retards > 1 ? 's' : '') + ' en retard', 22, 160, 22, st === 'ok' ? '#15803d' : st === 'warn' ? '#b45309' : '#c62828', 700);
     });
     Rm.wps = [[0, 3.6], [3.2, 3.2], [-1.5, 2.0]]; person(c, 0, 3.6, { wps: Rm.wps });
@@ -1496,7 +1496,7 @@ function buildRoom(id) {
     bookshelf(c, -3.5, -4.5, 2.2, 1.9);
     plant(c, 4.2, -4.2, 1);
     Rm.board = makeBoard(c, 4.0, 1.35, 2.2, 0.65, BZ, (x, w, h, s) => {
-      txt(x, 'VUE DIRECTION', 26, 32, 20, '#4f5b6b', 700);
+      txt(x, 'VUE DIRECTION', 26, 32, 20, '#1b2733', 700);
       const bars = [[SX.bCa || 'CA', pct(s.ventes.ca_mois, s.ventes.objectif), LOGIC.ventes.status(s.ventes)], [SX.bDevis || 'Devis', pct(s.devis.acceptes, s.devis.envoyes), LOGIC.devis.status(s.devis)], [SX.bStock || 'Stock', s.stock.niveau, LOGIC.stock.status(s.stock)], ['Marge', Math.min(100, s.direction.marge * 2.5), LOGIC.direction.status(s.direction)]];
       bars.forEach((b, i) => { const bx = 26 + i * ((w - 52) / 4), bw = (w - 52) / 4 - 22, bh = 104; rr(x, bx, 54, bw, bh, 8, '#dde3ea'); const fh = (bh * Math.min(100, b[1]) / 100) * (1 + 0.03 * Math.sin(BT * 2.2 + i * 1.3)); rr(x, bx, 54 + bh - fh, bw, Math.max(10, fh), 8, SCSS[b[2]]); txt(x, b[0], bx + bw / 2, 190, 20, '#1f2a37', 700, 'center'); });
     });
@@ -1844,12 +1844,15 @@ const towerBox = (w, h, d, x, y, z, v, parent) => {
     cyl(g, 1.7, 1.9, 0.5, fm, 0, 0.3, 0, 32); cyl(g, 1.45, 1.45, 0.06, mat(0x7fcce2, { roughness: 0.05 }), 0, 0.78, 0, 32);
     cyl(g, 0.28, 0.4, 1.3, fm, 0, 0.5, 0, 16); cyl(g, 0.95, 0.75, 0.22, fm, 0, 1.55, 0, 28); cyl(g, 0.8, 0.8, 0.05, mat(0x7fcce2, { roughness: 0.05 }), 0, 1.74, 0, 28);
     cyl(g, 0.1, 0.16, 0.7, fm, 0, 1.7, 0, 10);
-    const N = 190, drop = new THREE.InstancedMesh(new THREE.SphereGeometry(0.075, 6, 5), new THREE.MeshBasicMaterial({ color: 0xcfefff, transparent: true, opacity: 0.85, toneMapped: false }), N); drop.frustumCulled = false; drop.position.set(0, 0, 0); g.add(drop);
+    const N = 320, drop = new THREE.InstancedMesh(new THREE.SphereGeometry(0.13, 7, 6), new THREE.MeshBasicMaterial({ color: 0xffffff, transparent: true, opacity: 0.95, toneMapped: false }), N); drop.frustumCulled = false; drop.position.set(0, 0, 0); g.add(drop);
     const D = new THREE.Object3D(), J = [];
-    for (let k = 0; k < 9; k++) J.push(k === 8 ? { a: 0, vy: 6.4, vh: 0, y0: 2.0 } : { a: (k / 8) * Math.PI * 2, vy: 4.4, vh: 1.9, y0: 1.7 });
+    for (let k = 0; k < 9; k++) J.push(k === 8 ? { a: 0, vy: 7.2, vh: 0, y0: 2.0 } : { a: (k / 8) * Math.PI * 2, vy: 4.9, vh: 2.6, y0: 1.7 });
+    const RIP = [0, 1, 2].map((i) => { const m = new THREE.Mesh(new THREE.RingGeometry(0.92, 1, 48), new THREE.MeshBasicMaterial({ color: 0xffffff, transparent: true, opacity: 0, depthWrite: false, toneMapped: false, side: THREE.DoubleSide })); m.rotation.x = -Math.PI / 2; m.position.y = 0.34; g.add(m); return m; });
     fountainTick = (t) => {
+      RIP.forEach((m, i) => { const u = (t * 0.32 + i / 3) % 1; m.scale.setScalar(1.6 + u * 3.5); m.material.opacity = 0.55 * (1 - u) * (1 - u); });
+      J.forEach((j, k) => { if (k < 8) j.a = (k / 8) * Math.PI * 2 + t * 0.35; });
       for (let i = 0; i < N; i++) {
-        const j = J[i % 9], T = (2 * j.vy) / 9.8, tt = (t * 0.85 + (i / 9) * (T / (N / 9)) + (i % 9) * 0.11) % T;
+        const j = J[i % 9], T = (2 * j.vy) / 9.8, tt = (t * 1.25 + (i / 9) * (T / (N / 9)) + (i % 9) * 0.11) % T;
         const y = j.y0 + j.vy * tt - 4.9 * tt * tt;
         if (y < 0.82) { D.position.set(0, -5, 0); D.scale.setScalar(0.001); } else { D.position.set(Math.cos(j.a) * j.vh * tt, y, Math.sin(j.a) * j.vh * tt); D.scale.setScalar(1 - 0.35 * (tt / T)); }
         D.updateMatrix(); drop.setMatrixAt(i, D.matrix);
@@ -2065,8 +2068,18 @@ loadGLB(TOWER_URL).then((src) => {
   const img = bm.map.image, TW = img.width || img.naturalWidth, TH = img.height || img.naturalHeight;
   const cv0 = document.createElement('canvas'); cv0.width = TW; cv0.height = TH; const cx0 = cv0.getContext('2d', { willReadFrequently: true }); cx0.drawImage(img, 0, 0);
   const base = cx0.getImageData(0, 0, TW, TH);
+  { // les arbres et jardinières du sommet disparaissent : on retire les triangles verts des 16 % supérieurs
+    const bd0 = base.data;
+    src.traverse((o) => { if (!o.isMesh || !o.geometry || !o.geometry.index || o.userData._cut) return; o.userData._cut = 1;
+      const gm = o.geometry, P = gm.attributes.position, UV = gm.attributes.uv, ix = gm.index.array; gm.computeBoundingBox(); const y0 = gm.boundingBox.min.y, y1 = gm.boundingBox.max.y, keep = [];
+      for (let i = 0; i < ix.length; i += 3) { const a = ix[i], b = ix[i + 1], c = ix[i + 2]; const t = ((P.getY(a) + P.getY(b) + P.getY(c)) / 3 - y0) / (y1 - y0);
+        if (t > 0.93) continue;
+        if (t > 0.8) { const u = (UV.getX(a) + UV.getX(b) + UV.getX(c)) / 3, v = (UV.getY(a) + UV.getY(b) + UV.getY(c)) / 3; const px = (((Math.floor((u - Math.floor(u)) * TW)) % TW) + ((Math.floor((v - Math.floor(v)) * TH)) % TH) * TW) * 4; const r = bd0[px], g = bd0[px + 1], b2 = bd0[px + 2]; if (g > r * 1.04 && g > b2 * 1.12 && g > 40) continue; }
+        keep.push(a, b, c); }
+      gm.setIndex(keep); });
+  }
   // suppression de la végétation des terrasses : les verts de la texture deviennent du béton clair
-  { const bd = base.data; for (let k = 0; k < bd.length; k += 4) { const r = bd[k], g = bd[k + 1], b2 = bd[k + 2]; if (g > r * 1.04 && g > b2 * 1.12 && g > 40) { const l = 205 + ((r + g) & 15); bd[k] = l; bd[k + 1] = l + 2; bd[k + 2] = l + 4; } } cx0.putImageData(base, 0, 0); }
+  { const bd = base.data; for (let k = 0; k < bd.length; k += 4) { const r = bd[k], g = bd[k + 1], b2 = bd[k + 2]; if ((g > r * 1.04 && g > b2 * 1.12 && g > 40) || (b2 < g * 0.88 && g >= r * 0.92 && Math.max(r, g, b2) < 190 && g > 60)) { const l = 165 + ((r + g) & 15); bd[k] = l; bd[k + 1] = l + 2; bd[k + 2] = l + 4; } } cx0.putImageData(base, 0, 0); }
   // teintes cibles du verre (degrés) : seul le verre (bleu-vert) change, les cadres blancs et panneaux pastel restent intacts
   const HUES = [null, 214, 262, 30, 160, 330];
   const rgb2hsv = (r, g, b) => { const mx = Math.max(r, g, b), mn = Math.min(r, g, b), d = mx - mn; let h = 0; if (d) { if (mx === r) h = ((g - b) / d) % 6; else if (mx === g) h = (b - r) / d + 2; else h = (r - g) / d + 4; h *= 60; if (h < 0) h += 360; } return [h, mx ? d / mx : 0, mx / 255]; };
