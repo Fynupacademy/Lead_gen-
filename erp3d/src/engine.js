@@ -867,7 +867,7 @@ function addHands(m, bone) {
 
 /* ---- personnages réalistes (vinish.dev, CC BY 4.0) : remplacent les mannequins une fois chargés ---- */
 const PEOPLE_URLS = [PPL_BM];
-const TRIPO_URLS = [AV_W1, AV_M, AV_W3, AV_M2, AV_W2], TRIPO_FEM = [true, false, true, false, true];
+const TRIPO_URLS = [AV_W1, AV_M, AV_W3, AV_M2, AV_W2, AV_W4], TRIPO_FEM = [true, false, true, false, true, true];
 const PEOPLE_MIXERS = [];
 /* pauses : de temps en temps un collaborateur se lève, marche vers un coin de la salle, y reste un moment puis revient s'asseoir (même pose, même chaise) */
 function walkTick(w, t, dt) {
@@ -914,13 +914,13 @@ function tpPose(w, mode, ph, t) {
       const v = T.clone().sub(S), dd = Math.min(v.length(), a + b2 - 0.002), u = v.normalize(), xx = (a * a - b2 * b2 + dd * dd) / (2 * dd), hh = Math.sqrt(Math.max(0, a * a - xx * xx));
       const pole = new THREE.Vector3(sx * 0.6, -1, -0.3); pole.addScaledVector(u, -pole.dot(u)).normalize();
       const E = S.clone().addScaledVector(u, xx).addScaledVector(pole, hh), Tt = S.clone().addScaledVector(u, dd);
-      tpAim(A, FA, E.clone().sub(S).normalize().applyQuaternion(_tWQ)); tpAim(FA, H, Tt.clone().sub(E).normalize().applyQuaternion(_tWQ)); tpAim(H, M, tpDir(-sx * 0.08, -0.2, 1));
+      tpAim(A, FA, E.clone().sub(S).normalize().applyQuaternion(_tWQ)); tpAim(FA, H, Tt.clone().sub(E).normalize().applyQuaternion(_tWQ)); if (M) tpAim(H, M, tpDir(-sx * 0.08, -0.2, 1));
     } else {
       const sw = mode === 'walk' ? -Math.sin(ph + (s === 'L' ? 0 : Math.PI)) * 0.45 : 0, bd = mode === 'walk' ? 0.35 : 0.12;
-      tpAim(A, FA, tpDir(sx * 0.14, -Math.cos(sw), Math.sin(sw))); tpAim(FA, H, tpDir(sx * 0.1, -Math.cos(sw + bd), Math.sin(sw + bd))); tpAim(H, M, tpDir(sx * 0.06, -1, 0.1));
+      tpAim(A, FA, tpDir(sx * 0.14, -Math.cos(sw), Math.sin(sw))); tpAim(FA, H, tpDir(sx * 0.1, -Math.cos(sw + bd), Math.sin(sw + bd))); if (M) tpAim(H, M, tpDir(sx * 0.06, -1, 0.1));
     }
   }
-  if (B.Head && B.HeadTop_End) tpAim(B.Head, B.HeadTop_End, tpDir(0, 1, 0.05 + Math.sin(t * 0.9 + w.ph) * 0.03));
+  if (B.Head && (B.HeadTop_End || B.head_end)) tpAim(B.Head, B.HeadTop_End || B.head_end, tpDir(0, 1, 0.05 + Math.sin(t * 0.9 + w.ph) * 0.03));
 }
 function tpTick(w, t, dt) {
   const k = w.tp; let moving = false;
@@ -944,7 +944,7 @@ function tpTick(w, t, dt) {
 const mode3d = () => mode === 'int' && enterT >= 0.9;
 const _rmN = {};
 function tpSetup(w, n, src, fem) {
-  const m = skClone(src.scene), wrap = new THREE.Group(); wrap.add(m); w.g.add(wrap); m.scale.setScalar(TP_S); m.rotation.y = -Math.PI / 2;
+  const m = skClone(src.scene), wrap = new THREE.Group(); wrap.add(m); w.g.add(wrap); m.scale.setScalar(src.meshy ? 1 : TP_S); m.rotation.y = src.meshy ? 0 : -Math.PI / 2;
   m.traverse((o) => { if (o.isMesh) { o.castShadow = true; o.receiveShadow = true; o.frustumCulled = false; if (o.material) { o.material = o.material.clone(); o.material.envMapIntensity = 0.45; o.material.metalness = 0; o.material.roughness = Math.max(0.6, o.material.roughness ?? 0.6); } } });
   const B = {}, rest = []; m.traverse((o) => { if (o.isBone) { B[o.name.replace(/^mixamorig:?/, '')] = o; rest.push([o, o.quaternion.clone()]); } });
   m.updateWorldMatrix(true, true); wrap.updateWorldMatrix(true, true);
@@ -952,7 +952,7 @@ function tpSetup(w, n, src, fem) {
   const k = { m, wrap, b: B, rest, hipH: P(B.Hips).y, sg: P(B.LeftArm).x >= 0 ? 1 : -1, la: P(B.LeftArm).distanceTo(P(B.LeftForeArm)), lf: P(B.LeftForeArm).distanceTo(P(B.LeftHand)), sit: !!w.sit, fem };
   w.tp = k; w.fem = k.fem; w.hips.visible = false; tpPose(w, k.sit ? 'sit' : 'stand', 0, 0);
 }
-Promise.all([...PEOPLE_URLS.map((u) => new Promise((ok) => new GLTFLoader().load(u, (g) => ok(g), undefined, () => ok(null)))), ...TRIPO_URLS.map((u) => new Promise((ok) => { const l = new GLTFLoader(); l.setMeshoptDecoder(MeshoptDecoder); l.load(u, (g) => ok(g), undefined, (e) => { console.error('TRIPO', e && e.message); ok(null); }); }))]).then((all) => {
+Promise.all([...PEOPLE_URLS.map((u) => new Promise((ok) => new GLTFLoader().load(u, (g) => ok(g), undefined, () => ok(null)))), ...TRIPO_URLS.map((u) => new Promise((ok) => { const l = new GLTFLoader(); l.setMeshoptDecoder(MeshoptDecoder); l.load(u, (g) => { g.meshy = u === AV_W4; ok(g); }, undefined, (e) => { console.error('TRIPO', e && e.message); ok(null); }); }))]).then((all) => {
   const gs = all.slice(0, PEOPLE_URLS.length), TG = all.slice(PEOPLE_URLS.length).filter(Boolean); window.__TP_SRC = TG;
   window.__PPL_SRC = gs; const G = gs.filter(Boolean); if (!G.length && !TG.length) return; G.forEach((g) => stripMitten(g.scene)); const GI = gs.map((g, i) => (g ? i : -1)).filter((i) => i >= 0);
   const _lucas = workers[0]; if (_lucas && !_lucas.baker && !_lucas.helmet && _lucas.g.parent) { _lucas.g.parent.remove(_lucas.g); _lucas.gone = true; }
@@ -1701,7 +1701,7 @@ function makeHolo(id) {
   rr(g, 14, 14, 228, 228, 34, 'rgba(255,255,255,.82)'); g.strokeStyle = 'rgba(18,174,198,.95)'; g.lineWidth = 7; rr(g, 14, 14, 228, 228, 34); g.stroke();
   g.strokeStyle = 'rgba(18,174,198,.28)'; g.lineWidth = 3; rr(g, 30, 30, 196, 196, 24); g.stroke();
   g.save(); g.translate(128 - 128 * 0.66, 18); g.scale(0.66, 0.66); glyph(id, g); g.restore();
-  g.fillStyle = '#1f2a37'; g.font = '700 30px system-ui, sans-serif'; g.textAlign = 'center'; g.fillText(d.short.toUpperCase(), 128, 218);
+  g.fillStyle = '#1f2a37'; g.font = (d.short.length > 8 ? '700 23px' : '700 30px') + ' system-ui, sans-serif'; g.textAlign = 'center'; g.fillText(d.short.toUpperCase(), 128, 218);
   const tex = ptex(cv);
   const grp = new THREE.Group(); grp.position.set(d.x, FLOOR_Y + 5.4, d.z); holoG.add(grp);
   const tile = new THREE.Mesh(new THREE.PlaneGeometry(2.1, 2.1), new THREE.MeshBasicMaterial({ map: tex, transparent: true, toneMapped: false, depthWrite: false, side: THREE.DoubleSide }));
