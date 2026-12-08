@@ -9,7 +9,6 @@ import { ShaderPass } from 'three/examples/jsm/postprocessing/ShaderPass.js';
 import { RoundedBoxGeometry } from 'three/examples/jsm/geometries/RoundedBoxGeometry.js';
 import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
 import DESK_URL from '../assets/desk.glb';
-import CAR_URL from '../assets/hf/voiture1_web.glb';
 import TREE2_URL from '../assets/opt/arbre.glb';
 import TOWER_URL from '../assets/opt/tour.glb';
 import CB4 from '../assets/city/b4.glb';
@@ -21,7 +20,6 @@ import CB26 from '../assets/city/b26.glb';
 import CB27 from '../assets/city/b27.glb';
 import CB51 from '../assets/city/b51.glb';
 import AC_trash from '../assets/acc/acc_trash.glb';
-import AC_fountain from '../assets/acc/acc_fountain.glb';
 import PPL_BM from '../assets/ppl/business-man.glb';
 import AV_W1 from '../assets/tripo/av_w1.glb';
 import AV_M from '../assets/tripo/av_m.glb';
@@ -251,4 +249,4 @@ const ICONS = {
 const svg = (n, cls = 'i') => `<svg class="${cls}" viewBox="0 0 24 24" aria-hidden="true">${ICONS[n]}</svg>`;
 
 
-const ACC_URLS = { trash: AC_trash, fountain: AC_fountain, cone: AC_cone, barrier: AC_barrier, solar: AC_solar, couchA: AC_couchA, plant2: AC_plant2, plant3: AC_plant3, forklift: AC_forklift, cooler: AC_cooler, vending: AC_vending, printer: AC_printer, box1: AC_box1, box2: AC_box2, box3: AC_box3, shelves: AC_shelves, mailbox: AC_mailbox, palletB: AC_palletB, coffee: AC_coffee };
+const ACC_URLS = { trash: AC_trash, cone: AC_cone, barrier: AC_barrier, solar: AC_solar, couchA: AC_couchA, plant2: AC_plant2, plant3: AC_plant3, forklift: AC_forklift, cooler: AC_cooler, vending: AC_vending, printer: AC_printer, box1: AC_box1, box2: AC_box2, box3: AC_box3, shelves: AC_shelves, mailbox: AC_mailbox, palletB: AC_palletB, coffee: AC_coffee };

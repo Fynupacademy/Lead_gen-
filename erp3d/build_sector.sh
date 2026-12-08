@@ -5,6 +5,7 @@ SEC=${1:-general}
 cd "$(dirname "$0")"
 mkdir -p dist
 cat src/head.js src/engine.js src/tail.js > src/_entry.js
+if [ "$SEC" = general ] || [ "$SEC" = service ]; then sed -i "s#^import PPL_BM from .*#const PPL_BM = '';#" src/_entry.js; fi
 npx esbuild src/_entry.js --bundle --minify --format=iife --target=es2020 --loader:.glb=dataurl --define:__SECTOR__="\"$SEC\"" --outfile=dist/app_$SEC.js --log-level=warning
 SEC=$SEC python3 - <<'PY'
 import base64,os
