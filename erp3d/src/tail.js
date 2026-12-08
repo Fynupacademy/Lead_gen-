@@ -294,6 +294,29 @@ function adaptRes(raw) {
   else if (avg < 0.014) { if (++_fast >= 6) { want = Math.min(PR_MAX, PR_CUR + 0.1); _fast = 0; } } else _fast = 0;
   if (Math.abs(want - PR_CUR) > 0.01) { PR_CUR = want; resize(); }
 }
+/* ---- flux de données : l'information saisie une fois circule entre les départements ---- */
+const FLOWS = [['ventes', 'devis'], ['devis', 'planning'], ['planning', 'facturation'], ['facturation', 'direction'], ['stock', 'planning'], ['ventes', 'direction']].filter(([x, y]) => DEPTS[x] && DEPTS[y]).map(([x, y]) => {
+  const A = DEPTS[x], B = DEPTS[y], yy = FLOOR_Y + PH + 0.5;
+  const p0 = new THREE.Vector3(A.x, yy, A.z), p2 = new THREE.Vector3(B.x, yy, B.z), p1 = p0.clone().lerp(p2, 0.5); p1.y += 3.2;
+  const curve = new THREE.QuadraticBezierCurve3(p0, p1, p2);
+  const line = new THREE.Line(new THREE.BufferGeometry().setFromPoints(curve.getPoints(40)), new THREE.LineBasicMaterial({ color: 0x35d3e8, transparent: true, opacity: 0.3, blending: THREE.AdditiveBlending, depthWrite: false, toneMapped: false }));
+  interior.add(line);
+  const pk = [0, 1, 2].map((i) => { const m = new THREE.Mesh(new THREE.SphereGeometry(0.16, 10, 8), new THREE.MeshBasicMaterial({ color: 0x9ff3ff, transparent: true, opacity: 0.9, toneMapped: false })); interior.add(m); return { m, off: i / 3 }; });
+  return { from: x, to: y, curve, line, pk, speed: 0.07 + Math.random() * 0.04, bursts: [] };
+});
+const BURSTS = [];
+function spawnBurst(fromId, col) {
+  for (const F of FLOWS) if (F.from === fromId) { const m = new THREE.Mesh(new THREE.SphereGeometry(0.34, 12, 10), new THREE.MeshBasicMaterial({ color: col, transparent: true, opacity: 1, toneMapped: false })); interior.add(m); BURSTS.push({ F, m, u: 0 }); }
+}
+function updateFlows(dt, t, inside) {
+  const vis = 0.12 + 0.88 * enterT;
+  for (const F of FLOWS) {
+    F.line.material.opacity = 0.3 * vis;
+    for (const q of F.pk) { const u = (t * F.speed + q.off) % 1; q.m.position.copy(F.curve.getPoint(u)); q.m.scale.setScalar(0.7 + 0.5 * Math.sin(u * Math.PI)); q.m.material.opacity = 0.9 * vis; q.m.visible = !REDUCED || q.off === 0; }
+  }
+  for (let i = BURSTS.length - 1; i >= 0; i--) { const b = BURSTS[i]; b.u += dt * 0.35; if (b.u >= 1) { interior.remove(b.m); b.m.geometry.dispose(); b.m.material.dispose(); BURSTS.splice(i, 1); continue; } b.m.position.copy(b.F.curve.getPoint(b.u)); b.m.material.opacity = vis * (1 - b.u * b.u); }
+}
+const FLASHED = {};
 function frame() {
   const raw = clock.getDelta(); const dt = Math.min(raw, 0.05), t = clock.elapsedTime;
   if (!tween && Math.abs(enterTarget - enterT) < 0.03) adaptRes(raw); else { _ft = 0; _fn = 0; }
@@ -316,12 +339,14 @@ function frame() {
     const bad = R.st === 'bad', fl = flash[id] || 0;
     R.frameMat.emissiveIntensity = REDUCED ? 0.6 : 0.45 + (bad ? 0.5 * (0.5 + 0.5 * Math.sin(t * 4)) : 0) + fl * 1.2;
     if (fl) flash[id] = Math.max(0, fl - dt * 0.6);
+    if (fl > 0.95 && !FLASHED[id]) { FLASHED[id] = 1; spawnBurst(id, bad ? 0xff6b6b : 0xffffff); } else if (fl < 0.5) FLASHED[id] = 0;
     const pu = 0.5 + 0.5 * Math.sin(t * 5);
     if (R.alarm) { R.alarm.visible = bad && inside; R.alarm.material.opacity = REDUCED ? 0.12 : 0.05 + 0.2 * pu; }
     if (R.beacon) { const B = R.beacon; B.g.visible = bad; if (bad) { B.ring.scale.setScalar(1 + 0.35 * pu); B.ring.material.opacity = 0.9 - 0.5 * pu; B.dot.position.y = 5.3 + 0.35 * Math.sin(t * 3); B.dot.material.opacity = 0.55 + 0.45 * pu; } }
   }
   for (const id in sites) { sites[id].label.visible = !inside; sites[id].flag.rotation.y = REDUCED ? 0 : Math.sin(t * 2 + 1) * 0.25; }
   updateWorld(dt, t);
+  updateFlows(dt, t, inside);
   updateV3(dt, t, inside);
   flagT = t;
   updateLabels();
