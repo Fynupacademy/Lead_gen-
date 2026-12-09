@@ -299,7 +299,7 @@ const FLOWS = [['ventes', 'devis'], ['devis', 'planning'], ['planning', 'factura
   const A = DEPTS[x], B = DEPTS[y], yy = FLOOR_Y + PH + 0.5;
   const p0 = new THREE.Vector3(A.x, yy, A.z), p2 = new THREE.Vector3(B.x, yy, B.z), p1 = p0.clone().lerp(p2, 0.5); p1.y += 3.2;
   const curve = new THREE.QuadraticBezierCurve3(p0, p1, p2);
-  const line = new THREE.Line(new THREE.BufferGeometry().setFromPoints(curve.getPoints(40)), new THREE.LineBasicMaterial({ color: 0x35d3e8, transparent: true, opacity: 0.3, blending: THREE.AdditiveBlending, depthWrite: false, toneMapped: false }));
+  const line = new THREE.Line(new THREE.BufferGeometry().setFromPoints(curve.getPoints(40)), new THREE.LineBasicMaterial({ color: TH.glow, transparent: true, opacity: 0.3, blending: THREE.AdditiveBlending, depthWrite: false, toneMapped: false }));
   interior.add(line);
   const pk = [0, 1, 2].map((i) => { const m = new THREE.Mesh(new THREE.SphereGeometry(0.16, 10, 8), new THREE.MeshBasicMaterial({ color: 0x9ff3ff, transparent: true, opacity: 0.9, toneMapped: false })); interior.add(m); return { m, off: i / 3 }; });
   return { from: x, to: y, curve, line, pk, speed: 0.07 + Math.random() * 0.04, bursts: [] };

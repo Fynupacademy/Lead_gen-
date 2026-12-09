@@ -13,6 +13,8 @@ import TREE2_URL from '../assets/opt/arbre.glb';
 import TOWER_URL from '../assets/opt/tour.glb';
 import CAR_A_URL from '../assets/tripo/car_a.glb';
 import CAR_B_URL from '../assets/tripo/car_b.glb';
+import VAN_A_URL from '../assets/tripo/van_a.glb';
+import VAN_B_URL from '../assets/tripo/van_b.glb';
 import CB4 from '../assets/city/b4.glb';
 import CB14 from '../assets/city/b14.glb';
 import CB16 from '../assets/city/b16.glb';
@@ -63,7 +65,8 @@ const SECTOR = (typeof __SECTOR__ !== 'undefined') ? __SECTOR__ : 'general';
 const SECTORS = {
   general: {},
   service: {
-    company: 'Services', trade: true, brand: { name: 'Services', sub: '' },
+    company: 'Éclair Électricité', trade: true, bolt: true, brand: { name: 'Éclair', sub: 'ÉLECTRICITÉ' },
+    theme: { main: 0xf5a300, dark: 0xc97f00, glow: 0xffc247, glowS: '#ffc247', rimS: '#ffd36b', lightS: '#fff0c8', panelS: '#1a1204', roofS: ['#3d2600', '#8a5200', '#c47a00'], ink: '#8a5200', bolt: '#f5a300', signPanel: 0xfff1cc, wallInk: '#1f1400', slogan: 'Votre énergie, notre métier', rgb: '1.0,0.72,0.18' },
     title: 'Entreprise de services',
     sites: ['Chantier Les Prés', 'Chantier Route du Lac', 'Chantier Centre-ville'],
     depts: { ventes: { name: 'Ventes & accueil' }, devis: { name: 'Devis' }, planning: { name: 'Planning des interventions', short: 'Planning' }, stock: { name: 'Stock matériel', short: 'Stock' } },
@@ -126,6 +129,8 @@ SECTORS.boutique = Object.assign({}, SECTORS.boulangerie, {
   }),
 });
 const SX = SECTORS[SECTOR] || {};
+/* thème de couleurs par secteur (FynUp = turquoise ; Service = jaune-orange) */
+const TH = Object.assign({ main: 0x12aec6, dark: 0x0e93aa, glow: 0x35d3e8, glowS: '#35d3e8', rimS: '#4fe6f5', lightS: '#a6f1fa', panelS: '#03141d', roofS: ['#06384b', '#0a6a8a', '#0e86ad'], ink: '#1A7A99', bolt: '#f5a300', signPanel: 0xd2eaf4, wallInk: '#ffffff', slogan: 'Du potentiel au réel', rgb: '0.21,0.83,0.91' }, SX.theme || {});
 
 const CONFIG = {
   company: SX.company || 'FynUp Consulting',

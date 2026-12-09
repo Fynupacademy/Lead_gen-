@@ -1,0 +1,9 @@
+<html><body style="margin:0"><script type="importmap">{"imports":{"three":"../../node_modules/three/build/three.module.js","three/addons/":"../../node_modules/three/examples/jsm/"}}</script>
+<script type="module">
+import * as THREE from 'three';import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js';
+const q=new URLSearchParams(location.search);const f=q.get('f');
+const r=new THREE.WebGLRenderer({antialias:true,preserveDrawingBuffer:true});r.setSize(900,500);document.body.appendChild(r.domElement);
+const s=new THREE.Scene();s.background=new THREE.Color(0xcfe3ee);s.add(new THREE.HemisphereLight(0xffffff,0x888888,2.2));const dl=new THREE.DirectionalLight(0xffffff,2);dl.position.set(3,5,4);s.add(dl);
+const c=new THREE.PerspectiveCamera(35,900/500,0.1,50);
+new GLTFLoader().load('../../assets/tripo/'+f,g=>{s.add(g.scene);const a=+q.get('a')||0;c.position.set(Math.cos(a)*3.4,+(q.get('y')||1.4),Math.sin(a)*3.4);c.lookAt(0,0,0);r.render(s,c);document.title='ok';});
+</script></body></html>
