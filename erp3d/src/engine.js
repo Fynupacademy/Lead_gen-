@@ -991,6 +991,18 @@ function weldNormals(geo) { /* normales lissées par position (les .glb Meshy so
   geo.setAttribute('normal', new THREE.BufferAttribute(N, 3));
 }
 /* toque de boulanger (os de la tête) */
+function addCap(w, k) { /* casquette de boulanger : dôme noir + visière, accrochée à l'os de la tête */
+  const hd = k.b.Head; if (!hd) return;
+  const inv = new THREE.Matrix4().copy(k.wrap.matrixWorld).invert(); hd.updateWorldMatrix(true, false);
+  const sc = new THREE.Vector3(), q = new THREE.Quaternion(), pp = new THREE.Vector3(); hd.matrixWorld.decompose(pp, q, sc);
+  const d = [0, 1, 2].map((i) => new THREE.Vector3(i === 0 ? 1 : 0, i === 1 ? 1 : 0, i === 2 ? 1 : 0).transformDirection(hd.matrixWorld).transformDirection(inv));
+  const up = [0, 1, 2].sort((a, b) => Math.abs(d[b].y) - Math.abs(d[a].y))[0], rest = [0, 1, 2].filter((i) => i !== up), fw = Math.abs(d[rest[0]].z) >= Math.abs(d[rest[1]].z) ? rest[0] : rest[1], sd = rest.find((i) => i !== fw), us = d[up].y < 0 ? -1 : 1, fs = d[fw].z < 0 ? -1 : 1;
+  const M = new THREE.MeshStandardMaterial({ color: 0x1b1d20, roughness: 0.8 });
+  const fit = (m, dim, off) => { const v = [0, 0, 0], o = [0, 0, 0]; v[up] = dim[1] / sc.x; v[fw] = dim[0] / sc.x; v[sd] = dim[2] / sc.x; o[up] = off[1] * us / sc.x; o[fw] = off[0] * fs / sc.x; m.scale.set(v[0], v[1], v[2]); m.position.set(o[0], o[1], o[2]); hd.add(m); };
+  const dome = new THREE.Mesh(new THREE.SphereGeometry(1, 18, 12), M); dome.castShadow = true; fit(dome, [0.142, 0.075, 0.148], [-0.01, 0.15, 0]);
+  const vis = new THREE.Mesh(new THREE.BoxGeometry(1, 1, 1), M); fit(vis, [0.07, 0.01, 0.115], [0.135, 0.125, 0]);
+  const btn = new THREE.Mesh(new THREE.SphereGeometry(1, 8, 6), new THREE.MeshStandardMaterial({ color: 0xe2b25a, roughness: 0.5 })); fit(btn, [0.013, 0.013, 0.013], [-0.005, 0.222, 0]);
+}
 function addToque(w, k) {
   const hd = k.b.Head; if (!hd) return;
   const inv = new THREE.Matrix4().copy(k.wrap.matrixWorld).invert(); hd.updateWorldMatrix(true, false);
@@ -1034,7 +1046,7 @@ Promise.all([...PEOPLE_URLS.map((u) => new Promise((ok) => new GLTFLoader().load
   workers.forEach((w, n) => {
     if (w.gone) return;
     if (TG.length && !w.helmet && (!w.baker || BK_IDX.length)) { const R0 = Object.values(rooms).findIndex((q) => q.c === w.g.parent); w.rm = R0 >= 0 ? Object.values(rooms)[R0] : null; w.rmk = R0 >= 0 ? Object.keys(rooms)[R0] : '?'; window.__W = workers; const TI = TRIPO_URLS.indexOf(AV_T1), pool = TG.map((_, i) => i).filter((i) => i !== TI && !BK_IDX.includes(i)); let ai = n % TG.length;
-      if (w.baker) { ai = BK_IDX[(_bkN++) % BK_IDX.length]; w.nick = AV_NAMES[ai]; w.tpi = ai; tpSetup(w, n, TG[ai], TRIPO_FEM[ai]); if (w.baker !== 'shop') addToque(w, w.tp); return; }
+      if (w.baker) { ai = BK_IDX[(_bkN++) % BK_IDX.length]; w.nick = AV_NAMES[ai]; w.tpi = ai; tpSetup(w, n, TG[ai], TRIPO_FEM[ai]); if (w.baker !== 'shop') addCap(w, w.tp); return; }
       if (w.tech && TI >= 0 && TI < TG.length) ai = TI;
       else if (R0 >= 0) { const used = (_rmUsed[R0] = _rmUsed[R0] || new Set()), want = w.sit ? 'stand' : 'sit'; /* un avatar assis ici sera debout ailleurs (et inversement) */ const cand = pool.filter((i) => !used.has(i)); cand.sort((a, b) => ((_cnt[a] || 0) - (_cnt[b] || 0)) || ((_lastP[a] === want ? 0 : 1) - (_lastP[b] === want ? 0 : 1)) || (((a - R0 * 3) % pool.length + pool.length) % pool.length - ((b - R0 * 3) % pool.length + pool.length) % pool.length)); ai = cand.length ? cand[0] : pool[n % pool.length]; used.add(ai); _lastP[ai] = w.sit ? 'sit' : 'stand'; _cnt[ai] = (_cnt[ai] || 0) + 1; }
       w.nick = AV_NAMES[ai]; w.tpi = ai; tpSetup(w, n, TG[ai], TRIPO_FEM[ai]); return; }
@@ -1218,6 +1230,7 @@ function poster(c, x, y, z, w, h, ry, seed) {
 /* ============================== BOULANGERIE : intérieurs métier ============================== */
 const INOX = mat(0xdfe4e8, { roughness: 0.28, metalness: 0.75 });
 const GLASS_B = new THREE.MeshPhysicalMaterial({ color: 0xd6eef6, transparent: true, opacity: 0.26, roughness: 0.05, depthWrite: false });
+const GLASS_V = new THREE.MeshPhysicalMaterial({ color: 0xc4dde6, transparent: true, opacity: 0.07, roughness: 0.05, depthWrite: false });
 const GLOWM = mat(0xffa24a, { emissive: 0xff7a1a, emissiveIntensity: 1.2 });
 const GOLD = 0xd9a24f, CRUST = 0xb9772f, CREAM = 0xf0e6d0;
 const baguette = (p, x, y, z, ry = 0) => { const m = ball(p, 0.045, GOLD, x, y, z, 1, 1, 7); m.rotation.y = ry; return m; };
@@ -1229,7 +1242,7 @@ const CAKECOL = [0xf3b6c4, 0xf2d7a0, 0xd9b38c, 0xb9774f];
 const FOODT = {};
 function foodSpot(p, kind, x, y, z, size, ry = 0, plate = false) {
   if (plate) cyl(p, size * 0.58, size * 0.5, 0.014, 0xffffff, x, y - 0.002, z, 24, { roughness: 0.3, cast: false });
-  const g = new THREE.Group(); g.position.set(x, y + (plate ? 0.012 : 0), z); g.rotation.y = ry; p.add(g);
+  const g = new THREE.Group(); g.position.set(x, y + (plate ? 0.012 : 0), z); g.rotation.y = ry; g.userData.food = 1; p.add(g);
   if (FOODT[kind]) g.add(normGLB(FOODT[kind], 'l', size)); else (FOODT['_q'] = FOODT['_q'] || []).push({ g, kind, size });
   return g;
 }
@@ -1243,15 +1256,15 @@ function bakeryGlassCase(p, x, y, z, w, h, d, shelves, kind) {
   box(p, w, 0.05, d, INOX, x, y, z, { r: 0 });
   for (let s = 0; s < shelves; s++) {
     const sy = y + 0.05 + s * (h / shelves);
-    box(p, w - 0.04, 0.02, d - 0.04, 0xeef2f4, x, sy, z, { r: 0, cast: false });
+    box(p, w - 0.04, 0.02, d - 0.04, 0xcfd6db, x, sy, z, { r: 0, cast: false });
     const n = Math.floor((w - 0.3) / 0.3);
     if (hasFood()) { const m = Math.max(1, Math.round((w - 0.1) / 0.5)); for (let i = 0; i < m; i++) foodSpot(p, (kind === 'cakes' ? (i + s) % 3 === 2 : i % 3 !== 2) ? 'vien' : 'past', x - (m - 1) * (w - 0.1) / m / 2 + i * (w - 0.1) / m, sy + 0.01, z, Math.min(0.46, (w - 0.1) / m - 0.04, d - 0.1), (i % 2 ? 0.3 : -0.3), true); continue; }
     for (let i = 0; i < n; i++) { const px = x - (n - 1) * 0.15 + i * 0.3; if (kind === 'cakes' && (s + i) % 3 !== 2) cakeT(p, px, sy + 0.02, z, 0.1, CAKECOL[(i + s) % 4]); else croissant(p, px, sy + 0.07, z, i % 2 ? 0.4 : -0.4); }
   }
-  box(p, w, h, d, GLASS_B, x, y + 0.05, z, { r: 0, cast: false });
+  box(p, w, h, d, GLASS_V, x, y + 0.05, z, { r: 0, cast: false });
   if (SX.shop) box(p, w + 0.04, 0.025, d + 0.04, 0xf4f1ea, x, y + 0.05 + h, z, { r: 0 });
   else { /* vitrine design : toit en verre (on voit les pâtisseries d'en haut), cadre noir fin */
-    box(p, w + 0.04, 0.02, d + 0.04, GLASS_B, x, y + 0.05 + h, z, { r: 0, cast: false });
+    box(p, w + 0.04, 0.02, d + 0.04, GLASS_V, x, y + 0.05 + h, z, { r: 0, cast: false });
     for (const sz of [-1, 1]) box(p, w + 0.04, 0.03, 0.03, 0x16181b, x, y + 0.06 + h, z + sz * (d / 2 + 0.01), { r: 0, cast: false });
     for (const sx of [-1, 1]) box(p, 0.03, 0.03, d + 0.04, 0x16181b, x + sx * (w / 2 + 0.01), y + 0.06 + h, z, { r: 0, cast: false });
     box(p, w - 0.08, 0.012, 0.03, mat(TH.led1, { emissive: TH.led2, emissiveIntensity: 1.8 }), x, y + h, z - d / 2 + 0.05, { r: 0, cast: false });
@@ -1283,10 +1296,23 @@ function rackOven(p, x, z, ry = 0) {
   box(g, 1.9, 0.14, 1.5, INOX, 0, 2.0, 0, { r: 0.02 }); cyl(g, 0.22, 0.22, 0.4, INOX, 0, 2.14, -0.2, 14);
   ao(g, 2, 1.6, 0, 0.1, 1.3); return g;
 }
-function mixerB(p, x, z) {
-  box(p, 0.8, 0.8, 0.7, 0x2b6cb0, x, 0, z, { r: 0.04, roughness: 0.5 }); cyl(p, 0.34, 0.3, 0.3, INOX, x, 0.8, z + 0.05, 20); ball(p, 0.26, 0xf3e7c9, x, 1.1, z + 0.05, 1, 0.5, 1);
-  box(p, 0.6, 0.3, 0.4, 0x2b6cb0, x, 1.35, z - 0.22, { r: 0.05, roughness: 0.5 }); box(p, 0.06, 0.45, 0.06, INOX, x, 0.85, z + 0.05, { r: 0 });
+function mixerB(p, x, z) { /* pétrin / batteur sur colonne : socle, colonne, bras de cuve, cuve inox avec pâte, tête avec crochet */
+  const WH = 0xe9edf0, DK = 0x4a5159;
+  box(p, 0.62, 0.1, 0.78, DK, x, 0, z, { r: 0.02 });
+  box(p, 0.36, 1.3, 0.3, WH, x, 0.1, z - 0.26, { r: 0.04, roughness: 0.45 });
+  box(p, 0.2, 0.1, 0.42, INOX, x, 0.62, z - 0.02, { r: 0.02 });
+  cyl(p, 0.3, 0.2, 0.34, INOX, x, 0.68, z + 0.1, 24, { metalness: 0.6, roughness: 0.3 });
+  { const dough = ball(p, 0.25, 0xf3e7c9, x, 0.98, z + 0.1, 1, 0.55, 1); }
+  box(p, 0.4, 0.26, 0.66, WH, x, 1.22, z - 0.04, { r: 0.07, roughness: 0.45 });
+  cyl(p, 0.03, 0.03, 0.4, INOX, x, 0.8, z + 0.14, 8, { metalness: 0.7, roughness: 0.3 });
+  ball(p, 0.06, 0xdfe4e8, x + 0.02, 0.82, z + 0.14, 1.2, 0.8, 1);
+  box(p, 0.14, 0.06, 0.02, mat(TH.led1, { emissive: TH.led2, emissiveIntensity: 1.6 }), x, 1.12, z - 0.1, { r: 0, cast: false });
   ao(p, 1.1, 1, x, z, 1.3);
+}
+function displayFridge(p, x, z, w, d, levels, step, y0, col = INOX) { /* armoire vitrine ouverte : fond, côtés, dessus, étagères (les produits sont visibles à travers la vitre) */
+  box(p, w, 1.9, 0.05, col, x, 0, z - d / 2 + 0.025, { r: 0.01 }); for (const sx of [-1, 1]) box(p, 0.05, 1.9, d, col, x + sx * (w / 2 - 0.025), 0, z, { r: 0.01 });
+  box(p, w, 0.06, d, col, x, 1.84, z, { r: 0.01 }); box(p, w, y0 - 0.03, d, col, x, 0, z, { r: 0.01 });
+  for (let l = 0; l < levels; l++) box(p, w - 0.1, 0.03, d - 0.08, 0xdfe4e8, x, y0 + l * step - 0.03, z + 0.01, { r: 0, cast: false });
 }
 function inoxTable(p, x, z, w, d) {
   box(p, w, 0.05, d, INOX, x, 0.85, z, { r: 0 }); box(p, w - 0.1, 0.03, d - 0.1, INOX, x, 0.22, z, { r: 0 });
@@ -1354,11 +1380,12 @@ function bakeryRoom(id, c, Rm, BZ) {
     for (const x of [-3.3, 3.3]) {
       box(c, 2.2, 2.1, 0.08, 0x7a4e2b, x, 0, -4.55, { r: 0 }); for (const dx of [-1.1, 1.1]) box(c, 0.08, 2.1, 0.5, 0x7a4e2b, x + dx, 0, -4.35, { r: 0 });
       for (let l = 0; l < 4; l++) { const y = 0.35 + l * 0.5; box(c, 2.2, 0.05, 0.5, 0x9a6b3a, x, y, -4.35, { r: 0 });
-        if (hasFood()) { for (let k = 0; k < 3; k++) { if ((k + l) % 2) basketW(c, x - 0.7 + k * 0.7, y + 0.025, -4.33, 0.42, 'vien', k + l); else foodSpot(c, 'pain', x - 0.7 + k * 0.7, y + 0.025, -4.33, 0.42, k * 0.8 + l); } continue; } if (l % 2 === 0) { for (let k = 0; k < 3; k++) for (let j = 0; j < 3; j++) baguette(c, x - 0.7 + k * 0.7, y + 0.09, -4.5 + j * 0.15, Math.PI / 2); } else for (let i = 0; i < 4; i++) loaf(c, x - 0.75 + i * 0.5, y + 0.15, -4.35, 1); }
+        if (hasFood()) { for (let k = 0; k < 3; k++) { const bx = x - 0.74 + k * 0.74; if ((k + l) % 2) { basketW(c, bx, y + 0.025, -4.33, 0.66, 'vien', k + l); foodSpot(c, 'vien', bx + 0.02, y + 0.11, -4.33, 0.4, k * 2 + l + 1); } else { foodSpot(c, 'pain', bx, y + 0.025, -4.33, 0.66, k * 0.8 + l); } } continue; } if (l % 2 === 0) { for (let k = 0; k < 3; k++) for (let j = 0; j < 3; j++) baguette(c, x - 0.7 + k * 0.7, y + 0.09, -4.5 + j * 0.15, Math.PI / 2); } else for (let i = 0; i < 4; i++) loaf(c, x - 0.75 + i * 0.5, y + 0.15, -4.35, 1); }
     }
-    basketB(c, 4.1, 1.9); basketB(c, -4.1, 1.9, 6);
     cafeCorner(c);
     box(c, 0.9, 1.1, 0.05, 0x1d2b28, -3.4, 0.25, 3.3, { r: 0.01, ry: 0.3 }); box(c, 0.96, 0.05, 0.08, 0x8a5a33, -3.4, 0.2, 3.3, { r: 0, ry: 0.3 });
+    { const cv = document.createElement('canvas'); cv.width = 360; cv.height = 440; const g = cv.getContext('2d'); g.fillStyle = '#f4f1ea'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.font = 'italic 700 62px Georgia, serif'; g.fillText('Bienvenue', 180, 150); g.fillStyle = '#e2b25a'; g.fillRect(70, 205, 220, 4); g.fillStyle = '#f4f1ea'; g.font = '600 30px sans-serif'; g.fillText('Pain · Viennoiseries', 180, 270); g.fillText('Pâtisseries', 180, 320); g.fillStyle = '#e2b25a'; g.font = '700 26px sans-serif'; g.fillText('MAISON LEVAIN', 180, 390);
+      const pl = new THREE.Mesh(new THREE.PlaneGeometry(0.82, 1.0), new THREE.MeshBasicMaterial({ map: ptex(cv), transparent: true, toneMapped: false })); const bg = new THREE.Group(); bg.position.set(-3.4, 0.8, 3.3); bg.rotation.y = 0.3; pl.position.z = 0.03; bg.add(pl); c.add(bg); }
     
     Rm.board = makeBoard(c, 3.4, 1.35, 0, 0.65, BZ, (x, w, h, s, st) => {
       txt(x, 'OBJECTIF DU MOIS', 28, 38, 24, '#1b2733', 700); txt(x, pct(s.ca_mois, s.objectif) + ' %', 28, 106, 78, '#1f2a37', 700);
@@ -1366,14 +1393,13 @@ function bakeryRoom(id, c, Rm, BZ) {
     });
     person(c, -0.3, 0.1, { face: 0, stand: true, top: 0xf6d7dd, baker: 'shop' });
     Rm.wps = [[-3, 4.2], [2.2, 4.2]]; person(c, -3, 4.2, { wps: Rm.wps });
-    person(c, -2.6, 1.95, { wps: [[-2.6, 1.95], [-0.8, 1.95]], speed: 0.8 });
     if (SX.shop) shopInterior(c);
     return true;
   }
   if (id === 'devis') {
     for (const x of [-3.4, 3.4]) {
-      box(c, 2.2, 1.9, 0.8, INOX, x, 0, -4.2, { r: 0.03 });
-      for (let l = 0; l < 3; l++) { const y = 0.3 + l * 0.5; if (hasFood()) { for (let i = 0; i < 2; i++) { if ((i + l) % 2) basketW(c, x - 0.5 + i * 1.0, y - 0.01, -4.0, 0.5, 'vien', i * 0.4 + l); else foodSpot(c, 'pain', x - 0.5 + i * 1.0, y - 0.01, -4.0, 0.46, i * 0.4 + l); } continue; } for (let i = 0; i < 4; i++) cakeT(c, x - 0.7 + i * 0.47, y, -3.95, 0.1, CAKECOL[(i + l) % 4]); }
+      displayFridge(c, x, -4.2, 2.2, 0.8, 3, 0.5, 0.3);
+      for (let l = 0; l < 3; l++) { const y = 0.3 + l * 0.5; if (hasFood()) { for (let i = 0; i < 2; i++) { if ((i + l) % 2) basketW(c, x - 0.5 + i * 1.0, y - 0.01, -4.2, 0.5, 'vien', i * 0.4 + l); else foodSpot(c, 'pain', x - 0.5 + i * 1.0, y - 0.01, -4.2, 0.46, i * 0.4 + l); } continue; } for (let i = 0; i < 4; i++) cakeT(c, x - 0.7 + i * 0.47, y, -3.95, 0.1, CAKECOL[(i + l) % 4]); }
       box(c, 2.0, 1.5, 0.02, GLASS_B, x, 0.22, -3.78, { r: 0, cast: false });
     }
     inoxTable(c, 0, -1.2, 4.0, 1.1);
@@ -1394,14 +1420,14 @@ function bakeryRoom(id, c, Rm, BZ) {
   if (id === 'planning') {
     deckOven(c, -3.45, -3.95, 0); rackOven(c, 3.45, -3.95, 0);
     inoxTable(c, -2.0, 0.0, 3.0, 1.1);
-    if (hasFood()) { box(c, 0.9, 0.025, 0.5, 0xbfc6cc, -3.0, 0.9, 0.0, { r: 0, metalness: 0.6 }); foodSpot(c, 'vien', -3.2, 0.925, 0.0, 0.34, 0.5); foodSpot(c, 'past', -2.8, 0.925, 0.0, 0.34, 0.2); } else for (let i = 0; i < 6; i++) ball(c, 0.075, 0xf3e7c9, -3.1 + i * 0.3, 0.95, -0.1 + (i % 2) * 0.18, 1, 0.7, 1);
-    if (hasFood()) foodSpot(c, 'pain', -1.0, 0.9, 0.05, 0.5, 0.3); else for (let i = 0; i < 3; i++) baguette(c, -1.0 + i * 0.1, 0.92, 0.05 + i * 0.12, 0.3);
-    cyl(c, 0.025, 0.025, 0.5, 0xc79a63, -2.0, 0.9, 0.3, 8).rotation.z = Math.PI / 2;
+    if (hasFood()) { box(c, 0.9, 0.025, 0.5, 0xbfc6cc, -3.0, 0.875, 0.0, { r: 0, metalness: 0.6 }); foodSpot(c, 'vien', -3.2, 0.9, 0.0, 0.34, 0.5); foodSpot(c, 'past', -2.8, 0.9, 0.0, 0.34, 0.2); } else for (let i = 0; i < 6; i++) ball(c, 0.075, 0xf3e7c9, -3.1 + i * 0.3, 0.95, -0.1 + (i % 2) * 0.18, 1, 0.7, 1);
+    if (hasFood()) foodSpot(c, 'pain', -1.0, 0.875, 0.05, 0.5, 0.3); else for (let i = 0; i < 3; i++) baguette(c, -1.0 + i * 0.1, 0.92, 0.05 + i * 0.12, 0.3);
+    { const pin = cyl(c, 0.025, 0.025, 0.5, 0xc79a63, -2.0, 0.9, 0.3, 8); pin.rotation.z = Math.PI / 2; pin.position.y = 0.9; }
     mixerB(c, 2.2, 0.4); inoxTable(c, 3.3, 2.3, 1.6, 0.8);
-    if (hasFood()) { foodSpot(c, 'past', 3.0, 0.88, 2.3, 0.5, 0.2); foodSpot(c, 'vien', 3.6, 0.88, 2.3, 0.45, 0.5); } else for (let i = 0; i < 4; i++) cakeT(c, 2.8 + i * 0.35, 0.9, 2.3, 0.12, CAKECOL[i]);
+    if (hasFood()) { foodSpot(c, 'past', 3.0, 0.875, 2.3, 0.5, 0.2); foodSpot(c, 'vien', 3.6, 0.875, 2.3, 0.45, 0.5); } else for (let i = 0; i < 4; i++) cakeT(c, 2.8 + i * 0.35, 0.9, 2.3, 0.12, CAKECOL[i]);
     trolley(c, -0.6, 2.7, 0.2); trolley(c, 0.9, 3.1, -0.15);
-    box(c, 0.9, 1.9, 0.8, 0xd7dde3, -4.15, 0, 2.4, { r: 0.03 }); box(c, 0.7, 1.6, 0.02, GLASS_B, -4.15, 0.15, 2.82, { r: 0, cast: false });
-    for (let l = 0; l < 4; l++) { if (hasFood()) foodSpot(c, l % 2 ? 'vien' : 'pain', -4.15, 0.18 + l * 0.38, 2.4, 0.4, 0); else for (let i = 0; i < 3; i++) baguette(c, -4.4 + i * 0.12, 0.35 + l * 0.38, 2.4, 0); }
+    displayFridge(c, -4.15, 2.4, 0.9, 0.8, 4, 0.38, 0.18, 0xd7dde3); box(c, 0.7, 1.6, 0.02, GLASS_B, -4.15, 0.15, 2.82, { r: 0, cast: false });
+    for (let l = 0; l < 4; l++) { if (hasFood()) foodSpot(c, l % 2 ? 'vien' : 'pain', -4.15, 0.18 + l * 0.38, 2.4, 0.36, 0); else for (let i = 0; i < 3; i++) baguette(c, -4.4 + i * 0.12, 0.35 + l * 0.38, 2.4, 0); }
     for (let i = 0; i < 4; i++) { sackB(c, -3.2, 0.02 + (i % 2) * 0.18 + Math.floor(i / 2) * 0.36, -1.8 + (i % 2) * 0.02, i * 0.1); }
     Rm.board = makeBoard(c, 4.4, 1.4, 0, 0.62, BZ, (x, w, h, s) => {
       txt(x, 'SEMAINE · ' + s.interventions + ' fournées', 26, 32, 22, '#1b2733', 700);
