@@ -66,7 +66,7 @@ const SECTORS = {
   general: {},
   service: {
     company: 'Éclair Électricité', trade: true, bolt: true, brand: { name: 'Éclair', sub: 'ÉLECTRICITÉ' },
-    theme: { main: 0xf5a300, dark: 0xc97f00, glow: 0xffc247, glowS: '#ffc247', rimS: '#ffd36b', lightS: '#fff0c8', panelS: '#1a1204', roofS: ['#3d2600', '#8a5200', '#c47a00'], ink: '#8a5200', bolt: '#f5a300', signPanel: 0xfff1cc, wallInk: '#1f1400', slogan: 'Votre énergie, notre métier', rgb: '1.0,0.72,0.18' },
+    theme: { main: 0xf5a300, sofa: 0x7a5a2e, deep: 0xb86f00, mainS: '#f5a300', led1: 0xffe08a, led2: 0xffb100, band: '1.0,0.85,0.4', dark: 0xc97f00, glow: 0xffc247, glowS: '#ffc247', rimS: '#ffd36b', lightS: '#fff0c8', panelS: '#1a1204', roofS: ['#fff3c9', '#ffd166', '#ffb100'], ink: '#8a5200', bolt: '#f5a300', signPanel: 0x1c1305, wallInk: '#1f1400', slogan: 'Votre énergie, notre métier', rgb: '1.0,0.72,0.18' },
     title: 'Entreprise de services',
     sites: ['Chantier Les Prés', 'Chantier Route du Lac', 'Chantier Centre-ville'],
     depts: { ventes: { name: 'Ventes & accueil' }, devis: { name: 'Devis' }, planning: { name: 'Planning des interventions', short: 'Planning' }, stock: { name: 'Stock matériel', short: 'Stock' } },
@@ -130,7 +130,7 @@ SECTORS.boutique = Object.assign({}, SECTORS.boulangerie, {
 });
 const SX = SECTORS[SECTOR] || {};
 /* thème de couleurs par secteur (FynUp = turquoise ; Service = jaune-orange) */
-const TH = Object.assign({ main: 0x12aec6, dark: 0x0e93aa, glow: 0x35d3e8, glowS: '#35d3e8', rimS: '#4fe6f5', lightS: '#a6f1fa', panelS: '#03141d', roofS: ['#06384b', '#0a6a8a', '#0e86ad'], ink: '#1A7A99', bolt: '#f5a300', signPanel: 0xd2eaf4, wallInk: '#ffffff', slogan: 'Du potentiel au réel', rgb: '0.21,0.83,0.91' }, SX.theme || {});
+const TH = Object.assign({ main: 0x12aec6, dark: 0x0e93aa, glow: 0x35d3e8, glowS: '#35d3e8', rimS: '#4fe6f5', lightS: '#a6f1fa', panelS: '#03141d', roofS: ['#06384b', '#0a6a8a', '#0e86ad'], sofa: 0x2f6f7a, deep: 0x0b7285, mainS: '#12aec6', led1: 0x7fe3f2, led2: 0x2fd0e6, band: '0.35,0.95,1.0', ink: '#1A7A99', bolt: '#f5a300', signPanel: 0xd2eaf4, wallInk: '#ffffff', slogan: 'Du potentiel au réel', rgb: '0.21,0.83,0.91' }, SX.theme || {});
 
 const CONFIG = {
   company: SX.company || 'FynUp Consulting',
