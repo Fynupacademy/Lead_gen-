@@ -11,9 +11,9 @@ npx esbuild src/_entry.js --bundle --minify --format=iife --target=es2020 --load
 SEC=$SEC python3 - <<'PY'
 import base64,os
 sec=os.environ['SEC']
-titles={'general':'FynUp Consulting · Vision ERP 3D (démo)','service':'Éclair Électricité · Maquette 3D','boulangerie':'Boulangerie · Maquette 3D','boutique':'Boulangerie · Maquette 3D'}
+titles={'general':'FynUp Consulting · Vision ERP 3D (démo)','service':'Éclair Électricité · Maquette 3D','boulangerie':'Blé Noir · Maquette 3D','boutique':'Boulangerie · Maquette 3D'}
 t=open('src/template.html',encoding='utf-8').read().replace('FynUp Consulting · Vision ERP 3D (démo)',titles[sec])
-css={'service':[('#12aec6','#f5a300'),('#0b7285','#8a5200'),('#095c6b','#6b4100'),('#075666','#5a3600'),('rgba(18,174,198','rgba(245,163,0')]}.get(sec,[])
+css={'boulangerie':[('#12aec6','#1f2328'),('#0b7285','#111418'),('#095c6b','#000000'),('#075666','#111418'),('rgba(18,174,198','rgba(31,35,40')],'service':[('#12aec6','#f5a300'),('#0b7285','#8a5200'),('#095c6b','#6b4100'),('#075666','#5a3600'),('rgba(18,174,198','rgba(245,163,0')]}.get(sec,[])
 for x,y in css: t=t.replace(x,y)
 a=open(f'dist/app_{sec}.js',encoding='utf-8').read().replace('</script','<\\/script')
 pre=''

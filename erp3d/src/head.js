@@ -83,7 +83,8 @@ const SECTORS = {
     },
   },
   boulangerie: {
-    company: 'Boulangerie', brand: { name: 'Boulangerie', sub: 'PÂTISSERIE' },
+    company: 'Blé Noir', brand: { name: 'Blé Noir', sub: 'BOULANGERIE' },
+    theme: { main: 0x15171a, dark: 0xf4f4f1, fx: 0xe2b25a, glow: 0xe2b25a, glowS: '#e2b25a', rimS: '#e2b25a', lightS: '#ffffff', panelS: '#0d0e10', roofS: ['#ffffff', '#f5f1e8', '#e6dfd0'], ink: '#15171a', signPanel: 0x0d0e10, wallInk: '#ffffff', slogan: 'Le goût du pain, avec exigence', rgb: '0.89,0.70,0.35', band: '1.0,0.9,0.6', deep: 0x1b1d20, mainS: '#2b2f36', led1: 0xffe9b8, led2: 0xe2b25a, sofa: 0x2b2b2b },
     title: 'Boulangerie-pâtisserie',
     noSites: true, bakery: true,
     depts: {
@@ -121,7 +122,7 @@ const SECTORS = {
 };
 /* boutique : mêmes données et même métier que la boulangerie, mais bâtiment de commerce, vente devant, laboratoire et bureaux derrière */
 SECTORS.boutique = Object.assign({}, SECTORS.boulangerie, {
-  shop: true, cityK: 0.5,
+  shop: true, cityK: 0.5, theme: undefined, company: 'Boulangerie', brand: { name: 'Boulangerie', sub: 'PÂTISSERIE' },
   depts: Object.assign({}, SECTORS.boulangerie.depts, {
     devis: { name: 'Commandes spéciales', short: 'Commandes', x: -10, z: 5 },
     facturation: { name: 'Administration', short: 'Admin', x: -10, z: -5 },
@@ -131,6 +132,7 @@ SECTORS.boutique = Object.assign({}, SECTORS.boulangerie, {
 const SX = SECTORS[SECTOR] || {};
 /* thème de couleurs par secteur (FynUp = turquoise ; Service = jaune-orange) */
 const TH = Object.assign({ main: 0x12aec6, dark: 0x0e93aa, glow: 0x35d3e8, glowS: '#35d3e8', rimS: '#4fe6f5', lightS: '#a6f1fa', panelS: '#03141d', roofS: ['#06384b', '#0a6a8a', '#0e86ad'], sofa: 0x2f6f7a, deep: 0x0b7285, mainS: '#12aec6', led1: 0x7fe3f2, led2: 0x2fd0e6, band: '0.35,0.95,1.0', ink: '#1A7A99', bolt: '#f5a300', signPanel: 0xd2eaf4, wallInk: '#ffffff', slogan: 'Du potentiel au réel', rgb: '0.21,0.83,0.91' }, SX.theme || {});
+if (TH.fx == null) TH.fx = TH.main;
 
 const CONFIG = {
   company: SX.company || 'FynUp Consulting',

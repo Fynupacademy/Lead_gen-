@@ -805,8 +805,8 @@ const PART = new THREE.MeshPhysicalMaterial({ color: 0xe6f6fa, roughness: 0.08, 
 function wallSeg(x1, z1, x2, z2) {
   const w = Math.abs(x2 - x1) || 0.3, d = Math.abs(z2 - z1) || 0.3, cx = (x1 + x2) / 2, cz = (z1 + z2) / 2;
   box(interior, w, PH, d, PART, cx, FLOOR_Y, cz);
-  if (Math.abs(x2 - x1) < 0.4) { box(interior, 0.34, 0.1, d + 0.02, SHOP ? 0xd9a24f : TH.main, cx, SHOP ? FLOOR_Y + PH - 0.08 : FLOOR_Y + 1.05, cz, { cast: false }); }
-  else box(interior, w + 0.02, 0.1, 0.34, SHOP ? 0xd9a24f : TH.main, cx, SHOP ? FLOOR_Y + PH - 0.08 : FLOOR_Y + 1.05, cz, { cast: false });
+  if (Math.abs(x2 - x1) < 0.4) { box(interior, 0.34, 0.1, d + 0.02, SHOP ? 0xd9a24f : TH.fx, cx, SHOP ? FLOOR_Y + PH - 0.08 : FLOOR_Y + 1.05, cz, { cast: false }); }
+  else box(interior, w + 0.02, 0.1, 0.34, SHOP ? 0xd9a24f : TH.fx, cx, SHOP ? FLOOR_Y + PH - 0.08 : FLOOR_Y + 1.05, cz, { cast: false });
 }
 for (const x of [-5, 5]) { wallSeg(x, -10, x, -6.3); wallSeg(x, -3.7, x, -1.3); wallSeg(x, 1.3, x, 3.7); wallSeg(x, 6.3, x, 10); }
 wallSeg(-15, 0, -11.3, 0); wallSeg(-8.7, 0, -1.3, 0); wallSeg(1.3, 0, 8.7, 0); wallSeg(11.3, 0, 15, 0);
@@ -986,6 +986,22 @@ function weldNormals(geo) { /* normales lissées par position (les .glb Meshy so
   const N = new Float32Array(n * 3); for (let i = 0; i < n; i++) { const g = id[i] * 3; nn.set(acc[g], acc[g + 1], acc[g + 2]).normalize(); N[i * 3] = nn.x; N[i * 3 + 1] = nn.y; N[i * 3 + 2] = nn.z; }
   geo.setAttribute('normal', new THREE.BufferAttribute(N, 3));
 }
+/* tenue de chantier (secteur Service) : gilet haute visibilité et casque, accrochés aux os pour suivre toutes les poses */
+let _wwMats = null;
+function addWorkwear(w, k, hasJacket) {
+  const B = k.b; const CH = B.Spine1 || B.Spine01; if (!CH || !B.Head) return;
+  if (!_wwMats) _wwMats = { vest: new THREE.MeshStandardMaterial({ color: 0xff8a1e, roughness: 0.75, side: THREE.DoubleSide }), strip: new THREE.MeshStandardMaterial({ color: 0xe6ecef, roughness: 0.4, metalness: 0.3, side: THREE.DoubleSide }), helm: new THREE.MeshStandardMaterial({ color: 0xffd21f, roughness: 0.4 }) };
+  const inv = new THREE.Matrix4().copy(k.wrap.matrixWorld).invert();
+  const axes = (bn) => { bn.updateWorldMatrix(true, false); const s = new THREE.Vector3(), q = new THREE.Quaternion(), p = new THREE.Vector3(); bn.matrixWorld.decompose(p, q, s);
+    const d = [0, 1, 2].map((i) => new THREE.Vector3(i === 0 ? 1 : 0, i === 1 ? 1 : 0, i === 2 ? 1 : 0).transformDirection(bn.matrixWorld).transformDirection(inv));
+    const up = [0, 1, 2].sort((a, b) => Math.abs(d[b].y) - Math.abs(d[a].y))[0], rest = [0, 1, 2].filter((i) => i !== up), fw = Math.abs(d[rest[0]].z) >= Math.abs(d[rest[1]].z) ? rest[0] : rest[1], sd = rest.find((i) => i !== fw);
+    return { s: s.x, up, fw, sd, sgn: d[up].y < 0 ? -1 : 1 }; };
+  const fit = (bn, m, dim, off) => { const a = axes(bn), v = [0, 0, 0], o = [0, 0, 0]; v[a.up] = dim[1] / a.s; v[a.fw] = dim[0] / a.s; v[a.sd] = dim[2] / a.s; o[a.up] = off[1] * a.sgn / a.s; o[a.fw] = off[0] / a.s; m.scale.set(v[0], v[1], v[2]); m.position.set(o[0], o[1], o[2]); bn.add(m); return m; };
+  if (!hasJacket) { const body = new THREE.Mesh(new THREE.CylinderGeometry(1, 1.04, 1, 18, 1, true), _wwMats.vest); body.castShadow = false; fit(CH, body, [0.14, 0.46, 0.2], [0, 0.06, 0]);
+  for (const y of [-0.08, 0.1]) { const st = new THREE.Mesh(new THREE.CylinderGeometry(1.015, 1.035, 1, 18, 1, true), _wwMats.strip); fit(CH, st, [0.142, 0.035, 0.203], [0, 0.06 + y, 0]); } }
+  const hm = new THREE.Mesh(new THREE.SphereGeometry(1, 18, 10, 0, Math.PI * 2, 0, Math.PI / 2), _wwMats.helm); hm.castShadow = true; fit(B.Head, hm, [0.125, 0.11, 0.13], [0, 0.155, 0]);
+  const br = new THREE.Mesh(new THREE.CylinderGeometry(1, 1, 1, 18), _wwMats.helm); fit(B.Head, br, [0.14, 0.012, 0.145], [0.015, 0.158, 0]);
+}
 function tpSetup(w, n, src, fem) {
   const m = skClone(src.scene), wrap = new THREE.Group(); wrap.add(m); w.g.add(wrap); m.scale.setScalar(src.meshy ? 1 : TP_S); m.rotation.y = src.meshy ? 0 : -Math.PI / 2;
   m.traverse((o) => { if (o.isMesh) { if (src.meshy && o.geometry) weldNormals(o.geometry); o.castShadow = true; o.receiveShadow = true; o.frustumCulled = false; if (o.material) { o.material = o.material.clone(); o.material.envMapIntensity = 0.45; o.material.metalness = 0; o.material.roughness = Math.max(0.6, o.material.roughness ?? 0.6); } } });
@@ -994,6 +1010,7 @@ function tpSetup(w, n, src, fem) {
   const P = (b) => wrap.worldToLocal(b.getWorldPosition(new THREE.Vector3()));
   const k = { m, wrap, b: B, rest, hipH: P(B.Hips).y, sg: P(B.LeftArm).x >= 0 ? 1 : -1, la: P(B.LeftArm).distanceTo(P(B.LeftForeArm)), lf: P(B.LeftForeArm).distanceTo(P(B.LeftHand)), sit: !!w.sit, fem };
   w.tp = k; w.fem = k.fem; w.hips.visible = false; tpPose(w, k.sit ? 'sit' : 'stand', 0, 0);
+  if (SX.trade && (w.tech || w.rmk === 'stock')) addWorkwear(w, k, !!src.meshy);
 }
 Promise.all([...PEOPLE_URLS.map((u) => new Promise((ok) => new GLTFLoader().load(u, (g) => ok(g), undefined, () => ok(null)))), ...TRIPO_URLS.map((u) => new Promise((ok) => { const l = new GLTFLoader(); l.setMeshoptDecoder(MeshoptDecoder); l.load(u, (g) => { g.meshy = u === AV_W4 || u === AV_M3 || u === AV_T1; ok(g); }, undefined, (e) => { console.error('TRIPO', e && e.message); ok(null); }); }))]).then((all) => {
   const gs = all.slice(0, PEOPLE_URLS.length), TG = all.slice(PEOPLE_URLS.length).filter(Boolean); window.__TP_SRC = TG;
@@ -1784,15 +1801,15 @@ function makeHolo(id) {
   grp.add(tile);
   const st = new THREE.Mesh(new THREE.RingGeometry(1.14, 1.26, 40), new THREE.MeshBasicMaterial({ color: SC.ok, transparent: true, opacity: 0.95, toneMapped: false, depthWrite: false, side: THREE.DoubleSide }));
   grp.add(st);
-  const beam = new THREE.Mesh(new THREE.CylinderGeometry(0.035, 0.035, 5.0, 6), new THREE.MeshBasicMaterial({ color: TH.main, transparent: true, opacity: 0.45, toneMapped: false }));
-  beam.position.set(d.x, FLOOR_Y + 2.9, d.z);   const disc = new THREE.Mesh(new THREE.RingGeometry(0.5, 0.62, 36), new THREE.MeshBasicMaterial({ color: TH.main, transparent: true, opacity: 0.55, toneMapped: false, side: THREE.DoubleSide }));
+  const beam = new THREE.Mesh(new THREE.CylinderGeometry(0.035, 0.035, 5.0, 6), new THREE.MeshBasicMaterial({ color: TH.fx, transparent: true, opacity: 0.45, toneMapped: false }));
+  beam.position.set(d.x, FLOOR_Y + 2.9, d.z);   const disc = new THREE.Mesh(new THREE.RingGeometry(0.5, 0.62, 36), new THREE.MeshBasicMaterial({ color: TH.fx, transparent: true, opacity: 0.55, toneMapped: false, side: THREE.DoubleSide }));
     holos.push({ id, grp, st, ph: Math.random() * 6, beam, disc });
 }
 Object.keys(DEPTS).forEach(makeHolo);
 
 /* fils de données au sol : chaque bureau relié à un hub central */
 const hub = new THREE.Group(); hub.position.set(0, FLOOR_Y + 0.14, 0); interior.add(hub);
-const lineM = new THREE.MeshBasicMaterial({ color: TH.main, transparent: true, opacity: 0.9, toneMapped: false, depthWrite: false });
+const lineM = new THREE.MeshBasicMaterial({ color: TH.fx, transparent: true, opacity: 0.9, toneMapped: false, depthWrite: false });
 const flows = [];
 const HALO_TEX = (() => { const cv = document.createElement('canvas'); cv.width = cv.height = 64; const g = cv.getContext('2d'); const gr = g.createRadialGradient(32, 32, 2, 32, 32, 32); gr.addColorStop(0, 'rgba(190,245,255,1)'); gr.addColorStop(0.35, 'rgba(60,210,235,.55)'); gr.addColorStop(1, 'rgba(18,174,198,0)'); g.fillStyle = gr; g.fillRect(0, 0, 64, 64); return new THREE.CanvasTexture(cv); })();
 function wire(pts) {
@@ -1807,7 +1824,7 @@ function wire(pts) {
   flows.push({ curve, dots, speed: 0.06 + Math.random() * 0.04 });
 }
 /* fils de données supprimés (épuré) */
-const hubRing = new THREE.Mesh(new THREE.RingGeometry(0.9, 1.1, 40), new THREE.MeshBasicMaterial({ color: TH.main, toneMapped: false, transparent: true, opacity: 0.8, side: THREE.DoubleSide })); hubRing.rotation.x = -Math.PI / 2; hub.add(hubRing);
+const hubRing = new THREE.Mesh(new THREE.RingGeometry(0.9, 1.1, 40), new THREE.MeshBasicMaterial({ color: TH.fx, toneMapped: false, transparent: true, opacity: 0.8, side: THREE.DoubleSide })); hubRing.rotation.x = -Math.PI / 2; hub.add(hubRing);
 const hubCore = new THREE.Mesh(new THREE.CircleGeometry(0.55, 32), new THREE.MeshBasicMaterial({ color: 0xbff3fb, toneMapped: false, transparent: true, opacity: 0.8 })); hubCore.rotation.x = -Math.PI / 2; hubCore.position.y = 0.01; hub.add(hubCore);
 
 /* liseré lumineux : toit, façade vitrée */
@@ -1818,7 +1835,7 @@ ringSlab(roofG, W + 1.6, D + 1.6, 2.7, 0.09, 0.09, trims, 0, roofY + 0.62, 0);
 ringSlab(hq, W + 1.7, D + 1.7, 2.3, 0.09, 0.05, trimB, 0, 0.19, 0);
 /* chantiers : balise holographique */
 const siteHolos = [];
-SITES.forEach((s) => { const sg = sites[s.id].g; const m = new THREE.Mesh(new THREE.RingGeometry(3.4, 3.55, 48), new THREE.MeshBasicMaterial({ color: TH.main, transparent: true, opacity: 0.7, toneMapped: false, side: THREE.DoubleSide })); m.rotation.x = -Math.PI / 2; m.position.y = 0.1; sg.add(m); siteHolos.push(m); });
+SITES.forEach((s) => { const sg = sites[s.id].g; const m = new THREE.Mesh(new THREE.RingGeometry(3.4, 3.55, 48), new THREE.MeshBasicMaterial({ color: TH.fx, transparent: true, opacity: 0.7, toneMapped: false, side: THREE.DoubleSide })); m.rotation.x = -Math.PI / 2; m.position.y = 0.1; sg.add(m); siteHolos.push(m); });
 
 const _hq = new THREE.Vector3();
 function updateV3(dt, t, inside) {
