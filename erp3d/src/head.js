@@ -15,6 +15,7 @@ import CAR_A_URL from '../assets/tripo/car_a.glb';
 import CAR_B_URL from '../assets/tripo/car_b.glb';
 import VAN_A_URL from '../assets/tripo/van_a.glb';
 import VAN_B_URL from '../assets/tripo/van_b.glb';
+import VAN_D_URL from '../assets/tripo/van_d.glb';
 import CB4 from '../assets/city/b4.glb';
 import CB14 from '../assets/city/b14.glb';
 import CB16 from '../assets/city/b16.glb';

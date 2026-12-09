@@ -1355,8 +1355,8 @@ function bakeryRoom(id, c, Rm, BZ) {
     Rm.dyn.boxes = [];
     const cols = [0xf0e6d0, 0xe9dcc2, 0xf2d36b, 0xe3d8bf, 0xf0e6d0];
     const rack = (x, z) => {
-      for (const dx of [-1.45, 1.45]) for (const dz of [-0.5, 0.5]) box(c, 0.07, 2.05, 0.07, 0x2b6cb0, x + dx, 0, z + dz, { roughness: 0.4, metalness: 0.4 });
-      for (let l = 0; l < 3; l++) { const y = 0.14 + l * 0.68; box(c, 3.0, 0.06, 1.1, 0xe8812a, x, y, z, { roughness: 0.4, metalness: 0.4 }); for (let i = 0; i < 4; i++) Rm.dyn.boxes.push(box(c, 0.62, 0.3, 0.6, cols[(l + i) % 5], x - 1.07 + i * 0.72, y + 0.06, z, { r: 0.07, roughness: 1 })); }
+      for (const dx of [-1.45, 1.45]) for (const dz of [-0.5, 0.5]) box(c, 0.07, 2.05, 0.07, 0x39424e, x + dx, 0, z + dz, { roughness: 0.4, metalness: 0.4 });
+      for (let l = 0; l < 3; l++) { const y = 0.14 + l * 0.68; box(c, 3.0, 0.06, 1.1, SX.bakery ? 0xd9d9d9 : 0xe8812a, x, y, z, { roughness: 0.4, metalness: 0.4 }); for (let i = 0; i < 4; i++) Rm.dyn.boxes.push(box(c, 0.62, 0.3, 0.6, cols[(l + i) % 5], x - 1.07 + i * 0.72, y + 0.06, z, { r: 0.07, roughness: 1 })); }
       ao(c, 3.2, 1.2, x, z, 1.25);
     };
     rack(-2.8, -4.05); rack(0.55, -4.05);
@@ -1365,7 +1365,7 @@ function bakeryRoom(id, c, Rm, BZ) {
     box(c, 1.7, 2.1, 0.2, INOX, 4.15, 0, 0.2, { r: 0.03, ry: Math.PI / 2 }); box(c, 0.1, 0.5, 0.12, 0x2b3440, 3.95, 1.0, -0.5, { r: 0.02 });
     for (let i = 0; i < 3; i++) box(c, 0.5, 0.2, 0.4, 0xf2d36b, 2.7, i * 0.2, 2.9, { r: 0.02, roughness: 0.8 });
     for (let i = 0; i < 4; i++) box(c, 0.5, 0.12, 0.36, 0xe3d8bf, 3.6, i * 0.12, 3.4, { r: 0.01, roughness: 1 });
-    cyl(c, 0.38, 0.38, 0.9, 0x2f6f8f, 4.2, 0, 2.0, 14, { roughness: 0.5 });
+    cyl(c, 0.38, 0.38, 0.9, 0x8a97a6, 4.2, 0, 2.0, 14, { roughness: 0.5 });
     box(c, 0.12, 0.012, 7.5, 0xf2c200, -4.3, 0.0, 0.0, { cast: false, roughness: 1 });
     Rm.board = makeBoard(c, 2.4, 1.35, 3.4, 0.65, BZ, (x, w, h, s, st) => {
       txt(x, 'MATIÈRES PREMIÈRES', 22, 36, 20, '#1b2733', 700); txt(x, s.niveau + ' %', 22, 104, 70, '#1f2a37', 700);
@@ -1499,9 +1499,9 @@ function buildRoom(id) {
   if (id === 'stock') {
     Rm.dyn.boxes = [];
     const rack = (x, z) => {
-      for (const dx of [-1.45, 1.45]) for (const dz of [-0.5, 0.5]) box(c, 0.07, 2.05, 0.07, 0x2b6cb0, x + dx, 0, z + dz, { roughness: 0.4, metalness: 0.4 });
+      for (const dx of [-1.45, 1.45]) for (const dz of [-0.5, 0.5]) box(c, 0.07, 2.05, 0.07, SX.bakery ? 0x39424e : 0x2b6cb0, x + dx, 0, z + dz, { roughness: 0.4, metalness: 0.4 });
       const cols = SX.trade ? [0xe9eef2, 0xc9d1d8, 0xf2b01e, 0x8a97a6, 0xd8b384] : [0xc79a63, 0xd8b384, 0xb98552, 0xe8dcc8, 0xa9784a];
-      for (let l = 0; l < 3; l++) { const y = 0.14 + l * 0.68; box(c, 3.0, 0.06, 1.1, 0xe8812a, x, y, z, { roughness: 0.4, metalness: 0.4 }); for (let i = 0; i < 4; i++) Rm.dyn.boxes.push(box(c, 0.6 + R() * 0.08, 0.42 + R() * 0.12, 0.78, cols[(l + i) % 5], x - 1.07 + i * 0.72, y + 0.06, z, { r: 0.02, roughness: 0.95 })); }
+      for (let l = 0; l < 3; l++) { const y = 0.14 + l * 0.68; box(c, 3.0, 0.06, 1.1, SX.bakery ? 0xd9d9d9 : 0xe8812a, x, y, z, { roughness: 0.4, metalness: 0.4 }); for (let i = 0; i < 4; i++) Rm.dyn.boxes.push(box(c, 0.6 + R() * 0.08, 0.42 + R() * 0.12, 0.78, cols[(l + i) % 5], x - 1.07 + i * 0.72, y + 0.06, z, { r: 0.02, roughness: 0.95 })); }
       ao(c, 3.2, 1.2, x, z, 1.25);
     };
     rack(-2.8, -4.05); rack(0.55, -4.05);
@@ -2023,7 +2023,8 @@ function recolorGLB(src, fn) {
   const tx = new THREE.CanvasTexture(cv); tx.flipY = false; tx.colorSpace = THREE.SRGBColorSpace; tx.anisotropy = 8; tx.wrapS = bm.map.wrapS; tx.wrapT = bm.map.wrapT;
   const m = bm.clone(); m.map = tx; const g = src.clone(true); g.traverse((o) => { if (o.isMesh) o.material = m; }); return g;
 }
-Promise.all([loadGLB(TREE2_URL), loadGLB(CAR_A_URL), loadGLB(CAR_B_URL), Promise.resolve(null), Promise.resolve(null), SX.trade ? loadGLB(VAN_A_URL) : null, SX.trade ? loadGLB(VAN_B_URL) : null]).then(([tr, carA, carB, vn, cr, vanA, vanB]) => {
+const VAN_D_SPEC = { xs: [-0.633, 0.609], y: -0.46, z: 0.38, r: 0.16 };
+Promise.all([loadGLB(TREE2_URL), loadGLB(CAR_A_URL), loadGLB(CAR_B_URL), Promise.resolve(null), Promise.resolve(null), SX.trade ? loadGLB(VAN_A_URL) : (SX.bakery && !SX.shop ? loadGLB(VAN_D_URL) : null), SX.trade ? loadGLB(VAN_B_URL) : null]).then(([tr, carA, carB, vn, cr, vanA, vanB]) => {
   if (tr) {
     prepGLB(tr, 0.5);
     const TREE_BB = new THREE.Box3(); tr.traverse((o) => { if (o.isMesh && o.geometry) { o.geometry.computeBoundingBox(); TREE_BB.union(o.geometry.boundingBox); } });
@@ -2061,13 +2062,16 @@ Promise.all([loadGLB(TREE2_URL), loadGLB(CAR_A_URL), loadGLB(CAR_B_URL), Promise
   }
   /* secteur Service : une partie de la flotte devient des véhicules d'intervention (fourgon et pick-up blancs, bande jaune-orange), jamais teintés */
   const fleet = [];
+  if (vanA && !vanB) { /* boulangerie : camionnette de livraison */
+    const c = vanA.clone(true); addWheelsFn(c, VAN_D_SPEC); prepGLB(c, 0.9); polishCar(c); c.userData.len = 4.6; for (let k = 0; k < 4; k++) fleet.push(k ? c.clone(true) : c);
+  }
   if (vanA && vanB) {
     const WS = [[vanA, 4.6, { xs: [-0.645, 0.633], y: -0.395, z: 0.37, r: 0.15 }], [vanB, 5.0, { xs: [-0.673, 0.516], y: -0.214, z: 0.31, r: 0.14 }]];
     for (let k = 0; k < 6; k++) { const [mdl, len, sp] = WS[k % 2]; const c = mdl.clone(true); addWheelsFn(c, sp); prepGLB(c, 0.9); polishCar(c); c.userData.len = len; fleet.push(c); }
   }
   let ci = 0, fi = 0, si = 0;
   for (const sl of vehSlots) {
-    const isVan = sl.kind === 'van'; const useFleet = fleet.length && !isVan && (sl.park !== undefined ? sl.park !== 2 : (si++ % 2 === 0)); const src = isVan ? vn : (useFleet ? fleet[fi++ % fleet.length] : cars[(ci++ * 5 + 1) % (cars.length || 1)]); if (!src) { sl.g.visible = true; continue; }
+    const isVan = sl.kind === 'van'; const useFleet = fleet.length && !isVan && (sl.park !== undefined ? (SX.trade ? sl.park !== 2 : sl.park === 1) : (si++ % (SX.trade ? 2 : 4) === 0)); const src = isVan ? vn : (useFleet ? fleet[fi++ % fleet.length] : cars[(ci++ * 5 + 1) % (cars.length || 1)]); if (!src) { sl.g.visible = true; continue; }
     while (sl.g.children.length) sl.g.remove(sl.g.children[0]);
     const m = normGLB(src, 'l', isVan ? 4.4 : (src.userData.len || 4.1));
     if (!isVan) { const w = new THREE.Group(); w.add(m); w.rotation.y = Math.PI / 2; sl.g.add(w); } else sl.g.add(m);
