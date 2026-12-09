@@ -1210,6 +1210,7 @@ const FLOORS = {
   direction: () => new THREE.MeshStandardMaterial({ map: TEX.concrete(2.4, 2.4), color: 0x6b7782, roughness: 0.28, metalness: 0.1 }),
 };
 if (SX.bakery) FLOORS.planning = FLOORS.ventes;
+if (SX.bakery || SX.trade) { FLOORS.devis = () => new THREE.MeshStandardMaterial({ map: TEX.carpet('#d6cebd', 5, 5), roughness: 1 }); FLOORS.facturation = () => new THREE.MeshStandardMaterial({ map: TEX.carpet('#c7bfae', 5, 5), roughness: 1 }); FLOORS.direction = () => new THREE.MeshStandardMaterial({ map: TEX.concrete(2.4, 2.4), color: 0x57534d, roughness: 0.3, metalness: 0.1 }); }
 if (SX.shop) FLOORS.ventes = () => new THREE.MeshStandardMaterial({ map: ctex(256, 256, (g, w) => { for (let i = 0; i < 2; i++) for (let j = 0; j < 2; j++) { g.fillStyle = (i + j) % 2 ? '#d9b08a' : '#f1e6cf'; g.fillRect(i * w / 2, j * w / 2, w / 2, w / 2); } g.strokeStyle = 'rgba(120,90,60,.25)'; g.lineWidth = 2; g.strokeRect(0, 0, w, w); }, [6, 6]), roughness: 0.32 });
 if (SX.bakery) FLOORS.ventes = () => new THREE.MeshStandardMaterial({ map: ctex(256, 256, (g, w) => { const C = ['#c89b6a', '#d4a876', '#be905f', '#caa070', '#d9b184']; const rows = 8, ph = w / rows; for (let r = 0; r < rows; r++) { const off = ((r * 0.37) % 1) * (w / 2); for (let k = -1; k < 3; k++) { g.fillStyle = C[(r * 3 + k * 7 + 50) % 5]; g.fillRect(k * (w / 2) + off, r * ph, w / 2, ph); g.strokeStyle = 'rgba(70,45,25,.35)'; g.lineWidth = 1.5; g.strokeRect(k * (w / 2) + off, r * ph, w / 2, ph); } } }, [4, 4]), roughness: 0.4 });
 function wallWindow(c, x, y, z, w, h, ry) {
@@ -1361,14 +1362,15 @@ function bakeryDisplayRack(c, x, z) { /* étagère de présentation : pain, corb
   box(c, 0.5, 1.7, 1.9, 0x15171a, x + 0.3, 0, z, { r: 0.02, roughness: 0.4 });
   for (let l = 0; l < 4; l++) { const y = 0.25 + l * 0.42; box(c, 0.62, 0.05, 1.9, 0xe9dcc4, x, y, z, { r: 0.01, roughness: 0.7 }); for (let i = 0; i < 3; i++) { if (hasFood()) { if ((l + i) % 2) basketW(c, x, y + 0.025, z - 0.6 + i * 0.6, 0.46, 'vien', l + i); else foodSpot(c, 'pain', x, y + 0.025, z - 0.6 + i * 0.6, 0.46, l + i); } else loaf(c, x, y + 0.12, z - 0.6 + i * 0.6, 0.9 + (l % 2) * 0.1); } }
 }
-function cafeCorner(c) { /* coin salon : 2 petites tables bistrot + chaises, pour s'asseoir et manger */
+function bistroSet(c, x, z, k, t = 0) { /* petite table bistrot ronde + 2 chaises en bois, assiette et tasse */
   const WOOD = 0x9a6b3a;
-  [[3.45, 2.7, 'vien'], [3.45, 3.95, 'past']].forEach(([x, z, k], t) => {
-    cyl(c, 0.32, 0.32, 0.03, 0xf4f1ea, x, 0.74, z, 24, { roughness: 0.4 }); cyl(c, 0.035, 0.035, 0.74, 0x15171a, x, 0, z, 8); cyl(c, 0.2, 0.2, 0.02, 0x15171a, x, 0, z, 18);
-    if (hasFood()) foodSpot(c, k, x, 0.77, z, 0.3, t * 1.2, true); else cyl(c, 0.1, 0.1, 0.03, 0xffffff, x, 0.77, z, 14);
-    cyl(c, 0.04, 0.035, 0.07, 0xffffff, x + 0.17, 0.77, z - 0.12, 10); // tasse
-    for (const sx of [-1, 1]) { const cx = x + sx * 0.62; box(c, 0.38, 0.04, 0.38, WOOD, cx, 0.44, z, { r: 0.01 }); box(c, 0.04, 0.4, 0.38, WOOD, cx + sx * 0.17, 0.46, z, { r: 0.01 }); for (const dx of [-0.15, 0.15]) for (const dz of [-0.15, 0.15]) box(c, 0.03, 0.44, 0.03, 0x15171a, cx + dx, 0, z + dz, { r: 0 }); }
-  });
+  cyl(c, 0.32, 0.32, 0.03, 0xf4f1ea, x, 0.74, z, 24, { roughness: 0.4 }); cyl(c, 0.035, 0.035, 0.74, 0x15171a, x, 0, z, 8); cyl(c, 0.2, 0.2, 0.02, 0x15171a, x, 0, z, 18);
+  if (hasFood()) foodSpot(c, k, x, 0.77, z, 0.3, t * 1.2, true); else cyl(c, 0.1, 0.1, 0.03, 0xffffff, x, 0.77, z, 14);
+  cyl(c, 0.04, 0.035, 0.07, 0xffffff, x + 0.17, 0.77, z - 0.12, 10);
+  for (const sx of [-1, 1]) { const cx = x + sx * 0.62; box(c, 0.38, 0.04, 0.38, WOOD, cx, 0.44, z, { r: 0.01 }); box(c, 0.04, 0.4, 0.38, WOOD, cx + sx * 0.17, 0.46, z, { r: 0.01 }); for (const dx of [-0.15, 0.15]) for (const dz of [-0.15, 0.15]) box(c, 0.03, 0.44, 0.03, 0x15171a, cx + dx, 0, z + dz, { r: 0 }); }
+}
+function cafeCorner(c) { /* coin salon : 2 petites tables bistrot + chaises, pour s'asseoir et manger */
+  bistroSet(c, 3.45, 2.7, 'vien', 0); bistroSet(c, 3.45, 3.95, 'past', 1);
 }
 function bakeryRoom(id, c, Rm, BZ) {
   if (id === 'ventes') {
@@ -1495,7 +1497,7 @@ function tradeElec(c) {
 }
 /* touches d'intérieur modernes : lampadaire design à halo chaud, table d'appoint avec vase et feuillage */
 function loungeSofa(c, id, px, pz, ry = Math.PI / 2) { /* canapé design : assise tissu, coussins, pieds bois */
-    const col = [0x3b4a5c, 0x8a5a44, TH.sofa, 0x5b6b4a][id.length % 4], fab = mat(col, { roughness: 0.95 }), oak = mat(0xc89b6a, { roughness: 0.5 });
+    const pal = [0x3b4a5c, 0x8a5a44, TH.sofa, 0x5b6b4a]; if (SX.bakery || SX.trade) { pal[0] = TH.sofa; pal[3] = TH.sofa; } const col = pal[id.length % 4], fab = mat(col, { roughness: 0.95 }), oak = mat(0xc89b6a, { roughness: 0.5 });
     const sg = new THREE.Group(); sg.position.set(px, 0, pz); sg.rotation.y = ry; c.add(sg);
     box(sg, 2.1, 0.26, 0.9, fab, 0, 0.16, 0, { r: 0.07 }); box(sg, 2.1, 0.5, 0.2, fab, 0, 0.3, -0.36, { r: 0.08 });
     for (const s of [-1, 1]) box(sg, 0.16, 0.34, 0.9, fab, s * 1.0, 0.24, 0, { r: 0.06 });
@@ -1620,7 +1622,7 @@ function buildRoom(id) {
     wallWindow(c, -4.78, 0.9, 0.0, 1.8, 1.2, Math.PI / 2); wallWindow(c, -4.78, 0.9, 3.4, 1.4, 1.2, Math.PI / 2);
     Rm.board = makeBoard(c, 3.0, 1.35, 3.1, 0.65, BZ, (x, w, h, s, st) => {
       txt(x, 'IMPAYÉS', 22, 36, 20, '#1b2733', 700); txt(x, nf.format(Math.round(s.impayes)), 22, 104, 70, '#1f2a37', 700);
-      txt(x, 'CHF · ' + s.retards + ' facture' + (s.retards > 1 ? 's' : '') + ' en retard', 22, 160, 22, st === 'ok' ? '#15803d' : st === 'warn' ? '#b45309' : '#c62828', 700);
+      txt(x, CUR + ' · ' + s.retards + ' facture' + (s.retards > 1 ? 's' : '') + ' en retard', 22, 160, 22, st === 'ok' ? '#15803d' : st === 'warn' ? '#b45309' : '#c62828', 700);
     });
     Rm.wps = [[0, 3.6], [3.2, 3.2], [-1.5, 2.0]]; person(c, 0, 3.6, { wps: Rm.wps });
   }
@@ -1815,6 +1817,7 @@ siteGroups.forEach(({ g, idx }) => { if (idx !== 0) return; const sc = carMesh('
   box(gd, 8.2, 0.34, 1.3, 0xeceff1, -9.5, 0.07, 11.7, { cast: false, r: 0.14 }); box(gd, 8.2, 0.34, 1.3, 0xeceff1, 9.5, 0.07, 11.7, { cast: false, r: 0.14 });
   // bancs et mât
   for (const x of [-8, 8]) { const bg = new THREE.Group(); gd.add(bg); box(bg, 1.9, 0.12, 0.52, 0xeceff1, x, 0.46, 13.5, { r: 0.06, roughness: 0.5 }); box(bg, 1.9, 0.42, 0.1, 0xeceff1, x, 0.56, 13.27, { r: 0.05, roughness: 0.5 }); for (const sx of [-0.78, 0.78]) box(bg, 0.12, 0.46, 0.4, 0x2b3440, x + sx, 0, 13.5, { r: 0.04 }); accSlots.bench.push({ gd, bg, x, z: 13.5 }); }
+  if (SX.bakery) { bistroSet(gd, -4.6, 12.7, 'vien', 0); bistroSet(gd, 4.6, 12.7, 'past', 1); }
 })();
 let flagT = 0;
 
@@ -1866,7 +1869,7 @@ function updateWorld(dt, t) {
 const holoG = new THREE.Group(); interior.add(holoG);
 let CY = '#12aec6'; const GCOLS = { ventes: '#1f9d6b', devis: '#2f7ed8', planning: '#7a6cc4', stock: '#d98a2b', facturation: '#e0584a', direction: '#12aec6' };
 function glyph(id, g) {
-  CY = GCOLS[id] || CY;
+  CY = (SX.bakery ? '#2b2f36' : SX.trade ? '#b86f00' : GCOLS[id]) || CY;
   g.strokeStyle = CY; g.fillStyle = CY; g.lineWidth = 9; g.lineCap = 'round'; g.lineJoin = 'round';
   const P = (fn) => { g.beginPath(); fn(); g.stroke(); };
   if (id === 'ventes') { P(() => { g.moveTo(66, 118); g.lineTo(190, 118); g.lineTo(190, 190); g.lineTo(66, 190); g.closePath(); }); P(() => { g.moveTo(58, 118); g.lineTo(72, 78); g.lineTo(184, 78); g.lineTo(198, 118); }); P(() => { g.rect(110, 146, 36, 44); }); }
@@ -2069,7 +2072,7 @@ transformed.z += cos(uWind * 1.1 + position.y * 2.5 + position.x * 2.0) * sw;`);
   };
   m.customProgramCacheKey = () => 'wind' + h0.toFixed(3) + hl.toFixed(3);
 }
-const loadGLB = (url) => new Promise((ok) => new GLTFLoader().load(url, (g) => ok(g.scene), undefined, () => ok(null)));
+const loadGLB = (url) => new Promise((ok) => { const l = new GLTFLoader(); l.setMeshoptDecoder(MeshoptDecoder); l.load(url, (g) => ok(g.scene), undefined, () => ok(null)); });
 /* roues séparées du bloc carrosserie pour pouvoir les faire tourner */
 function splitCarWheels(root) {
   let mesh = null; root.traverse((o) => { if (o.isMesh && !mesh) mesh = o; });
@@ -2207,7 +2210,7 @@ Promise.all(Object.keys(ACC_URLS).map((k) => loadGLB(ACC_URLS[k]).then((m) => [k
   const put = (parent, k, mode, size, x, y, z, ry = 0) => { if (!A[k]) return null; const g = normGLB(A[k], mode, size); g.position.set(x, y, z); g.rotation.y = ry; parent.add(g); return g; };
   // plantes et canapés des bureaux
   accSlots.plant.forEach((sl, i) => { if (!A.plant3 && !A.plant2) return; sl.kids.forEach((m) => sl.c.remove(m)); const k = (i % 2 && A.plant2) || !A.plant3 ? 'plant2' : 'plant3'; put(sl.c, k, 'h', (sl.tall ? 1.75 : 1.25) * sl.s, sl.x, 0, sl.z, R() * 6); });
-  if (A.couchA) accSlots.sofa.forEach((sl) => { sl.kids.forEach((m) => sl.c.remove(m)); put(sl.c, 'couchA', 'l', sl.w, sl.x, 0, sl.z, 0); });
+  if (A.couchA && !SX.bakery) accSlots.sofa.forEach((sl) => { sl.kids.forEach((m) => sl.c.remove(m)); put(sl.c, 'couchA', 'l', sl.w, sl.x, 0, sl.z, 0); });
   if (A.forklift) accSlots.fk.forEach((sl) => { sl.fk.visible = false; put(sl.c, 'forklift', 'l', 2.5, sl.fk.position.x, 0, sl.fk.position.z, sl.fk.rotation.y); });
   // accessoires de bureau
   const room = (id) => rooms[id] && rooms[id].c;

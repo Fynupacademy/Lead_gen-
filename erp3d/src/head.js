@@ -178,7 +178,8 @@ const EMPTY = () => { const d = DEMO0(); for (const k of Object.keys(d)) for (co
 let S = DEMO0();
 
 const nf = new Intl.NumberFormat('fr-CH');
-const chf = (v) => nf.format(Math.round(v)) + ' CHF';
+const CUR = (new URLSearchParams(location.search).get('cur') || SX.cur || 'CHF').toUpperCase(); /* devise : ?cur=EUR dans l'URL ou cur:'EUR' dans le secteur */
+const chf = (v) => nf.format(Math.round(v)) + ' ' + CUR;
 const pct = (a, b) => (b ? Math.round((a / b) * 100) : 0);
 
 const DEPTS = {
