@@ -704,8 +704,13 @@ slab(hq, W + 1.6, D + 1.6, 0.18, 2.2, mat(0xc9cfd4, { roughness: 0.7 }), 0, 0, 0
 for (let i = 0; i < 3; i++) box(hq, 5.5 - i * 0.2, 0.1, 0.5, 0xc4cacf, 0, i * 0.1, D / 2 + 1.1 + (2 - i) * 0.5, { roughness: 0.9 });
 let fountainTick = null; const SHOP = !!SX.shop; let shopTick = null; let parkTick = null; let signTick = null; let flowTick = null;
 const PLASTER = new THREE.MeshStandardMaterial({ color: SHOP ? 0xf0e3ca : TH.main, roughness: SHOP ? 0.8 : 0.45, metalness: SHOP ? 0 : 0.05 });
+if (true) { const INW = new THREE.MeshStandardMaterial({ color: 0xd9dcdf, roughness: 0.85 }); /* extérieur noir, intérieur gris clair */
+  box(hq, W + 0.4, WALL_H, 0.2, PLASTER, 0, 0.3, -D / 2 - 0.1); box(hq, W, WALL_H, 0.2, INW, 0, 0.3, -D / 2 + 0.1);
+  box(hq, 0.2, WALL_H, D, PLASTER, -W / 2 - 0.1, 0.3, 0); box(hq, 0.2, WALL_H, D - 0.2, INW, -W / 2 + 0.1, 0.3, 0.1);
+} else {
 box(hq, W + 0.4, WALL_H, 0.4, PLASTER, 0, 0.3, -D / 2);
 box(hq, 0.4, WALL_H, D, PLASTER, -W / 2, 0.3, 0);
+}
 box(hq, W + 0.4, 0.8, 0.45, SHOP ? 0x2f5d50 : TH.main, 0, 0.3, -D / 2 - 0.1, { roughness: 0.5 });
 box(hq, 0.45, 0.8, D, SHOP ? 0x2f5d50 : TH.main, -W / 2 - 0.1, 0.3, 0, { roughness: 0.5 });
 
@@ -991,28 +996,24 @@ function weldNormals(geo) { /* normales lissées par position (les .glb Meshy so
   geo.setAttribute('normal', new THREE.BufferAttribute(N, 3));
 }
 /* toque de boulanger (os de la tête) */
-function addCap(w, k) { /* casquette de boulanger : dôme noir + visière, accrochée à l'os de la tête */
+function addToque(w, k) { /* vraie toque de chef : bandeau, corps évasé, dessus bombé ; construite en axes locaux puis alignée sur l'os de la tête (réutilisable : restaurant) */
   const hd = k.b.Head; if (!hd) return;
   const inv = new THREE.Matrix4().copy(k.wrap.matrixWorld).invert(); hd.updateWorldMatrix(true, false);
   const sc = new THREE.Vector3(), q = new THREE.Quaternion(), pp = new THREE.Vector3(); hd.matrixWorld.decompose(pp, q, sc);
   const d = [0, 1, 2].map((i) => new THREE.Vector3(i === 0 ? 1 : 0, i === 1 ? 1 : 0, i === 2 ? 1 : 0).transformDirection(hd.matrixWorld).transformDirection(inv));
   const up = [0, 1, 2].sort((a, b) => Math.abs(d[b].y) - Math.abs(d[a].y))[0], rest = [0, 1, 2].filter((i) => i !== up), fw = Math.abs(d[rest[0]].z) >= Math.abs(d[rest[1]].z) ? rest[0] : rest[1], sd = rest.find((i) => i !== fw), us = d[up].y < 0 ? -1 : 1, fs = d[fw].z < 0 ? -1 : 1;
-  const M = new THREE.MeshStandardMaterial({ color: 0x1b1d20, roughness: 0.8 });
-  const fit = (m, dim, off) => { const v = [0, 0, 0], o = [0, 0, 0]; v[up] = dim[1] / sc.x; v[fw] = dim[0] / sc.x; v[sd] = dim[2] / sc.x; o[up] = off[1] * us / sc.x; o[fw] = off[0] * fs / sc.x; m.scale.set(v[0], v[1], v[2]); m.position.set(o[0], o[1], o[2]); hd.add(m); };
-  const dome = new THREE.Mesh(new THREE.SphereGeometry(1, 18, 12), M); dome.castShadow = true; fit(dome, [0.142, 0.075, 0.148], [-0.01, 0.15, 0]);
-  const vis = new THREE.Mesh(new THREE.BoxGeometry(1, 1, 1), M); fit(vis, [0.07, 0.01, 0.115], [0.135, 0.125, 0]);
-  const btn = new THREE.Mesh(new THREE.SphereGeometry(1, 8, 6), new THREE.MeshStandardMaterial({ color: 0xe2b25a, roughness: 0.5 })); fit(btn, [0.013, 0.013, 0.013], [-0.005, 0.222, 0]);
+  const e = (i, sgn = 1) => { const v = new THREE.Vector3(); v.setComponent(i, sgn); return v; };
+  const Y = e(up, us), Z = e(fw, fs), X = new THREE.Vector3().crossVectors(Y, Z);
+  const g = new THREE.Group(); g.matrixAutoUpdate = true; g.setRotationFromMatrix(new THREE.Matrix4().makeBasis(X, Y, Z)); g.scale.setScalar(1 / sc.x); g.position.copy(Y).multiplyScalar(0.0);
+  const M = new THREE.MeshStandardMaterial({ color: 0xfbfbf8, roughness: 0.9 });
+  const add = (geo, y, sy = 1) => { const m = new THREE.Mesh(geo, M); m.position.y = y; m.scale.y = sy; m.castShadow = true; g.add(m); return m; };
+  add(new THREE.CylinderGeometry(0.1, 0.1, 0.05, 20), 0.175);                    // bandeau
+  add(new THREE.CylinderGeometry(0.108, 0.1, 0.07, 20), 0.235);                  // corps évasé
+  add(new THREE.SphereGeometry(0.135, 20, 12), 0.3, 0.62);                       // dessus bombé
+  for (let i = 0; i < 6; i++) { const a = (i / 6) * Math.PI * 2, m = new THREE.Mesh(new THREE.SphereGeometry(0.05, 10, 8), M); m.position.set(Math.cos(a) * 0.1, 0.285, Math.sin(a) * 0.1); m.scale.set(1, 0.9, 1); g.add(m); } // plis
+  hd.add(g);
 }
-function addToque(w, k) {
-  const hd = k.b.Head; if (!hd) return;
-  const inv = new THREE.Matrix4().copy(k.wrap.matrixWorld).invert(); hd.updateWorldMatrix(true, false);
-  const sc = new THREE.Vector3(), q = new THREE.Quaternion(), pp = new THREE.Vector3(); hd.matrixWorld.decompose(pp, q, sc);
-  const d = [0, 1, 2].map((i) => new THREE.Vector3(i === 0 ? 1 : 0, i === 1 ? 1 : 0, i === 2 ? 1 : 0).transformDirection(hd.matrixWorld).transformDirection(inv));
-  const up = [0, 1, 2].sort((a, b) => Math.abs(d[b].y) - Math.abs(d[a].y))[0], sgn = d[up].y < 0 ? -1 : 1, M = new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.9 });
-  const put = (m, dim, y) => { const v = [dim[0], dim[0], dim[0]].map((x) => x / sc.x); v[up] = dim[1] / sc.x; m.scale.set(v[0], v[1], v[2]); const o = [0, 0, 0]; o[up] = y * sgn / sc.x; m.position.set(o[0], o[1], o[2]); hd.add(m); };
-  put(new THREE.Mesh(new THREE.CylinderGeometry(1, 1, 1, 18), M), [0.1, 0.06], 0.19);
-  const top = new THREE.Mesh(new THREE.SphereGeometry(1, 16, 10), M); top.castShadow = true; put(top, [0.125, 0.1], 0.27);
-}
+
 /* tenue de chantier (secteur Service) : gilet haute visibilité et casque, accrochés aux os pour suivre toutes les poses */
 let _wwMats = null;
 function addWorkwear(w, k, hasJacket) {
@@ -1046,7 +1047,7 @@ Promise.all([...PEOPLE_URLS.map((u) => new Promise((ok) => new GLTFLoader().load
   workers.forEach((w, n) => {
     if (w.gone) return;
     if (TG.length && !w.helmet && (!w.baker || BK_IDX.length)) { const R0 = Object.values(rooms).findIndex((q) => q.c === w.g.parent); w.rm = R0 >= 0 ? Object.values(rooms)[R0] : null; w.rmk = R0 >= 0 ? Object.keys(rooms)[R0] : '?'; window.__W = workers; const TI = TRIPO_URLS.indexOf(AV_T1), pool = TG.map((_, i) => i).filter((i) => i !== TI && !BK_IDX.includes(i)); let ai = n % TG.length;
-      if (w.baker) { ai = BK_IDX[(_bkN++) % BK_IDX.length]; w.nick = AV_NAMES[ai]; w.tpi = ai; tpSetup(w, n, TG[ai], TRIPO_FEM[ai]); if (w.baker !== 'shop') addCap(w, w.tp); return; }
+      if (w.baker) { ai = BK_IDX[(_bkN++) % BK_IDX.length]; w.nick = AV_NAMES[ai]; w.tpi = ai; tpSetup(w, n, TG[ai], TRIPO_FEM[ai]); if (w.baker !== 'shop') addToque(w, w.tp); return; }
       if (w.tech && TI >= 0 && TI < TG.length) ai = TI;
       else if (R0 >= 0) { const used = (_rmUsed[R0] = _rmUsed[R0] || new Set()), want = w.sit ? 'stand' : 'sit'; /* un avatar assis ici sera debout ailleurs (et inversement) */ const cand = pool.filter((i) => !used.has(i)); cand.sort((a, b) => ((_cnt[a] || 0) - (_cnt[b] || 0)) || ((_lastP[a] === want ? 0 : 1) - (_lastP[b] === want ? 0 : 1)) || (((a - R0 * 3) % pool.length + pool.length) % pool.length - ((b - R0 * 3) % pool.length + pool.length) % pool.length)); ai = cand.length ? cand[0] : pool[n % pool.length]; used.add(ai); _lastP[ai] = w.sit ? 'sit' : 'stand'; _cnt[ai] = (_cnt[ai] || 0) + 1; }
       w.nick = AV_NAMES[ai]; w.tpi = ai; tpSetup(w, n, TG[ai], TRIPO_FEM[ai]); return; }
@@ -1365,8 +1366,6 @@ function bakeryDisplayRack(c, x, z) { /* étagère de présentation : pain, corb
 function bistroSet(c, x, z, k, t = 0) { /* petite table bistrot ronde + 2 chaises en bois, assiette et tasse */
   const WOOD = 0x9a6b3a;
   cyl(c, 0.32, 0.32, 0.03, 0xf4f1ea, x, 0.74, z, 24, { roughness: 0.4 }); cyl(c, 0.035, 0.035, 0.74, 0x15171a, x, 0, z, 8); cyl(c, 0.2, 0.2, 0.02, 0x15171a, x, 0, z, 18);
-  if (hasFood()) foodSpot(c, k, x, 0.77, z, 0.3, t * 1.2, true); else cyl(c, 0.1, 0.1, 0.03, 0xffffff, x, 0.77, z, 14);
-  cyl(c, 0.04, 0.035, 0.07, 0xffffff, x + 0.17, 0.77, z - 0.12, 10);
   for (const sx of [-1, 1]) { const cx = x + sx * 0.62; box(c, 0.38, 0.04, 0.38, WOOD, cx, 0.44, z, { r: 0.01 }); box(c, 0.04, 0.4, 0.38, WOOD, cx + sx * 0.17, 0.46, z, { r: 0.01 }); for (const dx of [-0.15, 0.15]) for (const dz of [-0.15, 0.15]) box(c, 0.03, 0.44, 0.03, 0x15171a, cx + dx, 0, z + dz, { r: 0 }); }
 }
 function cafeCorner(c) { /* coin salon : 2 petites tables bistrot + chaises, pour s'asseoir et manger */
@@ -1376,9 +1375,9 @@ function bakeryRoom(id, c, Rm, BZ) {
   if (id === 'ventes') {
     box(c, 5.4, 0.95, 0.8, SX.shop ? 0x8a5a33 : 0x16181b, 0, 0, 0.9, { r: 0.04, roughness: SX.shop ? 0.6 : 0.35 }); box(c, 5.6, 0.06, 1.0, 0xf4f1ea, 0, 0.95, 0.9, { r: 0.02, roughness: 0.2 });
     if (!SX.shop) { darkLogoPlane(c, 2.9, 0.62, 0, 0.5, 1.305, 0); box(c, 5.0, 0.03, 0.02, mat(TH.led1, { emissive: TH.led2, emissiveIntensity: 1.6 }), 0, 0.06, 1.306, { cast: false }); }
-    pastryTower(c, 2.95, 1.01, 0.9); cakeDome(c, -2.5, 1.01, 0.75, 0); cakeDome(c, 2.05, 1.62, 0.9, 1, true);
-    bakeryGlassCase(c, -1.0, 1.01, 0.9, 3.2, 0.5, 0.62, 2, 'cakes'); bakeryGlassCase(c, 1.6, 1.01, 0.9, 1.4, 0.5, 0.62, 2, 'viennoiserie');
-    box(c, 0.4, 0.12, 0.34, 0x39424e, 2.5, 1.01, 0.9, { r: 0.02 }); box(c, 0.3, 0.2, 0.02, DARK, 2.5, 1.13, 0.78);
+    pastryTower(c, 2.3, 1.01, 0.9); cakeDome(c, -2.5, 1.01, 0.75, 0); cakeDome(c, 0.95, 1.01, 0.9, 1);
+    bakeryGlassCase(c, -1.0, 1.01, 0.9, 3.2, 0.5, 0.62, 2, 'cakes');
+    box(c, 0.46, 0.1, 0.4, 0x39424e, 1.55, 1.01, 0.9, { r: 0.02 }); box(c, 0.36, 0.05, 0.3, 0x2b2f36, 1.55, 1.11, 0.93, { r: 0.01 }); box(c, 0.3, 0.2, 0.02, DARK, 1.55, 1.16, 0.78, { r: 0.01 }); { const rs = new THREE.Mesh(new THREE.PlaneGeometry(0.26, 0.15), SCREEN_MATS[1]); rs.position.set(1.55, 1.27, 0.769); rs.rotation.y = Math.PI; c.add(rs); }
     for (const x of [-3.3, 3.3]) {
       box(c, 2.2, 2.1, 0.08, 0x7a4e2b, x, 0, -4.55, { r: 0 }); for (const dx of [-1.1, 1.1]) box(c, 0.08, 2.1, 0.5, 0x7a4e2b, x + dx, 0, -4.35, { r: 0 });
       for (let l = 0; l < 4; l++) { const y = 0.35 + l * 0.5; box(c, 2.2, 0.05, 0.5, 0x9a6b3a, x, y, -4.35, { r: 0 });
@@ -1415,18 +1414,18 @@ function bakeryRoom(id, c, Rm, BZ) {
       txt(x, 'TAUX DE CONFIRMATION', 28, 38, 24, '#1b2733', 700); txt(x, pct(s.acceptes, s.envoyes) + ' %', 28, 106, 78, '#1f2a37', 700);
       txt(x, `${s.envoyes} reçues · ${s.acceptes} confirmées`, 28, 164, 24, '#1b2733', 600); barFill(x, 28, 190, w - 56, 20, s.envoyes ? s.acceptes / s.envoyes : 0, st);
     });
-    person(c, 0, -0.3, { face: Math.PI, stand: true, top: 0xf6d7dd, baker: 'chef' });
+    person(c, 0, -0.3, { wps: [[0, -0.3], [-1.0, 0.9], [-1.75, 2.25], [-1.0, 0.9]], speed: 0.7, top: 0xf6d7dd, baker: 'chef' });
     Rm.wps = [[-1.5, 3.9], [2.0, 3.9], [2.0, 1.3], [-1.5, 1.3]];
     return true;
   }
   if (id === 'planning') {
     deckOven(c, -3.45, -3.95, 0); rackOven(c, 3.45, -3.95, 0);
     inoxTable(c, -2.0, 0.0, 3.0, 1.1);
-    if (hasFood()) { box(c, 0.9, 0.025, 0.5, 0xbfc6cc, -3.0, 0.875, 0.0, { r: 0, metalness: 0.6 }); foodSpot(c, 'vien', -3.2, 0.9, 0.0, 0.34, 0.5); foodSpot(c, 'past', -2.8, 0.9, 0.0, 0.34, 0.2); } else for (let i = 0; i < 6; i++) ball(c, 0.075, 0xf3e7c9, -3.1 + i * 0.3, 0.95, -0.1 + (i % 2) * 0.18, 1, 0.7, 1);
-    if (hasFood()) foodSpot(c, 'pain', -1.0, 0.875, 0.05, 0.5, 0.3); else for (let i = 0; i < 3; i++) baguette(c, -1.0 + i * 0.1, 0.92, 0.05 + i * 0.12, 0.3);
+    if (hasFood()) { } else for (let i = 0; i < 6; i++) ball(c, 0.075, 0xf3e7c9, -3.1 + i * 0.3, 0.95, -0.1 + (i % 2) * 0.18, 1, 0.7, 1);
+    if (!hasFood()) for (let i = 0; i < 3; i++) baguette(c, -1.0 + i * 0.1, 0.92, 0.05 + i * 0.12, 0.3);
     { const pin = cyl(c, 0.025, 0.025, 0.5, 0xc79a63, -2.0, 0.9, 0.3, 8); pin.rotation.z = Math.PI / 2; pin.position.y = 0.9; }
     mixerB(c, 2.2, 0.4); inoxTable(c, 3.3, 2.3, 1.6, 0.8);
-    if (hasFood()) { foodSpot(c, 'past', 3.0, 0.875, 2.3, 0.5, 0.2); foodSpot(c, 'vien', 3.6, 0.875, 2.3, 0.45, 0.5); } else for (let i = 0; i < 4; i++) cakeT(c, 2.8 + i * 0.35, 0.9, 2.3, 0.12, CAKECOL[i]);
+    if (!hasFood()) for (let i = 0; i < 4; i++) cakeT(c, 2.8 + i * 0.35, 0.9, 2.3, 0.12, CAKECOL[i]);
     trolley(c, -0.6, 2.7, 0.2); trolley(c, 0.9, 3.1, -0.15);
     displayFridge(c, -4.15, 2.4, 0.9, 0.8, 4, 0.38, 0.18, 0xd7dde3); box(c, 0.7, 1.6, 0.02, GLASS_B, -4.15, 0.15, 2.82, { r: 0, cast: false });
     for (let l = 0; l < 4; l++) { if (hasFood()) foodSpot(c, l % 2 ? 'vien' : 'pain', -4.15, 0.18 + l * 0.38, 2.4, 0.36, 0); else for (let i = 0; i < 3; i++) baguette(c, -4.4 + i * 0.12, 0.35 + l * 0.38, 2.4, 0); }
