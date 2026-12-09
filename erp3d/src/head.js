@@ -33,6 +33,9 @@ import AV_W3 from '../assets/tripo/av_w3.glb';
 import AV_W4 from '../assets/tripo/av_w4.glb';
 import AV_M3 from '../assets/tripo/av_m3.glb';
 import AV_T1 from '../assets/tripo/av_t1.glb';
+import BK_M1 from '../assets/tripo/bk_m1.glb';
+import BK_F1 from '../assets/tripo/bk_f1.glb';
+import BK_M2 from '../assets/tripo/bk_m2.glb';
 import AV_M2 from '../assets/tripo/av_m2.glb';
 import { MeshoptDecoder } from 'three/examples/jsm/libs/meshopt_decoder.module.js';
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
@@ -84,7 +87,7 @@ const SECTORS = {
     },
   },
   boulangerie: {
-    company: 'Blé Noir', brand: { name: 'Blé Noir', sub: 'BOULANGERIE' },
+    company: 'Maison Levain', brand: { name: 'Maison Levain', sub: 'BOULANGERIE' },
     theme: { main: 0x15171a, dark: 0xf4f4f1, fx: 0xe2b25a, glow: 0xe2b25a, glowS: '#e2b25a', rimS: '#e2b25a', lightS: '#ffffff', panelS: '#0d0e10', roofS: ['#ffffff', '#f5f1e8', '#e6dfd0'], ink: '#15171a', signPanel: 0x0d0e10, wallInk: '#ffffff', slogan: 'Le goût du pain, avec exigence', rgb: '0.89,0.70,0.35', band: '1.0,0.9,0.6', deep: 0x1b1d20, mainS: '#2b2f36', led1: 0xffe9b8, led2: 0xe2b25a, sofa: 0x2b2b2b },
     title: 'Boulangerie-pâtisserie',
     noSites: true, bakery: true,

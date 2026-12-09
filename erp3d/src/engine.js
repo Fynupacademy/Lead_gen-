@@ -885,7 +885,11 @@ function addHands(m, bone) {
 
 /* ---- personnages réalistes (vinish.dev, CC BY 4.0) : remplacent les mannequins une fois chargés ---- */
 const PEOPLE_URLS = PPL_BM ? [PPL_BM] : [];
-const TRIPO_URLS = [AV_W1, AV_M, AV_W3, AV_M2, AV_W2, AV_W4, AV_M3, AV_T1], TRIPO_FEM = [true, false, true, false, true, true, false, false];
+/* avatars : le personnel de bureau, puis (boulangerie) les boulangers en tablier noir. Les entrées vides sont retirées du build du secteur (poids). */
+const _AVS = [[AV_W1, true, 'Léa'], [AV_M, false, 'Nathan'], [AV_W3, true, 'Emma'], [AV_M2, false, 'Hugo'], [AV_W2, true, 'Julie'], [AV_W4, true, 'Camille'], [AV_M3, false, 'Louis'], [AV_T1, false, 'Gabriel']].filter((a) => a[0]);
+const _BKS = [[BK_M1, false, 'Julien'], [BK_F1, true, 'Manon'], [BK_M2, false, 'Théo']].filter((a) => a[0]);
+const TRIPO_URLS = [..._AVS, ..._BKS].map((a) => a[0]), TRIPO_FEM = [..._AVS, ..._BKS].map((a) => a[1]), AV_NAMES = [..._AVS, ..._BKS].map((a) => a[2]);
+const BK_IDX = _BKS.map((_, i) => _AVS.length + i), MESHY_SET = new Set([AV_W4, AV_M3, AV_T1, BK_M1, BK_F1, BK_M2]);
 const PEOPLE_MIXERS = [];
 /* pauses : de temps en temps un collaborateur se lève, marche vers un coin de la salle, y reste un moment puis revient s'asseoir (même pose, même chaise) */
 function walkTick(w, t, dt) {
@@ -975,7 +979,7 @@ function tpTick(w, t, dt) {
   tpPose(w, mode, w.walk, t);
 }
 const mode3d = () => mode === 'int' && enterT >= 0.9;
-const _rmUsed = {}, _lastP = {}, _cnt = {}, AV_NAMES = ['Léa', 'Nathan', 'Emma', 'Hugo', 'Julie', 'Camille', 'Louis', 'Gabriel'];
+const _rmUsed = {}, _lastP = {}, _cnt = {}; let _bkN = 0;
 function weldNormals(geo) { /* normales lissées par position (les .glb Meshy sont livrés sans normales pour alléger) */
   if (geo.getAttribute('normal') || geo.userData.nrm) return; geo.userData.nrm = 1;
   const P = geo.getAttribute('position'), I = geo.index, n = P.count, key = new Map(), id = new Uint32Array(n), acc = [];
@@ -985,6 +989,17 @@ function weldNormals(geo) { /* normales lissées par position (les .glb Meshy so
   if (I) for (let i = 0; i < I.count; i += 3) tri(I.getX(i), I.getX(i + 1), I.getX(i + 2)); else for (let i = 0; i < n; i += 3) tri(i, i + 1, i + 2);
   const N = new Float32Array(n * 3); for (let i = 0; i < n; i++) { const g = id[i] * 3; nn.set(acc[g], acc[g + 1], acc[g + 2]).normalize(); N[i * 3] = nn.x; N[i * 3 + 1] = nn.y; N[i * 3 + 2] = nn.z; }
   geo.setAttribute('normal', new THREE.BufferAttribute(N, 3));
+}
+/* toque de boulanger (os de la tête) */
+function addToque(w, k) {
+  const hd = k.b.Head; if (!hd) return;
+  const inv = new THREE.Matrix4().copy(k.wrap.matrixWorld).invert(); hd.updateWorldMatrix(true, false);
+  const sc = new THREE.Vector3(), q = new THREE.Quaternion(), pp = new THREE.Vector3(); hd.matrixWorld.decompose(pp, q, sc);
+  const d = [0, 1, 2].map((i) => new THREE.Vector3(i === 0 ? 1 : 0, i === 1 ? 1 : 0, i === 2 ? 1 : 0).transformDirection(hd.matrixWorld).transformDirection(inv));
+  const up = [0, 1, 2].sort((a, b) => Math.abs(d[b].y) - Math.abs(d[a].y))[0], sgn = d[up].y < 0 ? -1 : 1, M = new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.9 });
+  const put = (m, dim, y) => { const v = [dim[0], dim[0], dim[0]].map((x) => x / sc.x); v[up] = dim[1] / sc.x; m.scale.set(v[0], v[1], v[2]); const o = [0, 0, 0]; o[up] = y * sgn / sc.x; m.position.set(o[0], o[1], o[2]); hd.add(m); };
+  put(new THREE.Mesh(new THREE.CylinderGeometry(1, 1, 1, 18), M), [0.115, 0.06], 0.145);
+  const top = new THREE.Mesh(new THREE.SphereGeometry(1, 16, 10), M); top.castShadow = true; put(top, [0.15, 0.1], 0.235);
 }
 /* tenue de chantier (secteur Service) : gilet haute visibilité et casque, accrochés aux os pour suivre toutes les poses */
 let _wwMats = null;
@@ -1012,13 +1027,14 @@ function tpSetup(w, n, src, fem) {
   w.tp = k; w.fem = k.fem; w.hips.visible = false; tpPose(w, k.sit ? 'sit' : 'stand', 0, 0);
   if (SX.trade && (w.tech || w.rmk === 'stock')) addWorkwear(w, k, !!src.meshy);
 }
-Promise.all([...PEOPLE_URLS.map((u) => new Promise((ok) => new GLTFLoader().load(u, (g) => ok(g), undefined, () => ok(null)))), ...TRIPO_URLS.map((u) => new Promise((ok) => { const l = new GLTFLoader(); l.setMeshoptDecoder(MeshoptDecoder); l.load(u, (g) => { g.meshy = u === AV_W4 || u === AV_M3 || u === AV_T1; ok(g); }, undefined, (e) => { console.error('TRIPO', e && e.message); ok(null); }); }))]).then((all) => {
+Promise.all([...PEOPLE_URLS.map((u) => new Promise((ok) => new GLTFLoader().load(u, (g) => ok(g), undefined, () => ok(null)))), ...TRIPO_URLS.map((u) => new Promise((ok) => { const l = new GLTFLoader(); l.setMeshoptDecoder(MeshoptDecoder); l.load(u, (g) => { g.meshy = MESHY_SET.has(u); ok(g); }, undefined, (e) => { console.error('TRIPO', e && e.message); ok(null); }); }))]).then((all) => {
   const gs = all.slice(0, PEOPLE_URLS.length), TG = all.slice(PEOPLE_URLS.length).filter(Boolean); window.__TP_SRC = TG;
   window.__PPL_SRC = gs; const G = gs.filter(Boolean); if (!G.length && !TG.length) return; G.forEach((g) => stripMitten(g.scene)); const GI = gs.map((g, i) => (g ? i : -1)).filter((i) => i >= 0);
   const _lucas = workers[0]; if (_lucas && !_lucas.baker && !_lucas.helmet && _lucas.g.parent) { _lucas.g.parent.remove(_lucas.g); _lucas.gone = true; }
   workers.forEach((w, n) => {
     if (w.gone) return;
-    if (TG.length && !w.baker && !w.helmet) { const R0 = Object.values(rooms).findIndex((q) => q.c === w.g.parent); w.rm = R0 >= 0 ? Object.values(rooms)[R0] : null; w.rmk = R0 >= 0 ? Object.keys(rooms)[R0] : '?'; window.__W = workers; const TI = TRIPO_URLS.indexOf(AV_T1), pool = TG.map((_, i) => i).filter((i) => i !== TI); let ai = n % TG.length;
+    if (TG.length && !w.helmet && (!w.baker || BK_IDX.length)) { const R0 = Object.values(rooms).findIndex((q) => q.c === w.g.parent); w.rm = R0 >= 0 ? Object.values(rooms)[R0] : null; w.rmk = R0 >= 0 ? Object.keys(rooms)[R0] : '?'; window.__W = workers; const TI = TRIPO_URLS.indexOf(AV_T1), pool = TG.map((_, i) => i).filter((i) => i !== TI && !BK_IDX.includes(i)); let ai = n % TG.length;
+      if (w.baker) { ai = BK_IDX[(_bkN++) % BK_IDX.length]; w.nick = AV_NAMES[ai]; w.tpi = ai; tpSetup(w, n, TG[ai], TRIPO_FEM[ai]); if (w.baker !== 'shop') addToque(w, w.tp); return; }
       if (w.tech && TI >= 0 && TI < TG.length) ai = TI;
       else if (R0 >= 0) { const used = (_rmUsed[R0] = _rmUsed[R0] || new Set()), want = w.sit ? 'stand' : 'sit'; /* un avatar assis ici sera debout ailleurs (et inversement) */ const cand = pool.filter((i) => !used.has(i)); cand.sort((a, b) => ((_cnt[a] || 0) - (_cnt[b] || 0)) || ((_lastP[a] === want ? 0 : 1) - (_lastP[b] === want ? 0 : 1)) || (((a - R0 * 3) % pool.length + pool.length) % pool.length - ((b - R0 * 3) % pool.length + pool.length) % pool.length)); ai = cand.length ? cand[0] : pool[n % pool.length]; used.add(ai); _lastP[ai] = w.sit ? 'sit' : 'stand'; _cnt[ai] = (_cnt[ai] || 0) + 1; }
       w.nick = AV_NAMES[ai]; w.tpi = ai; tpSetup(w, n, TG[ai], TRIPO_FEM[ai]); return; }
@@ -1217,7 +1233,13 @@ function bakeryGlassCase(p, x, y, z, w, h, d, shelves, kind) {
     for (let i = 0; i < n; i++) { const px = x - (n - 1) * 0.15 + i * 0.3; if (kind === 'cakes' && (s + i) % 3 !== 2) cakeT(p, px, sy + 0.02, z, 0.1, CAKECOL[(i + s) % 4]); else croissant(p, px, sy + 0.07, z, i % 2 ? 0.4 : -0.4); }
   }
   box(p, w, h, d, GLASS_B, x, y + 0.05, z, { r: 0, cast: false });
-  box(p, w + 0.04, 0.025, d + 0.04, 0xf4f1ea, x, y + 0.05 + h, z, { r: 0 });
+  if (SX.shop) box(p, w + 0.04, 0.025, d + 0.04, 0xf4f1ea, x, y + 0.05 + h, z, { r: 0 });
+  else { /* vitrine design : toit en verre (on voit les pâtisseries d'en haut), cadre noir fin */
+    box(p, w + 0.04, 0.02, d + 0.04, GLASS_B, x, y + 0.05 + h, z, { r: 0, cast: false });
+    for (const sz of [-1, 1]) box(p, w + 0.04, 0.03, 0.03, 0x16181b, x, y + 0.06 + h, z + sz * (d / 2 + 0.01), { r: 0, cast: false });
+    for (const sx of [-1, 1]) box(p, 0.03, 0.03, d + 0.04, 0x16181b, x + sx * (w / 2 + 0.01), y + 0.06 + h, z, { r: 0, cast: false });
+    box(p, w - 0.08, 0.012, 0.03, mat(TH.led1, { emissive: TH.led2, emissiveIntensity: 1.8 }), x, y + h, z - d / 2 + 0.05, { r: 0, cast: false });
+  }
 }
 function trolley(p, x, z, ry = 0, levels = 6) {
   const g = new THREE.Group(); g.position.set(x, 0, z); g.rotation.y = ry; p.add(g);
@@ -1283,9 +1305,26 @@ function shopInterior(c) {
   // clientèle
   person(c, 0.4, 2.3, { face: Math.PI, stand: true }); person(c, 1.7, 2.5, { face: Math.PI, stand: true });
 }
+/* boulangerie : présentoir à étages de pâtisseries, cloche à gâteau, présentoir à pain */
+function pastryTower(c, x, y, z) {
+  const tiers = [[0.3, 0.0], [0.22, 0.2], [0.15, 0.38]];
+  cyl(c, 0.025, 0.025, 0.5, 0xc9ced4, x, y, z, 8, { metalness: 0.7, roughness: 0.3 });
+  tiers.forEach(([r, h], t) => { cyl(c, r, r, 0.02, 0xfff7ee, x, y + h + 0.02, z, 22, { roughness: 0.3 }); for (let i = 0; i < 3 + t * 2; i++) { const a = (i / (3 + t * 2)) * Math.PI * 2; ball(c, 0.04, CAKECOL[(i + t) % 4], x + Math.cos(a) * (r - 0.07), y + h + 0.07, z + Math.sin(a) * (r - 0.07), 1, 0.8, 1); } });
+}
+function cakeDome(c, x, y, z, k, onCase) {
+  cyl(c, 0.26, 0.26, 0.03, 0xf4f1ea, x, y, z, 22, { roughness: 0.3 });
+  cyl(c, 0.2, 0.2, 0.12, [0xf3b6c4, 0xf2d7a0][k % 2], x, y + 0.03, z, 22, { roughness: 0.7 }); ball(c, 0.03, 0xc0392b, x, y + 0.17, z);
+  const d = new THREE.Mesh(new THREE.SphereGeometry(0.25, 18, 10, 0, Math.PI * 2, 0, Math.PI / 2), GLASS_B); d.position.set(x, y + 0.03, z); c.add(d);
+}
+function bakeryDisplayRack(c, x, z) { /* étagère de présentation : pain, corbeilles, caisses */
+  box(c, 0.5, 1.7, 1.9, 0x15171a, x + 0.3, 0, z, { r: 0.02, roughness: 0.4 });
+  for (let l = 0; l < 4; l++) { const y = 0.25 + l * 0.42; box(c, 0.62, 0.05, 1.9, 0xe9dcc4, x, y, z, { r: 0.01, roughness: 0.7 }); for (let i = 0; i < 3; i++) loaf(c, x, y + 0.12, z - 0.6 + i * 0.6, 0.9 + (l % 2) * 0.1); }
+}
 function bakeryRoom(id, c, Rm, BZ) {
   if (id === 'ventes') {
-    box(c, 5.4, 0.95, 0.8, 0x8a5a33, 0, 0, 0.9, { r: 0.04, roughness: 0.6 }); box(c, 5.6, 0.06, 1.0, 0xf4f1ea, 0, 0.95, 0.9, { r: 0.02, roughness: 0.2 });
+    box(c, 5.4, 0.95, 0.8, SX.shop ? 0x8a5a33 : 0x16181b, 0, 0, 0.9, { r: 0.04, roughness: SX.shop ? 0.6 : 0.35 }); box(c, 5.6, 0.06, 1.0, 0xf4f1ea, 0, 0.95, 0.9, { r: 0.02, roughness: 0.2 });
+    if (!SX.shop) { darkLogoPlane(c, 2.9, 0.62, 0, 0.17, 1.305, 0); box(c, 5.0, 0.03, 0.02, mat(TH.led1, { emissive: TH.led2, emissiveIntensity: 1.6 }), 0, 0.06, 1.306, { cast: false }); }
+    pastryTower(c, 2.95, 1.01, 0.9); cakeDome(c, -2.5, 1.01, 0.75, 0); cakeDome(c, 2.05, 1.62, 0.9, 1, true);
     bakeryGlassCase(c, -1.0, 1.01, 0.9, 3.2, 0.5, 0.62, 2, 'cakes'); bakeryGlassCase(c, 1.6, 1.01, 0.9, 1.4, 0.5, 0.62, 2, 'viennoiserie');
     box(c, 0.4, 0.12, 0.34, 0x39424e, 2.5, 1.01, 0.9, { r: 0.02 }); box(c, 0.3, 0.2, 0.02, DARK, 2.5, 1.13, 0.78);
     for (const x of [-3.3, 3.3]) {
@@ -1319,7 +1358,7 @@ function bakeryRoom(id, c, Rm, BZ) {
     for (let i = 0; i < 3; i++) box(c, 0.46, 0.12, 0.46, 0xf2b8c6, -1.5, 0.9 + i * 0.12, -1.2, { r: 0.01 });
     for (let i = 0; i < 2; i++) box(c, 0.46, 0.12, 0.46, 0xf2b8c6, 1.5, 0.9 + i * 0.12, -1.2, { r: 0.01 });
     desk(c, -3.0, 2.2);
-    Rm.dyn.papers = []; loungeSofa(c, id, 3.95, 3.0, -Math.PI / 2);
+    Rm.dyn.papers = []; if (SX.bakery) { bakeryDisplayRack(c, 3.9, 3.0); } else loungeSofa(c, id, 3.95, 3.0, -Math.PI / 2);
     plant(c, 4.2, -2.4, 1);
     Rm.board = makeBoard(c, 3.4, 1.35, 0, 0.65, BZ, (x, w, h, s, st) => {
       txt(x, 'TAUX DE CONFIRMATION', 28, 38, 24, '#1b2733', 700); txt(x, pct(s.acceptes, s.envoyes) + ' %', 28, 106, 78, '#1f2a37', 700);
@@ -1420,6 +1459,7 @@ function loungeSofa(c, id, px, pz, ry = Math.PI / 2) { /* canapé design : assis
 let _poolTex = null;
 function modernTouches(id, c) {
   if (id !== 'ventes' && id !== 'direction') return;
+  if (SX.bakery && id === 'ventes') return;
   const lx = -4.4, lz = 2.15, metal = mat(0x2b2f36, { roughness: 0.35, metalness: 0.8 });
   cyl(c, 0.17, 0.19, 0.025, metal, lx, 0, lz, 24); cyl(c, 0.012, 0.012, 1.5, metal, lx, 0.02, lz, 8);
   const shade = new THREE.Mesh(new THREE.CylinderGeometry(0.2, 0.26, 0.3, 24, 1, true), new THREE.MeshStandardMaterial({ color: 0xfff1d6, emissive: 0xffd9a0, emissiveIntensity: 1.5, side: THREE.DoubleSide, roughness: 0.9 }));
@@ -2060,14 +2100,23 @@ Promise.all([loadGLB(TREE2_URL), loadGLB(CAR_A_URL), loadGLB(CAR_B_URL), Promise
     const COLS = [[0, 0, 1], [4, 0.78, 0.95], [212, 0.7, 0.9], [28, 0.85, 1], [0, 0, 0.42], [178, 0.7, 0.9], [270, 0.5, 0.85], [0, 0, 0.78], [140, 0.55, 0.75]];
     COLS.forEach(([h, sa, vf]) => { [[carA, 3.7, SPEC_A], [carB, 4.1, SPEC_B]].forEach(([mdl, len, sp]) => { if (!mdl) return; const c = sa === 0 && vf === 1 ? mdl.clone(true) : tint(mdl, h, sa, vf); addWheels(c, sp); prepGLB(c, 0.9); polishCar(c); c.userData.len = len; cars.push(c); }); });
   }
+  /* logo de l'entreprise sur les flancs des véhicules d'intervention / de livraison (une texture et une géométrie partagées) */
+  const decalTex = (() => { const cv = document.createElement('canvas'); cv.width = 512; cv.height = 192; const g = cv.getContext('2d'); g.textAlign = 'center'; g.textBaseline = 'middle';
+    const b = SX.brand || { name: '', sub: '' }, dark = !!SX.trade;
+    g.fillStyle = dark ? '#1f1400' : '#ffffff'; g.font = `800 ${SX.trade ? 104 : 78}px ${FONT}`; g.fillText(b.name, SX.trade ? 296 : 256, 78);
+    if (SX.bolt) { g.fillStyle = TH.bolt; g.beginPath(); [[0.2, -0.5], [-0.3, 0.08], [0.0, 0.08], [-0.16, 0.5], [0.32, -0.12], [0.02, -0.12]].forEach(([u, v], i) => { const X = 66 + u * 120, Y = 78 + v * 120; i ? g.lineTo(X, Y) : g.moveTo(X, Y); }); g.closePath(); g.fill(); }
+    g.fillStyle = dark ? '#8a5200' : '#e2b25a'; g.font = `700 36px ${FONT}`; try { g.letterSpacing = '8px'; } catch (e) { /* ignoré */ } g.fillText(b.sub || '', 256, 152);
+    const t = new THREE.CanvasTexture(cv); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 4; return t; })();
+  const decalMat = new THREE.MeshBasicMaterial({ map: decalTex, transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -2, toneMapped: false });
+  const addDecal = (c, d) => { const bb = new THREE.Box3().setFromObject(c), zm = (bb.max.z - bb.min.z) / 2 + 0.004, zc = (bb.max.z + bb.min.z) / 2; const geo = new THREE.PlaneGeometry(d.w, d.w * 0.375); for (const sg of [1, -1]) { const m = new THREE.Mesh(geo, decalMat); m.position.set(d.x, d.y, zc + sg * zm); if (sg < 0) m.rotation.y = Math.PI; c.add(m); } };
   /* secteur Service : une partie de la flotte devient des véhicules d'intervention (fourgon et pick-up blancs, bande jaune-orange), jamais teintés */
   const fleet = [];
   if (vanA && !vanB) { /* boulangerie : camionnette de livraison */
-    const c = vanA.clone(true); addWheelsFn(c, VAN_D_SPEC); prepGLB(c, 0.9); polishCar(c); c.userData.len = 4.6; for (let k = 0; k < 4; k++) fleet.push(k ? c.clone(true) : c);
+    const c = vanA.clone(true); addWheelsFn(c, VAN_D_SPEC); prepGLB(c, 0.9); polishCar(c); addDecal(c, { x: 0.17, y: 0.02, w: 0.66 }); c.userData.len = 4.6; for (let k = 0; k < 4; k++) fleet.push(k ? c.clone(true) : c);
   }
   if (vanA && vanB) {
-    const WS = [[vanA, 4.6, { xs: [-0.645, 0.633], y: -0.395, z: 0.37, r: 0.15 }], [vanB, 5.0, { xs: [-0.673, 0.516], y: -0.214, z: 0.31, r: 0.14 }]];
-    for (let k = 0; k < 6; k++) { const [mdl, len, sp] = WS[k % 2]; const c = mdl.clone(true); addWheelsFn(c, sp); prepGLB(c, 0.9); polishCar(c); c.userData.len = len; fleet.push(c); }
+    const WS = [[vanA, 4.6, { xs: [-0.645, 0.633], y: -0.395, z: 0.37, r: 0.15 }, { x: 0.3, y: 0.1, w: 0.62 }], [vanB, 5.0, { xs: [-0.673, 0.516], y: -0.214, z: 0.31, r: 0.14 }, { x: -0.18, y: -0.01, w: 0.46 }]];
+    for (let k = 0; k < 6; k++) { const [mdl, len, sp, dc] = WS[k % 2]; const c = mdl.clone(true); addWheelsFn(c, sp); addDecal(c, dc); prepGLB(c, 0.9); polishCar(c); c.userData.len = len; fleet.push(c); }
   }
   let ci = 0, fi = 0, si = 0;
   for (const sl of vehSlots) {
