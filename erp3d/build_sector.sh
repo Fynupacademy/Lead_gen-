@@ -1,5 +1,5 @@
 #!/bin/bash
-# usage: ./build_sector.sh general|service|boulangerie|boutique   -> dist/erp-3d-<secteur>.html (général : erp-3d-fynup.html)
+# usage: ./build_sector.sh general|service|boulangerie   -> dist/erp-3d-<secteur>.html (général : erp-3d-fynup.html)
 set -e
 SEC=${1:-general}
 cd "$(dirname "$0")"

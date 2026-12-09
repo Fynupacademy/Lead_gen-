@@ -42,7 +42,7 @@ sun.shadow.bias = -0.0004; sun.shadow.normalBias = 0.05; sun.shadow.radius = 3.5
 scene.add(sun);
 
 /* post-traitement : MSAA + bloom léger (écrans, lampes) */
-const rt = new THREE.WebGLRenderTarget(4, 4, { type: THREE.HalfFloatType, samples: LITE ? 0 : 4 });
+const rt = new THREE.WebGLRenderTarget(4, 4, { type: THREE.HalfFloatType, samples: QP.get('q') === 'low' ? 0 : 4 });
 const composer = new EffectComposer(renderer, rt);
 composer.addPass(new RenderPass(scene, camera));
 /* occlusion ambiante (GTAO) : ancre meubles, personnages et voitures au sol. Verre et sprites exclus de la passe. */
@@ -475,7 +475,7 @@ function straightRoad(w, d, x, z, rotated) {
   const pv = (w, d, x, z) => { const t = TEX.paving(w / 4, d / 4); const m = new THREE.Mesh(new THREE.PlaneGeometry(w, d), new THREE.MeshStandardMaterial({ map: t, color: 0xc9c3b6, roughness: 0.9 })); m.rotation.x = -Math.PI / 2; m.position.set(x, 0.07, z); m.receiveShadow = true; scene.add(m); };
   pv(40, 30, 0, 0);          // dalle autour du bâtiment
   pv(5, 6.5, 0, 13.35);      // allée (s'arrête au bord de l'anneau)
-  for (let i = 0; i < 7; i++) { const zb = new THREE.Mesh(new THREE.PlaneGeometry(6.4, 0.45), new THREE.MeshStandardMaterial({ color: 0xf2f2ee, roughness: 0.9 })); zb.rotation.x = -Math.PI / 2; zb.position.set(-1, 0.066, 16.8 + i * 0.72); zb.receiveShadow = true; scene.add(zb); }   // passage piéton sur l'anneau
+  for (let i = 0; i < 7; i++) { const zb = new THREE.Mesh(new THREE.PlaneGeometry(6.4, 0.45), new THREE.MeshStandardMaterial({ color: 0xf2f2ee, roughness: 0.9 })); zb.rotation.x = -Math.PI / 2; zb.position.set(-1, 0.11, 16.8 + i * 0.72); zb.receiveShadow = true; scene.add(zb); }   // passage piéton sur l'anneau
   const road = (w, d, x, z) => { const t = TEX.asphalt.clone(); t.needsUpdate = true; t.repeat.set(1, 1); const m = new THREE.Mesh(new THREE.PlaneGeometry(w, d), new THREE.MeshStandardMaterial({ map: t, roughness: 0.92 })); m.rotation.x = -Math.PI / 2; m.position.set(x, 0.058, z); m.receiveShadow = true; scene.add(m); };
   // routes vers les chantiers : bande axiale dans le sens de la route, raccord propre sur l'anneau
   const branch = (len, wd, x, z, alongX) => {
@@ -780,7 +780,7 @@ if (!SHOP) box(roofG, 6, 0.1, 4, fadeMat(new THREE.MeshStandardMaterial({ color:
 if (!SHOP) { const pent = fadeMat(new THREE.MeshPhysicalMaterial({ color: 0xa6d3e6, roughness: 0.04, transparent: true, opacity: 0.2, clearcoat: 1, envMapIntensity: 1.2 }));
   box(roofG, 10, 2.4, 5.6, pent, 9, roofY + 0.3, 2.8, { cast: false }); box(roofG, 10.3, 0.18, 5.9, roofM, 9, roofY + 2.7, 2.8); for (const px of [4, 9, 14]) box(roofG, 0.12, 2.4, 5.7, fadeMat(new THREE.MeshStandardMaterial({ color: 0xdfe8ee, roughness: 0.5, metalness: 0.1 })), px, roofY + 0.3, 2.8); }
 if (!SHOP) (function fynupSign() {
-  const SW = 12.4, SH = 5.0, k = 260, g0 = new THREE.Group(); g0.position.set(0, roofY + 3.0, D / 2 - 0.7); roofG.add(g0);
+  const SW = 12.4, SH = 5.0, k = 300, g0 = new THREE.Group(); g0.position.set(0, roofY + 3.7, D / 2 - 0.7); roofG.add(g0);
   // caisson sombre + liseré
   const panel = new THREE.Mesh(new THREE.BoxGeometry(SW + 0.6, SH + 0.6, 0.3), fadeMat(new THREE.MeshStandardMaterial({ color: TH.signPanel, roughness: 0.55, metalness: 0.05 }))); panel.position.z = -0.2; panel.castShadow = true; g0.add(panel);
   for (const sx of [-4.6, 4.6]) { const sup = new THREE.Mesh(new THREE.BoxGeometry(0.3, 1.6, 0.3), fadeMat(new THREE.MeshStandardMaterial({ color: 0xcfd8de, roughness: 0.5, metalness: 0.3 }))); sup.position.set(sx, -SH / 2 - 0.5, -0.2); g0.add(sup); }
@@ -996,24 +996,25 @@ function weldNormals(geo) { /* normales lissées par position (les .glb Meshy so
   geo.setAttribute('normal', new THREE.BufferAttribute(N, 3));
 }
 /* toque de boulanger (os de la tête) */
-function addToque(w, k) { /* vraie toque de chef : bandeau, corps évasé, dessus bombé ; construite en axes locaux puis alignée sur l'os de la tête (réutilisable : restaurant) */
-  const hd = k.b.Head; if (!hd) return;
+function headRig(k) { /* repère local de la tête : Y vers le haut, Z vers l'avant, en mètres, aligné sur l'os quelle que soit l'orientation de ses axes */
+  const hd = k.b.Head; if (!hd) return null;
   const inv = new THREE.Matrix4().copy(k.wrap.matrixWorld).invert(); hd.updateWorldMatrix(true, false);
   const sc = new THREE.Vector3(), q = new THREE.Quaternion(), pp = new THREE.Vector3(); hd.matrixWorld.decompose(pp, q, sc);
   const d = [0, 1, 2].map((i) => new THREE.Vector3(i === 0 ? 1 : 0, i === 1 ? 1 : 0, i === 2 ? 1 : 0).transformDirection(hd.matrixWorld).transformDirection(inv));
-  const up = [0, 1, 2].sort((a, b) => Math.abs(d[b].y) - Math.abs(d[a].y))[0], rest = [0, 1, 2].filter((i) => i !== up), fw = Math.abs(d[rest[0]].z) >= Math.abs(d[rest[1]].z) ? rest[0] : rest[1], sd = rest.find((i) => i !== fw), us = d[up].y < 0 ? -1 : 1, fs = d[fw].z < 0 ? -1 : 1;
+  const up = [0, 1, 2].sort((a, b) => Math.abs(d[b].y) - Math.abs(d[a].y))[0], rest = [0, 1, 2].filter((i) => i !== up), fw = Math.abs(d[rest[0]].z) >= Math.abs(d[rest[1]].z) ? rest[0] : rest[1], us = d[up].y < 0 ? -1 : 1, fs = d[fw].z < 0 ? -1 : 1;
   const e = (i, sgn = 1) => { const v = new THREE.Vector3(); v.setComponent(i, sgn); return v; };
   const Y = e(up, us), Z = e(fw, fs), X = new THREE.Vector3().crossVectors(Y, Z);
-  const g = new THREE.Group(); g.matrixAutoUpdate = true; g.setRotationFromMatrix(new THREE.Matrix4().makeBasis(X, Y, Z)); g.scale.setScalar(1 / sc.x); g.position.copy(Y).multiplyScalar(0.0);
+  const g = new THREE.Group(); g.setRotationFromMatrix(new THREE.Matrix4().makeBasis(X, Y, Z)); g.scale.setScalar(1 / sc.x); hd.add(g); return g;
+}
+function addToque(w, k) { /* vraie toque de chef : bandeau, corps évasé, dessus bombé (réutilisable : restaurant) */
+  const g = headRig(k); if (!g) return;
   const M = new THREE.MeshStandardMaterial({ color: 0xfbfbf8, roughness: 0.9 });
   const add = (geo, y, sy = 1) => { const m = new THREE.Mesh(geo, M); m.position.y = y; m.scale.y = sy; m.castShadow = true; g.add(m); return m; };
-  add(new THREE.CylinderGeometry(0.1, 0.1, 0.05, 20), 0.175);                    // bandeau
-  add(new THREE.CylinderGeometry(0.108, 0.1, 0.07, 20), 0.235);                  // corps évasé
-  add(new THREE.SphereGeometry(0.135, 20, 12), 0.3, 0.62);                       // dessus bombé
-  for (let i = 0; i < 6; i++) { const a = (i / 6) * Math.PI * 2, m = new THREE.Mesh(new THREE.SphereGeometry(0.05, 10, 8), M); m.position.set(Math.cos(a) * 0.1, 0.285, Math.sin(a) * 0.1); m.scale.set(1, 0.9, 1); g.add(m); } // plis
-  hd.add(g);
+  add(new THREE.CylinderGeometry(0.1, 0.1, 0.05, 20), 0.175);
+  add(new THREE.CylinderGeometry(0.108, 0.1, 0.07, 20), 0.235);
+  add(new THREE.SphereGeometry(0.135, 20, 12), 0.3, 0.62);
+  for (let i = 0; i < 6; i++) { const a = (i / 6) * Math.PI * 2, m = new THREE.Mesh(new THREE.SphereGeometry(0.05, 10, 8), M); m.position.set(Math.cos(a) * 0.1, 0.285, Math.sin(a) * 0.1); m.scale.set(1, 0.9, 1); g.add(m); }
 }
-
 /* tenue de chantier (secteur Service) : gilet haute visibilité et casque, accrochés aux os pour suivre toutes les poses */
 let _wwMats = null;
 function addWorkwear(w, k, hasJacket) {
@@ -1027,8 +1028,11 @@ function addWorkwear(w, k, hasJacket) {
   const fit = (bn, m, dim, off) => { const a = axes(bn), v = [0, 0, 0], o = [0, 0, 0]; v[a.up] = dim[1] / a.s; v[a.fw] = dim[0] / a.s; v[a.sd] = dim[2] / a.s; o[a.up] = off[1] * a.sgn / a.s; o[a.fw] = off[0] / a.s; m.scale.set(v[0], v[1], v[2]); m.position.set(o[0], o[1], o[2]); bn.add(m); return m; };
   if (!hasJacket) { const body = new THREE.Mesh(new THREE.CylinderGeometry(1, 1.04, 1, 18, 1, true), _wwMats.vest); body.castShadow = false; fit(CH, body, [0.14, 0.46, 0.2], [0, 0.06, 0]);
   for (const y of [-0.08, 0.1]) { const st = new THREE.Mesh(new THREE.CylinderGeometry(1.015, 1.035, 1, 18, 1, true), _wwMats.strip); fit(CH, st, [0.142, 0.035, 0.203], [0, 0.06 + y, 0]); } }
-  const hm = new THREE.Mesh(new THREE.SphereGeometry(1, 18, 10, 0, Math.PI * 2, 0, Math.PI / 2), _wwMats.helm); hm.castShadow = true; fit(B.Head, hm, [0.125, 0.11, 0.13], [0, 0.155, 0]);
-  const br = new THREE.Mesh(new THREE.CylinderGeometry(1, 1, 1, 18), _wwMats.helm); fit(B.Head, br, [0.14, 0.012, 0.145], [0.015, 0.158, 0]);
+  const hg = headRig(k); if (hg) { /* casque de chantier : calotte, visière avant et arête centrale, posés sur le haut du crâne */
+    const hm = new THREE.Mesh(new THREE.SphereGeometry(1, 20, 12, 0, Math.PI * 2, 0, Math.PI / 2), _wwMats.helm); hm.scale.set(0.128, 0.1, 0.135); hm.position.set(0, 0.145, -0.005); hm.castShadow = true; hg.add(hm);
+    const br = new THREE.Mesh(new THREE.CylinderGeometry(1, 1, 1, 22), _wwMats.helm); br.scale.set(0.138, 0.012, 0.142); br.position.set(0, 0.146, -0.002); hg.add(br);
+    const vz = new THREE.Mesh(new THREE.BoxGeometry(0.15, 0.012, 0.06), _wwMats.helm); vz.position.set(0, 0.148, 0.125); hg.add(vz);
+    const rd = new THREE.Mesh(new THREE.BoxGeometry(0.02, 0.02, 0.2), _wwMats.helm); rd.position.set(0, 0.243, -0.005); hg.add(rd); }
 }
 function tpSetup(w, n, src, fem) {
   const m = skClone(src.scene), wrap = new THREE.Group(); wrap.add(m); w.g.add(wrap); m.scale.setScalar(src.meshy ? 1 : TP_S); m.rotation.y = src.meshy ? 0 : -Math.PI / 2;
@@ -1436,7 +1440,7 @@ function bakeryRoom(id, c, Rm, BZ) {
       for (let i = 0; i < cols * rows; i++) { const cx = gx + (i % cols) * cw, cy = gy + Math.floor(i / cols) * ch; rr(x, cx + 3, cy + 3, cw - 6, ch - 6, 7, i < late ? '#e5484d' : i < done ? TH.mainS : '#dde3ea'); if (i < late) txt(x, '!', cx + cw / 2, cy + ch / 2 + 1, 30, '#fff', 800, 'center'); }
     });
     person(c, -2.0, 0.95, { face: Math.PI, stand: true, baker: 'chef' });
-    Rm.wps = [[-1.8, -2.3], [0.7, -2.3], [0.7, 1.7], [0.7, -2.3]]; person(c, -1.8, -2.3, { wps: Rm.wps, baker: 'chef' });
+    Rm.wps = [[-3.4, -2.8], [-1.6, -2.4], [3.2, -2.8], [1.4, 0.4], [-1.6, -2.4]]; person(c, -3.4, -2.8, { wps: Rm.wps, baker: 'chef' }); /* Théo : four à sole → four à chariots → batteur */
     return true;
   }
   if (id === 'stock') {
@@ -1496,7 +1500,7 @@ function tradeElec(c) {
 }
 /* touches d'intérieur modernes : lampadaire design à halo chaud, table d'appoint avec vase et feuillage */
 function loungeSofa(c, id, px, pz, ry = Math.PI / 2) { /* canapé design : assise tissu, coussins, pieds bois */
-    const pal = [0x3b4a5c, 0x8a5a44, TH.sofa, 0x5b6b4a]; if (SX.bakery || SX.trade) { pal[0] = TH.sofa; pal[3] = TH.sofa; } const col = pal[id.length % 4], fab = mat(col, { roughness: 0.95 }), oak = mat(0xc89b6a, { roughness: 0.5 });
+    const pal = [0x3b4a5c, 0x8a5a44, TH.sofa, 0x5b6b4a]; if (SX.bakery) { pal[0] = pal[1] = pal[2] = pal[3] = TH.sofa; } else if (SX.trade) { pal[0] = TH.sofa; pal[3] = TH.sofa; } const col = pal[id.length % 4], fab = mat(col, { roughness: 0.95 }), oak = mat(0xc89b6a, { roughness: 0.5 });
     const sg = new THREE.Group(); sg.position.set(px, 0, pz); sg.rotation.y = ry; c.add(sg);
     box(sg, 2.1, 0.26, 0.9, fab, 0, 0.16, 0, { r: 0.07 }); box(sg, 2.1, 0.5, 0.2, fab, 0, 0.3, -0.36, { r: 0.08 });
     for (const s of [-1, 1]) box(sg, 0.16, 0.34, 0.9, fab, s * 1.0, 0.24, 0, { r: 0.06 });
@@ -1526,8 +1530,10 @@ function buildRoom(id) {
   Rm.group = g;
   const tile = box(g, 9.7, 0.08, 9.7, FLOORS[id](), 0, 0, 0, { cast: false });
   Rm.frameMat = new THREE.MeshStandardMaterial({ color: SC.ok, emissive: SC.ok, emissiveIntensity: 0.6, roughness: 0.5 });
+  if (!SX.bakery) {
   box(g, 9.5, 0.03, 0.09, Rm.frameMat, 0, 0.08, -4.7, { cast: false }); box(g, 9.5, 0.03, 0.09, Rm.frameMat, 0, 0.08, 4.7, { cast: false });
   box(g, 0.09, 0.03, 9.5, Rm.frameMat, -4.7, 0.08, 0, { cast: false }); box(g, 0.09, 0.03, 9.5, Rm.frameMat, 4.7, 0.08, 0, { cast: false });
+  }
   /* alerte : halo rouge au sol (vue intérieure) + balise pulsante au-dessus du toit (vue extérieure) */
   Rm.alarm = new THREE.Mesh(new THREE.PlaneGeometry(9.4, 9.4), new THREE.MeshBasicMaterial({ color: 0xff3b3b, transparent: true, opacity: 0, depthWrite: false, blending: THREE.AdditiveBlending, toneMapped: false })); Rm.alarm.rotation.x = -Math.PI / 2; Rm.alarm.position.y = 0.12; Rm.alarm.visible = false; Rm.alarm.renderOrder = 5; g.add(Rm.alarm);
   { const bg = new THREE.Group(); bg.position.set(d.x, roofY + 0.9, d.z); bg.visible = false;
@@ -2219,7 +2225,6 @@ Promise.all(Object.keys(ACC_URLS).map((k) => loadGLB(ACC_URLS[k]).then((m) => [k
   if (room('devis')) put(room('devis'), 'printer', 'h', 1.2, -4.2, 0, 0.6, 0);
   if (room('stock')) { if (!SX.trade) put(room('stock'), 'shelves', 'h', 2.0, 4.15, 0, 2.9, -Math.PI / 2); put(room('stock'), 'box1', 'h', 0.5, -4.0, 0, -1.7); put(room('stock'), 'box2', 'h', 0.7, -3.3, 0, -1.4, 0.4); put(room('stock'), 'box3', 'h', 0.5, -3.6, 0.7, -1.6, 0.2); put(room('stock'), 'palletB', 'l', 1.2, -4.0, 0, 0.8); }
   // mobilier de rue
-  [[-10.6, 13.9], [10.6, 13.9]].forEach(([x, z]) => put(scene, 'trash', 'h', 0.95, x, 0, z, R() * 6));
   put(scene, 'mailbox', 'h', 1.4, 15.6, 0, 13.4, -Math.PI / 2);
   // chantiers : cônes, barrière, engins
   siteGroups.forEach(({ g, idx }) => {

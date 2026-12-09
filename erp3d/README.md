@@ -1,6 +1,6 @@
 # Maquette ERP 3D (FynUp) — sources
 
-Un moteur three.js 0.170, un seul fichier HTML autonome (~16,7 Mo) par secteur : `general`, `service`, `boulangerie`, `boutique`.
+Un moteur three.js 0.170, un seul fichier HTML autonome (~16,7 Mo) par secteur : `general`, `service`, `boulangerie`.
 
 ## Build
 ```bash
@@ -8,7 +8,6 @@ npm install                      # three + esbuild
 ./build_sector.sh general        # -> dist/erp-3d-fynup.html
 ./build_sector.sh service        # -> dist/erp-3d-service.html
 ./build_sector.sh boulangerie    # -> dist/erp-3d-boulangerie.html
-./build_sector.sh boutique       # -> dist/erp-3d-boutique.html
 ```
 `src/head.js` + `engine.js` + `tail.js` sont concaténés, bundlés par esbuild (IIFE, `.glb` en dataurl) puis injectés dans `src/template.html`.
 
@@ -21,7 +20,6 @@ npm install                      # three + esbuild
 ## Contrôle qualité (obligatoire avant livraison)
 Playwright (global) + Chromium logiciel. Rendu lent : compter plusieurs minutes.
 ```bash
-node qa/qa.js erp-3d-boutique.html t '[{"js":"typeof window.__erp","name":"x"}]'   # doit afficher "object" et errs []
 node qa/qaw.js erp-3d-fynup.html g all       # 4 vues (dessus, côté, face, arrière) de chaque personne assise -> shots/
 python3 qa/mont.py g ../shots/sheet.png      # planche de contrôle (lancer depuis qa/)
 node qa/qar.js erp-3d-fynup.html Rg          # 2 vues de chacune des 6 salles

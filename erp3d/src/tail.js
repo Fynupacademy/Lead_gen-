@@ -290,7 +290,7 @@ function adaptRes(raw) {
   _ft += raw; _fn++;
   if (_fn < 24) return; const avg = _ft / _fn; _ft = 0; _fn = 0;
   let want = PR_CUR;
-  if (avg > 0.026) { want = Math.max(0.7, PR_CUR - (avg > 0.04 ? 0.25 : 0.12)); _fast = 0; }
+  if (avg > 0.026) { want = Math.max(1.0, PR_CUR - (avg > 0.04 ? 0.25 : 0.12)); _fast = 0; }
   else if (avg < 0.014) { if (++_fast >= 6) { want = Math.min(PR_MAX, PR_CUR + 0.1); _fast = 0; } } else _fast = 0;
   if (Math.abs(want - PR_CUR) > 0.01) { PR_CUR = want; resize(); }
 }
