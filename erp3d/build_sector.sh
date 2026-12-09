@@ -5,6 +5,8 @@ SEC=${1:-general}
 cd "$(dirname "$0")"
 mkdir -p dist
 cat src/head.js src/engine.js src/tail.js > src/_entry.js
+if [ "$SEC" != boulangerie ]; then for n in FOOD_PAIN FOOD_PAST FOOD_VIEN; do sed -i "s#^import $n from .*#const $n = '';#" src/_entry.js; done; fi
+if [ "$SEC" = boulangerie ]; then for n in AV_W1 AV_M; do sed -i "s#^import $n from .*#const $n = '';#" src/_entry.js; done; fi
 if [ "$SEC" != boulangerie ]; then sed -i "s#^import BK_\\([MF][12]\\)_*\\([A-Z0-9_]*\\) from .*#&#" src/_entry.js; for n in BK_M1 BK_F1 BK_M2; do sed -i "s#^import $n from .*#const $n = '';#" src/_entry.js; done; fi
 if [ "$SEC" = boulangerie ]; then for n in AV_W4 AV_M3 AV_T1; do sed -i "s#^import $n from .*#const $n = '';#" src/_entry.js; done; sed -i "s#^import PPL_BM from .*#const PPL_BM = '';#" src/_entry.js; fi
 if [ "$SEC" != boulangerie ]; then sed -i "s#^import VAN_D_URL from .*#const VAN_D_URL = '';#" src/_entry.js; fi
