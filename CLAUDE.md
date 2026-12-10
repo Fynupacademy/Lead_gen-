@@ -39,6 +39,16 @@
 - Ce qui reste à faire.
 - S'il faut redéployer ou agir de mon côté.
 
+## Reprise entre sessions
+- Au début d'une session, si NOTES.md existe à la racine du projet, lis-le d'abord.
+- Dis en une ligne où on en est, puis attends ma demande.
+
 ## Fin de session
 - Quand je dis « session finie » : résume en 5 lignes ce qui est
-  fait et ce qui reste, puis rappelle-moi de taper /compact.
+  fait et ce qui reste.
+- Écris ce résumé dans NOTES.md à la racine du projet (remplace l'ancien).
+- Rappelle-moi de taper /compact.
+
+## Économiser les tokens
+- Si la conversation devient longue, suggère /compact.
+- Si on change de sujet, suggère un nouveau chat avec le résumé.
