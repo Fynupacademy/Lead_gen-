@@ -94,6 +94,7 @@ Base de travail déjà construite par Pierrot (FynUp Consulting). Un moteur 3D u
 ### Règles de Pierrot ajoutées
 - Garder les couleurs des voitures. Thème = couleur de l'entreprise sur TOUT (enseigne, salles, véhicules, vêtements, canapés).
 - Murs : extérieur selon la marque, intérieur gris clair (0xd9dcdf) sur tous les secteurs.
+- Plus de flux animés (arcs + boules lumineuses entre salles) ni de disque central dans AUCUN secteur (`FLOWS` filtré à vide dans tail.js, hub non ajouté) : Pierrot les considère comme des « guirlandes ». Étagère GLB du stock : longueur (2,1 m) sur l'axe z du modèle, donc `ry=0` contre le mur est (sinon elle part en travers de la salle). Noms de livraison : Maquette-3D-FynUp.html, Maquette-3D-Eclair-Electricite.html, Maquette-3D-Maison-Levain.html (jamais de fichier boutique).
 - Pas de poubelles de rue. Passage piéton complet (7 bandes à y=0.11, au-dessus du sol du parking).
 - Enseigne de toit : bord bas au-dessus de la dalle (`roofY+3.7`), canvas 300 px/m.
 - Bords nets : MSAA actif, résolution adaptative ≥ 1,0.

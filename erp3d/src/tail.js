@@ -295,7 +295,7 @@ function adaptRes(raw) {
   if (Math.abs(want - PR_CUR) > 0.01) { PR_CUR = want; resize(); }
 }
 /* ---- flux de données : l'information saisie une fois circule entre les départements ---- */
-const FLOWS = [['ventes', 'devis'], ['devis', 'planning'], ['planning', 'facturation'], ['facturation', 'direction'], ['stock', 'planning'], ['ventes', 'direction']].filter(([x, y]) => !SX.bakery && DEPTS[x] && DEPTS[y]).map(([x, y]) => {
+const FLOWS = [['ventes', 'devis'], ['devis', 'planning'], ['planning', 'facturation'], ['facturation', 'direction'], ['stock', 'planning'], ['ventes', 'direction']].filter(() => false).map(([x, y]) => {
   const A = DEPTS[x], B = DEPTS[y], yy = FLOOR_Y + PH + 0.5;
   const p0 = new THREE.Vector3(A.x, yy, A.z), p2 = new THREE.Vector3(B.x, yy, B.z), p1 = p0.clone().lerp(p2, 0.5); p1.y += 3.2;
   const curve = new THREE.QuadraticBezierCurve3(p0, p1, p2);

@@ -1920,8 +1920,8 @@ function wire(pts) {
   flows.push({ curve, dots, speed: 0.06 + Math.random() * 0.04 });
 }
 /* fils de données supprimés (épuré) */
-const hubRing = new THREE.Mesh(new THREE.RingGeometry(0.9, 1.1, 40), new THREE.MeshBasicMaterial({ color: TH.fx, toneMapped: false, transparent: true, opacity: 0.8, side: THREE.DoubleSide })); hubRing.rotation.x = -Math.PI / 2; hub.add(hubRing);
-const hubCore = new THREE.Mesh(new THREE.CircleGeometry(0.55, 32), new THREE.MeshBasicMaterial({ color: 0xbff3fb, toneMapped: false, transparent: true, opacity: 0.8 })); hubCore.rotation.x = -Math.PI / 2; hubCore.position.y = 0.01; hub.add(hubCore);
+const hubRing = new THREE.Mesh(new THREE.RingGeometry(0.9, 1.1, 40), new THREE.MeshBasicMaterial({ color: TH.fx, toneMapped: false, transparent: true, opacity: 0.8, side: THREE.DoubleSide })); hubRing.rotation.x = -Math.PI / 2; /* hub central supprimé (épuré) */
+const hubCore = new THREE.Mesh(new THREE.CircleGeometry(0.55, 32), new THREE.MeshBasicMaterial({ color: 0xbff3fb, toneMapped: false, transparent: true, opacity: 0.8 })); hubCore.rotation.x = -Math.PI / 2; hubCore.position.y = 0.01;
 
 /* liseré lumineux : toit, façade vitrée */
 const trimM = new THREE.MeshBasicMaterial({ color: SHOP ? 0xd9a24f : TH.glow, toneMapped: false });
@@ -2223,7 +2223,7 @@ Promise.all(Object.keys(ACC_URLS).map((k) => loadGLB(ACC_URLS[k]).then((m) => [k
   if (room('facturation')) put(room('facturation'), 'printer', 'h', 1.2, 4.2, 0, 0.9, Math.PI);
   if (room('planning') && !SX.bakery) { put(room('planning'), 'cooler', 'h', 1.5, -4.3, 0, -3.6, Math.PI / 2); }
   if (room('devis')) put(room('devis'), 'printer', 'h', 1.2, -4.2, 0, 0.6, 0);
-  if (room('stock')) { if (!SX.trade) put(room('stock'), 'shelves', 'h', 2.0, 4.15, 0, 2.9, -Math.PI / 2); put(room('stock'), 'box1', 'h', 0.5, -4.0, 0, -1.7); put(room('stock'), 'box2', 'h', 0.7, -3.3, 0, -1.4, 0.4); put(room('stock'), 'box3', 'h', 0.5, -3.6, 0.7, -1.6, 0.2); put(room('stock'), 'palletB', 'l', 1.2, -4.0, 0, 0.8); }
+  if (room('stock')) { if (!SX.trade) put(room('stock'), 'shelves', 'h', 2.0, 4.2, 0, 2.6, 0); put(room('stock'), 'box1', 'h', 0.5, -4.0, 0, -1.7); put(room('stock'), 'box2', 'h', 0.7, -3.3, 0, -1.4, 0.4); put(room('stock'), 'box3', 'h', 0.5, -3.6, 0.7, -1.6, 0.2); put(room('stock'), 'palletB', 'l', 1.2, -4.0, 0, 0.8); }
   // mobilier de rue
   put(scene, 'mailbox', 'h', 1.4, 15.6, 0, 13.4, -Math.PI / 2);
   // chantiers : cônes, barrière, engins
