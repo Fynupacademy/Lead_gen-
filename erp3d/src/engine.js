@@ -1530,7 +1530,7 @@ function buildRoom(id) {
   Rm.group = g;
   const tile = box(g, 9.7, 0.08, 9.7, FLOORS[id](), 0, 0, 0, { cast: false });
   Rm.frameMat = new THREE.MeshStandardMaterial({ color: SC.ok, emissive: SC.ok, emissiveIntensity: 0.6, roughness: 0.5 });
-  if (!SX.bakery) {
+  {
   box(g, 9.5, 0.03, 0.09, Rm.frameMat, 0, 0.08, -4.7, { cast: false }); box(g, 9.5, 0.03, 0.09, Rm.frameMat, 0, 0.08, 4.7, { cast: false });
   box(g, 0.09, 0.03, 9.5, Rm.frameMat, -4.7, 0.08, 0, { cast: false }); box(g, 0.09, 0.03, 9.5, Rm.frameMat, 4.7, 0.08, 0, { cast: false });
   }
