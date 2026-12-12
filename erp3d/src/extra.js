@@ -320,7 +320,7 @@ function xStoresWorkshop(c, Rm, BZ) {
   xBoards('planning', c, Rm, BZ);
   Rm.wps = [[-2.0, 1.4], [0.2, 2.9], [3.5, 1.4], [0.0, -1.8]]; { const w = person(c, -2.0, 1.4, { wps: Rm.wps, top: 0x2f7f79 }); w.tech = true; }
   person(c, -3.9, 2.45, { face: Math.PI / 2, sit: true, top: 0xf2b6c8 }); person(c, 3.4, 3.1, { face: Math.PI + 0.0, sit: true, top: 0x2f7f79 });
-  { const w = person(c, -0.8, -0.2, { face: Math.PI, stand: true, top: 0xd9693a }); w.tech = true; }
+  { const w = person(c, 0.3, 0.9, { face: Math.PI, stand: true, top: 0xd9693a }); w.tech = true; }
 }
 function xStoresStock(c, Rm, BZ) {
   Rm.dyn.boxes = []; const cl = XFAB();
