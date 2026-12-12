@@ -1239,6 +1239,12 @@ const INOX = mat(0xdfe4e8, { roughness: 0.28, metalness: 0.75 });
 const GLASS_B = new THREE.MeshPhysicalMaterial({ color: 0xd6eef6, transparent: true, opacity: 0.26, roughness: 0.05, depthWrite: false });
 const GLASS_V = new THREE.MeshPhysicalMaterial({ color: 0xc4dde6, transparent: true, opacity: 0.07, roughness: 0.05, depthWrite: false });
 const GLOWM = mat(0xffa24a, { emissive: 0xff7a1a, emissiveIntensity: 1.2 });
+const ANIMS = []; window.__anims = ANIMS;
+function glowPulse() { if (window.__glowAnim) return; window.__glowAnim = 1; ANIMS.push((t) => { GLOWM.emissiveIntensity = 1.15 + Math.sin(t * 2.2) * 0.4 + Math.sin(t * 5.3) * 0.08; }); }
+function steamAt(p, x, y, z) { /* panache de vapeur : 4 volutes qui montent, grossissent et s’effacent */
+  const puffs = []; for (let i = 0; i < 4; i++) { const m = new THREE.Mesh(new THREE.SphereGeometry(0.1, 10, 8), new THREE.MeshBasicMaterial({ color: 0xffffff, transparent: true, opacity: 0, depthWrite: false, toneMapped: false })); m.castShadow = false; m.position.set(x, y, z); p.add(m); puffs.push(m); }
+  ANIMS.push((t) => { puffs.forEach((m, i) => { const u = ((t * 0.28 + i / 4) % 1); m.position.set(x + Math.sin(u * 6 + i) * 0.07, y + u * 0.9, z + Math.cos(u * 5 + i * 2) * 0.05); const k = 0.5 + u * 1.5; m.scale.set(k, k, k); m.material.opacity = Math.sin(u * Math.PI) * 0.32; }); });
+}
 const GOLD = 0xd9a24f, CRUST = 0xb9772f, CREAM = 0xf0e6d0;
 const baguette = (p, x, y, z, ry = 0) => { const m = ball(p, 0.045, GOLD, x, y, z, 1, 1, 7); m.rotation.y = ry; return m; };
 const loaf = (p, x, y, z, s = 1) => ball(p, 0.13 * s, CRUST, x, y, z, 1.25, 0.72, 1);
@@ -1294,14 +1300,14 @@ function deckOven(p, x, z, ry = 0) {
   for (let i = 0; i < 3; i++) { const y = 0.5 + i * 0.4; box(g, 1.7, 0.3, 0.03, GLOWM, 0, y, 0.66, { r: 0, cast: false }); box(g, 1.85, 0.03, 0.05, 0x4a5159, 0, y + 0.32, 0.67, { r: 0 }); }
   box(g, 2.1, 0.18, 1.3, 0x2b3440, 0, 1.7, 0, { r: 0.02 }); box(g, 0.5, 0.08, 0.02, mat(0x7fe3f2, { emissive: 0x2fd0e6, emissiveIntensity: 1.5 }), 0.6, 1.75, 0.66, { r: 0, cast: false });
   box(g, 2.3, 0.14, 1.5, INOX, 0, 1.88, 0, { r: 0.02 }); cyl(g, 0.22, 0.22, 0.5, INOX, 0, 2.02, -0.2, 14);
-  ao(g, 2.4, 1.6, 0, 0.1, 1.3); return g;
+  glowPulse(); steamAt(g, 0, 2.55, -0.2); ao(g, 2.4, 1.6, 0, 0.1, 1.3); return g;
 }
 function rackOven(p, x, z, ry = 0) {
   const g = new THREE.Group(); g.position.set(x, 0, z); g.rotation.y = ry; p.add(g);
   box(g, 1.7, 2.0, 1.3, INOX, 0, 0, 0, { r: 0.03 }); box(g, 1.2, 1.6, 0.03, GLOWM, -0.1, 0.18, 0.66, { r: 0, cast: false });
   box(g, 0.28, 1.6, 0.02, 0x2b3440, 0.62, 0.18, 0.66, { r: 0 }); box(g, 0.2, 0.08, 0.02, mat(0x7fe3f2, { emissive: 0x2fd0e6, emissiveIntensity: 1.5 }), 0.62, 1.6, 0.67, { r: 0, cast: false });
   box(g, 1.9, 0.14, 1.5, INOX, 0, 2.0, 0, { r: 0.02 }); cyl(g, 0.22, 0.22, 0.4, INOX, 0, 2.14, -0.2, 14);
-  ao(g, 2, 1.6, 0, 0.1, 1.3); return g;
+  glowPulse(); steamAt(g, 0, 2.55, -0.2); ao(g, 2, 1.6, 0, 0.1, 1.3); return g;
 }
 function mixerB(p, x, z) { /* pétrin / batteur sur colonne : socle, colonne, bras de cuve, cuve inox avec pâte, tête avec crochet */
   const WH = 0xe9edf0, DK = 0x4a5159;
@@ -1309,10 +1315,11 @@ function mixerB(p, x, z) { /* pétrin / batteur sur colonne : socle, colonne, br
   box(p, 0.36, 1.3, 0.3, WH, x, 0.1, z - 0.26, { r: 0.04, roughness: 0.45 });
   box(p, 0.2, 0.1, 0.42, INOX, x, 0.62, z - 0.02, { r: 0.02 });
   cyl(p, 0.3, 0.2, 0.34, INOX, x, 0.68, z + 0.1, 24, { metalness: 0.6, roughness: 0.3 });
-  { const dough = ball(p, 0.25, 0xf3e7c9, x, 0.98, z + 0.1, 1, 0.55, 1); }
+  const dough = ball(p, 0.25, 0xf3e7c9, x, 0.98, z + 0.1, 1, 0.55, 1);
   box(p, 0.4, 0.26, 0.66, WH, x, 1.22, z - 0.04, { r: 0.07, roughness: 0.45 });
   cyl(p, 0.03, 0.03, 0.4, INOX, x, 0.8, z + 0.14, 8, { metalness: 0.7, roughness: 0.3 });
-  ball(p, 0.06, 0xdfe4e8, x + 0.02, 0.82, z + 0.14, 1.2, 0.8, 1);
+  const hook = ball(p, 0.06, 0xdfe4e8, x + 0.02, 0.82, z + 0.14, 1.2, 0.8, 1);
+  ANIMS.push((t) => { const a = t * 3.2; hook.position.set(x + Math.cos(a) * 0.09, 0.82, z + 0.1 + Math.sin(a) * 0.09); dough.rotation.y = -a * 0.35; dough.scale.set(1 + Math.sin(a * 2) * 0.04, 0.55 + Math.sin(a) * 0.03, 1 - Math.sin(a * 2) * 0.04); });
   box(p, 0.14, 0.06, 0.02, mat(TH.led1, { emissive: TH.led2, emissiveIntensity: 1.6 }), x, 1.12, z - 0.1, { r: 0, cast: false });
   ao(p, 1.1, 1, x, z, 1.3);
 }
@@ -1425,6 +1432,9 @@ function bakeryRoom(id, c, Rm, BZ) {
   }
   if (id === 'planning') {
     deckOven(c, -3.45, -3.95, 0); rackOven(c, 3.45, -3.95, 0);
+    { const tray = new THREE.Group(); tray.position.set(3.35, 0.95, -3.1); c.add(tray); box(tray, 1.0, 0.03, 0.62, 0x8a97a6, 0, 0, 0, { r: 0.01, metalness: 0.5, roughness: 0.4 });
+      for (let i = 0; i < 5; i++) baguette(tray, -0.4 + i * 0.2, 0.06, 0, 0.18);
+      ANIMS.push((t) => { const u = (t % 14) / 14, e = u < 0.18 ? u / 0.18 : u < 0.55 ? 1 : u < 0.73 ? 1 - (u - 0.55) / 0.18 : 0, k = e * e * (3 - 2 * e); tray.position.z = -3.2 + k * 2.1; tray.visible = k > 0.02; }); }
     inoxTable(c, -2.0, 0.0, 3.0, 1.1);
     if (hasFood()) { } else for (let i = 0; i < 6; i++) ball(c, 0.075, 0xf3e7c9, -3.1 + i * 0.3, 0.95, -0.1 + (i % 2) * 0.18, 1, 0.7, 1);
     if (!hasFood()) for (let i = 0; i < 3; i++) baguette(c, -1.0 + i * 0.1, 0.92, 0.05 + i * 0.12, 0.3);
@@ -1844,6 +1854,7 @@ function updateWorld(dt, t) {
   if (shopTick) shopTick(dt, t); if (parkTick) parkTick(dt, t); if (signTick) signTick(dt, t); if (flowTick) flowTick(dt, t); screenTick(t); boardTick(t); BEACON.emissiveIntensity = Math.sin(t * 5) > 0 ? 2.4 : 0.4;
   if (fountainTick) fountainTick(t);
   if (REDUCED) return;
+  for (const f of ANIMS) f(t, dt);
   for (const m of movers) { if (!m.wh && ((m.wt = (m.wt || 0) + 1) % 20 === 1)) { const a = []; m.g.traverse((o) => { if (o.userData && o.userData.wheel) a.push(o); }); if (a.length) m.wh = a; } if (m.wh) { const th = (m.speed * dt) / 0.313; for (const w of m.wh) w.rotation.z += th; }
     m.s += m.speed * dt; const p = pathAt(m.path, m.s, m.dir); m.g.position.set(p.x, m.y, p.z); m.g.rotation.y = p.ang; }
   for (const j of cranes) j.rotation.y = Math.sin(t * 0.25 + 1) * 0.9;
