@@ -136,6 +136,74 @@ SECTORS.boutique = Object.assign({}, SECTORS.boulangerie, {
     planning: { name: 'Laboratoire & fournées', short: 'Laboratoire' },
   }),
 });
+/* ---- secteurs « maquette sur mesure » : même moteur, vocabulaire, chiffres, intérieurs (extra.js) par métier ---- */
+function mkSec(o) {
+  const v = o.voc;
+  const rows4 = (a, b, c3, d) => (s) => [a(s), b(s), c3(s), d(s)];
+  return {
+    company: o.company, brand: o.brand, theme: o.theme, title: o.title, extra: o.key, trade: !!o.trade, noSites: true, cy: o.cy, decalInk: o.decalInk, decalSub: o.decalSub,
+    depts: o.depts, data: o.data, ev: o.ev, kDevis: v.kDevis, bDevis: v.bDevis, bStock: v.bStock, bCa: 'CA', slogan: o.theme.slogan,
+    logic: {
+      ventes: { rows: (s) => [['CA du mois', chf(s.ca_mois)], ['Objectif', chf(s.objectif)], ['Objectif atteint', pct(s.ca_mois, s.objectif) + ' %', pct(s.ca_mois, s.objectif)], [v.dem, String(s.demandes)]], todo: v.tV },
+      devis: { sub: (s) => `${s.acceptes}/${s.envoyes} ${v.dAcc} · ${s.en_attente} en attente`,
+        rows: (s) => [[v.dEnv, String(s.envoyes)], [v.dAccL, String(s.acceptes)], ['En attente du client', String(s.en_attente)], [v.dTaux, pct(s.acceptes, s.envoyes) + ' %', pct(s.acceptes, s.envoyes)]], todo: v.tD },
+      planning: { sub: (s) => `${s.interventions} ${v.pU} · ${s.retards} retard${s.retards > 1 ? 's' : ''}`,
+        rows: (s) => [[v.pRow, String(s.interventions)], ['Retards', String(s.retards)], [v.pCap, s.capacite + ' %', s.capacite]], todo: v.tP },
+      stock: { sub: (s) => `Niveau ${s.niveau} % · ${s.articles_bas} ${v.sU}${s.articles_bas > 1 ? 's' : ''} bas`,
+        rows: (s) => [['Niveau global', s.niveau + ' %', s.niveau], [v.sRow, String(s.articles_bas)]], todo: v.tS },
+      facturation: { rows: (s) => [['Montant impayé', chf(s.impayes)], ['Factures en retard', String(s.retards)]] },
+    },
+  };
+}
+const FACT = { name: 'Administration', short: 'Admin' };
+SECTORS.garage = mkSec({
+  key: 'garage', company: 'Garage Vermillo', brand: { name: 'Garage Vermillo', sub: 'GARAGE AUTO' }, title: 'Garage automobile', cur: 'CHF',
+  theme: { main: 0xe5412a, deep: 0xb8301d, dark: 0x8f2415, sofa: 0x3a3f47, glow: 0xff6b4d, glowS: '#ff6b4d', rimS: '#ff8f78', lightS: '#ffd9cf', panelS: '#190806', roofS: ['#ffb7a8', '#ff6b4d', '#e5412a'], mainS: '#e5412a', led1: 0xffc2b5, led2: 0xff6b4d, band: '1.0,0.5,0.4', ink: '#b8301d', bolt: '#e5412a', signPanel: 0x1b1d21, wallInk: '#ffffff', slogan: 'Votre voiture entre de bonnes mains', rgb: '1.0,0.42,0.3' },
+  depts: { ventes: { name: 'Accueil & vente', short: 'Accueil' }, devis: { name: 'Devis & réception', short: 'Devis' }, planning: { name: 'Atelier mécanique', short: 'Atelier' }, stock: { name: 'Pièces & pneus', short: 'Pièces' }, facturation: FACT },
+  data: { ventes: { ca_mois: 52400, objectif: 60000, demandes: 11 }, devis: { envoyes: 18, acceptes: 9, en_attente: 6 }, planning: { interventions: 26, retards: 2, capacite: 84 }, stock: { niveau: 47, articles_bas: 4 }, facturation: { impayes: 1450, retards: 2 }, direction: { marge: 36, tresorerie: 28700 }, site1: { avancement: 0, retard_jours: 0 }, site2: { avancement: 0, retard_jours: 0 }, site3: { avancement: 0, retard_jours: 0 } },
+  ev: { demande: 'Nouvelle demande de rendez-vous', devisEnv: 'Devis de réparation envoyé', devisAcc: 'Devis accepté par le client', stockOut: 'Sortie de pièces pour une réparation', delay: 'Véhicule en retard à l\'atelier', catch: 'Retard rattrapé' },
+  voc: { kDevis: 'Devis acceptés', bDevis: 'Devis', bStock: 'Pièces', dem: 'Demandes de rendez-vous', dAcc: 'acceptés', dEnv: 'Devis envoyés', dAccL: 'Devis acceptés', dTaux: 'Taux d\'acceptation', pU: 'véhicules', pRow: 'Véhicules en atelier (semaine)', pCap: 'Charge de l\'atelier', sU: 'référence', sRow: 'Références sous le seuil',
+    tV: { ok: 'Objectif en bonne voie. Rien à traiter.', warn: 'Relancer les clients dont l\'entretien arrive à échéance.', bad: 'Écart important : lancer une campagne d\'entretien.' },
+    tD: { ok: 'Bon taux d\'acceptation.', warn: 'Relancer les devis sans réponse (à valider avant envoi).', bad: 'Revoir les prix des devis refusés.' },
+    tP: { ok: 'Atelier tenu.', warn: 'Un retard : prévenir le client concerné.', bad: 'Plusieurs retards : réorganiser les ponts.' },
+    tS: { ok: 'Pièces et pneus en stock.', warn: 'Préparer la commande de pièces et de pneus.', bad: 'Commande urgente à valider.' } },
+});
+SECTORS.fitness = mkSec({
+  key: 'fitness', company: 'Haltéris', brand: { name: 'Haltéris', sub: 'FITNESS' }, title: 'Salle de fitness',
+  theme: { main: 0x6d4be0, deep: 0x4b30b5, dark: 0x3a2490, sofa: 0x3b3f58, glow: 0x9b82ff, glowS: '#9b82ff', rimS: '#b6a3ff', lightS: '#e0d8ff', panelS: '#0e0a24', roofS: ['#cbbfff', '#9b82ff', '#6d4be0'], mainS: '#6d4be0', led1: 0xcbbfff, led2: 0x9b82ff, band: '0.7,0.6,1.0', ink: '#4b30b5', bolt: '#9b82ff', signPanel: 0x16112e, wallInk: '#ffffff', slogan: 'Votre énergie, chaque jour', rgb: '0.6,0.5,1.0' },
+  depts: { ventes: { name: 'Accueil & abonnements', short: 'Accueil' }, devis: { name: 'Cours collectifs', short: 'Cours' }, planning: { name: 'Plateau musculation & cardio', short: 'Plateau' }, stock: { name: 'Boutique & vestiaires', short: 'Boutique' }, facturation: FACT },
+  data: { ventes: { ca_mois: 71800, objectif: 80000, demandes: 23 }, devis: { envoyes: 44, acceptes: 29, en_attente: 9 }, planning: { interventions: 58, retards: 0, capacite: 72 }, stock: { niveau: 64, articles_bas: 2 }, facturation: { impayes: 940, retards: 4 }, direction: { marge: 34, tresorerie: 41200 }, site1: { avancement: 0, retard_jours: 0 }, site2: { avancement: 0, retard_jours: 0 }, site3: { avancement: 0, retard_jours: 0 } },
+  ev: { demande: 'Nouvelle inscription en ligne', devisEnv: 'Réservation de cours reçue', devisAcc: 'Abonnement signé', stockOut: 'Sortie de boissons et compléments', delay: 'Cours complet, liste d\'attente', catch: 'Place libérée' },
+  voc: { kDevis: 'Réservations confirmées', bDevis: 'Cours', bStock: 'Boutique', dem: 'Nouvelles inscriptions', dAcc: 'confirmées', dEnv: 'Réservations reçues', dAccL: 'Réservations confirmées', dTaux: 'Taux de remplissage', pU: 'séances', pRow: 'Séances encadrées (semaine)', pCap: 'Fréquentation du plateau', sU: 'article', sRow: 'Articles sous le seuil',
+    tV: { ok: 'Objectif en bonne voie. Rien à traiter.', warn: 'Relancer les prospects de l\'essai gratuit.', bad: 'Écart important : lancer une offre de parrainage.' },
+    tD: { ok: 'Les cours se remplissent bien.', warn: 'Proposer un créneau supplémentaire aux cours complets.', bad: 'Revoir la grille des cours peu fréquentés.' },
+    tP: { ok: 'Plateau fluide.', warn: 'Forte affluence : prévoir un coach en plus.', bad: 'Saturation aux heures de pointe : réorganiser.' },
+    tS: { ok: 'Boutique et vestiaires approvisionnés.', warn: 'Préparer la commande de boissons et de serviettes.', bad: 'Commande urgente à valider.' } },
+});
+SECTORS.logistique = mkSec({
+  key: 'logistique', trade: true, company: 'Léman Logistique', brand: { name: 'Léman Logistique', sub: 'LOGISTIQUE' }, title: 'Entreprise de logistique', decalInk: '#0f2a5c', decalSub: '#1f6feb', cy: '#1650b5',
+  theme: { main: 0x1f6feb, deep: 0x1650b5, dark: 0x123f8c, sofa: 0x2e3b52, glow: 0x5aa2ff, glowS: '#5aa2ff', rimS: '#8cbcff', lightS: '#d6e7ff', panelS: '#06101f', roofS: ['#b9d6ff', '#5aa2ff', '#1f6feb'], mainS: '#1f6feb', led1: 0xb9d6ff, led2: 0x5aa2ff, band: '0.4,0.7,1.0', ink: '#1650b5', bolt: '#ffc400', signPanel: 0x0f1a2e, wallInk: '#ffffff', slogan: 'Chaque colis à bon port', rgb: '0.35,0.62,1.0' },
+  depts: { ventes: { name: 'Exploitation & dispatch', short: 'Dispatch' }, devis: { name: 'Réception & expéditions', short: 'Expéditions' }, planning: { name: 'Quais & chargement', short: 'Quais' }, stock: { name: 'Entrepôt', short: 'Entrepôt' }, facturation: FACT },
+  data: { ventes: { ca_mois: 184000, objectif: 210000, demandes: 31 }, devis: { envoyes: 62, acceptes: 41, en_attente: 14 }, planning: { interventions: 138, retards: 3, capacite: 81 }, stock: { niveau: 72, articles_bas: 3 }, facturation: { impayes: 6200, retards: 5 }, direction: { marge: 22, tresorerie: 96300 }, site1: { avancement: 0, retard_jours: 0 }, site2: { avancement: 0, retard_jours: 0 }, site3: { avancement: 0, retard_jours: 0 } },
+  ev: { demande: 'Nouvelle demande de transport', devisEnv: 'Offre de transport envoyée', devisAcc: 'Transport confirmé', stockOut: 'Sortie de palettes pour expédition', delay: 'Camion en retard au quai', catch: 'Retard rattrapé' },
+  voc: { kDevis: 'Offres acceptées', bDevis: 'Offres', bStock: 'Entrepôt', dem: 'Demandes de transport', dAcc: 'acceptées', dEnv: 'Offres envoyées', dAccL: 'Offres acceptées', dTaux: 'Taux d\'acceptation', pU: 'tournées', pRow: 'Tournées (semaine)', pCap: 'Remplissage des camions', sU: 'zone', sRow: 'Zones d\'entrepôt saturées',
+    tV: { ok: 'Objectif en bonne voie. Rien à traiter.', warn: 'Relancer les clients dont le volume baisse.', bad: 'Écart important : revoir les contrats clients.' },
+    tD: { ok: 'Bon taux d\'acceptation.', warn: 'Relancer les offres sans réponse (à valider avant envoi).', bad: 'Revoir les tarifs des offres refusées.' },
+    tP: { ok: 'Quais fluides.', warn: 'Retards aux quais : prévenir les destinataires.', bad: 'Plusieurs retards : réorganiser les tournées.' },
+    tS: { ok: 'Entrepôt bien dimensionné.', warn: 'Libérer des emplacements : zone presque pleine.', bad: 'Saturation : déplacer des palettes d\'urgence.' } },
+});
+SECTORS.stores = mkSec({
+  key: 'stores', trade: true, company: 'Ombralis', brand: { name: 'Ombralis', sub: 'STORES SOLAIRES' }, title: 'Stores et protection solaire', decalInk: '#5a2310', decalSub: '#d9693a', cy: '#a94a22',
+  theme: { main: 0xd9693a, deep: 0xa94a22, dark: 0x86391a, sofa: 0x2f7f79, glow: 0xff9b6b, glowS: '#ff9b6b', rimS: '#ffb995', lightS: '#ffe3d4', panelS: '#1c0e08', roofS: ['#ffd2bd', '#ff9b6b', '#d9693a'], mainS: '#d9693a', led1: 0xffd2bd, led2: 0xff9b6b, band: '1.0,0.7,0.5', ink: '#a94a22', bolt: '#d9693a', signPanel: 0x2a1710, wallInk: '#ffffff', slogan: 'L\'ombre qui vous ressemble', rgb: '1.0,0.6,0.4' },
+  depts: { ventes: { name: 'Showroom & accueil', short: 'Showroom' }, devis: { name: 'Devis & métrés', short: 'Devis' }, planning: { name: 'Atelier & poses', short: 'Atelier' }, stock: { name: 'Stock toiles & stores', short: 'Stock' }, facturation: FACT },
+  data: { ventes: { ca_mois: 63400, objectif: 75000, demandes: 14 }, devis: { envoyes: 21, acceptes: 9, en_attente: 8 }, planning: { interventions: 17, retards: 1, capacite: 79 }, stock: { niveau: 55, articles_bas: 3 }, facturation: { impayes: 1100, retards: 2 }, direction: { marge: 38, tresorerie: 33800 }, site1: { avancement: 0, retard_jours: 0 }, site2: { avancement: 0, retard_jours: 0 }, site3: { avancement: 0, retard_jours: 0 } },
+  ev: { demande: 'Nouvelle demande de devis', devisEnv: 'Devis envoyé après métré', devisAcc: 'Devis accepté', stockOut: 'Sortie de toile et de coffres pour une pose', delay: 'Pose décalée', catch: 'Pose rattrapée' },
+  voc: { kDevis: 'Devis acceptés', bDevis: 'Devis', bStock: 'Stock', dem: 'Demandes de devis', dAcc: 'acceptés', dEnv: 'Devis envoyés', dAccL: 'Devis acceptés', dTaux: 'Taux d\'acceptation', pU: 'poses', pRow: 'Poses planifiées (semaine)', pCap: 'Charge de l\'atelier', sU: 'référence', sRow: 'Toiles et coffres sous le seuil',
+    tV: { ok: 'Objectif en bonne voie. Rien à traiter.', warn: 'Relancer les clients avant la saison des stores.', bad: 'Écart important : lancer une action avant l\'été.' },
+    tD: { ok: 'Bon taux d\'acceptation.', warn: 'Relancer les devis sans réponse (à valider avant envoi).', bad: 'Revoir les prix des devis refusés.' },
+    tP: { ok: 'Poses tenues.', warn: 'Une pose décalée : prévenir le client.', bad: 'Plusieurs retards : réorganiser les équipes de pose.' },
+    tS: { ok: 'Toiles et coffres suffisants.', warn: 'Préparer la commande de toile et de moteurs.', bad: 'Commande urgente à valider.' } },
+});
 const SX = SECTORS[SECTOR] || {};
 /* thème de couleurs par secteur (FynUp = turquoise ; Service = jaune-orange) */
 const TH = Object.assign({ main: 0x12aec6, dark: 0x0e93aa, glow: 0x35d3e8, glowS: '#35d3e8', rimS: '#4fe6f5', lightS: '#a6f1fa', panelS: '#03141d', roofS: ['#06384b', '#0a6a8a', '#0e86ad'], sofa: 0x2f6f7a, deep: 0x0b7285, mainS: '#12aec6', led1: 0x7fe3f2, led2: 0x2fd0e6, band: '0.35,0.95,1.0', ink: '#1A7A99', bolt: '#ffb000', signPanel: 0xd2eaf4, wallInk: '#ffffff', slogan: 'Du potentiel au réel', rgb: '0.21,0.83,0.91' }, SX.theme || {});

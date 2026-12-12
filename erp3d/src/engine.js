@@ -184,9 +184,9 @@ function ao(parent, w, d, x, z, k = 1.35, y = 0.012) {
 const LOGO = { img: null, ready: false, subs: [] };
 if (SX.brand) { const bl = $('#brand'); if (bl) bl.innerHTML = '<b>' + SX.brand.name + '</b>' + (SX.brand.sub ? '<span>' + SX.brand.sub + '</span>' : ''); }
 if (window.__LOGO && !SX.brand) { const bl = $('#brand'); if (bl) { bl.classList.add('logo'); bl.innerHTML = '<img alt="FynUp Consulting" src="' + window.__LOGO + '">'; } const im = new Image(); im.onload = () => { LOGO.img = im; LOGO.ready = true; LOGO.subs.forEach((f) => f()); }; im.src = window.__LOGO; }
-function wordmark(ctx, cx, cy, size, dark = true) {
+function wordmark(ctx, cx, cy, size, dark = true, wMax = 0) {
   /* version texte provisoire, remplacée par le vrai logo dès qu'il est fourni */
-  if (SX.brand) { ctx.save(); ctx.textBaseline = 'middle'; ctx.textAlign = 'center'; ctx.font = `800 ${size * 0.8}px ${FONT}`; if (SX.bolt) { const tw = ctx.measureText(SX.brand.name).width, bh = size * 0.95, bx = cx - tw / 2 - bh * 0.35, by = cy - (SX.brand.sub ? size * 0.1 : 0); ctx.fillStyle = dark ? TH.bolt : '#fff'; ctx.beginPath(); [[0.18, -0.5], [-0.28, 0.08], [0.0, 0.08], [-0.16, 0.5], [0.3, -0.12], [0.02, -0.12]].forEach(([u, v], i) => { const X = bx + u * bh, Y = by + v * bh; i ? ctx.lineTo(X, Y) : ctx.moveTo(X, Y); }); ctx.closePath(); ctx.fill(); cx += bh * 0.35; } ctx.fillStyle = dark ? TH.ink : '#fff'; ctx.fillText(SX.brand.name, cx, cy - (SX.brand.sub ? size * 0.1 : 0)); ctx.font = `600 ${size * 0.26}px ${FONT}`; ctx.fillStyle = dark ? '#5b6675' : '#dfe9ef'; ctx.letterSpacing = size * 0.1 + 'px'; if (SX.brand.sub) ctx.fillText(SX.brand.sub, cx, cy + size * 0.5); ctx.letterSpacing = '0px'; ctx.restore(); return; }
+  if (SX.brand) { ctx.save(); ctx.textBaseline = 'middle'; ctx.textAlign = 'center'; ctx.font = `800 ${size * 0.8}px ${FONT}`; if (wMax) { const t0 = ctx.measureText(SX.brand.name).width + (SX.bolt ? size * 0.9 : 0), lim = wMax * 0.88; if (t0 > lim) { size *= lim / t0; ctx.font = `800 ${size * 0.8}px ${FONT}`; } } if (SX.bolt) { const tw = ctx.measureText(SX.brand.name).width, bh = size * 0.95, bx = cx - tw / 2 - bh * 0.35, by = cy - (SX.brand.sub ? size * 0.1 : 0); ctx.fillStyle = dark ? TH.bolt : '#fff'; ctx.beginPath(); [[0.18, -0.5], [-0.28, 0.08], [0.0, 0.08], [-0.16, 0.5], [0.3, -0.12], [0.02, -0.12]].forEach(([u, v], i) => { const X = bx + u * bh, Y = by + v * bh; i ? ctx.lineTo(X, Y) : ctx.moveTo(X, Y); }); ctx.closePath(); ctx.fill(); cx += bh * 0.35; } ctx.fillStyle = dark ? TH.ink : '#fff'; ctx.fillText(SX.brand.name, cx, cy - (SX.brand.sub ? size * 0.1 : 0)); ctx.font = `600 ${size * 0.26}px ${FONT}`; ctx.fillStyle = dark ? '#5b6675' : '#dfe9ef'; ctx.letterSpacing = size * 0.1 + 'px'; if (SX.brand.sub) ctx.fillText(SX.brand.sub, cx, cy + size * 0.5); ctx.letterSpacing = '0px'; ctx.restore(); return; }
   ctx.save(); ctx.textBaseline = 'middle'; ctx.textAlign = 'left';
   ctx.font = `800 ${size}px ${FONT}`; const w1 = ctx.measureText('FynUp').width; ctx.font = `800 ${size}px ${FONT}`; const w2 = ctx.measureText('+').width;
   ctx.font = `600 ${size * 0.32}px ${FONT}`; const w3 = ctx.measureText('CONSULTING').width + 10 * 0;
@@ -199,7 +199,7 @@ function wordmark(ctx, cx, cy, size, dark = true) {
 }
 function drawLogo(ctx, cx, cy, hMax, wMax, dark = true) {
   if (LOGO.ready) { const r = Math.min(wMax / LOGO.img.width, hMax / LOGO.img.height); const w = LOGO.img.width * r, h = LOGO.img.height * r; ctx.drawImage(LOGO.img, cx - w / 2, cy - h / 2, w, h); }
-  else wordmark(ctx, cx, cy, hMax * 0.62, dark);
+  else wordmark(ctx, cx, cy, hMax * 0.62, dark, wMax);
 }
 function logoPlane(parent, w, h, x, y, z, ry = 0, bg = '#ffffff', dark = true, shade = 0) {
   const k = 300, cv = document.createElement('canvas'); cv.width = w * k; cv.height = h * k; const g = cv.getContext('2d');
@@ -1218,6 +1218,7 @@ if (SX.bakery) FLOORS.planning = FLOORS.ventes;
 if (SX.bakery || SX.trade) { FLOORS.devis = () => new THREE.MeshStandardMaterial({ map: TEX.carpet('#d6cebd', 5, 5), roughness: 1 }); FLOORS.facturation = () => new THREE.MeshStandardMaterial({ map: TEX.carpet('#c7bfae', 5, 5), roughness: 1 }); FLOORS.direction = () => new THREE.MeshStandardMaterial({ map: TEX.concrete(2.4, 2.4), color: 0x57534d, roughness: 0.3, metalness: 0.1 }); }
 if (SX.shop) FLOORS.ventes = () => new THREE.MeshStandardMaterial({ map: ctex(256, 256, (g, w) => { for (let i = 0; i < 2; i++) for (let j = 0; j < 2; j++) { g.fillStyle = (i + j) % 2 ? '#d9b08a' : '#f1e6cf'; g.fillRect(i * w / 2, j * w / 2, w / 2, w / 2); } g.strokeStyle = 'rgba(120,90,60,.25)'; g.lineWidth = 2; g.strokeRect(0, 0, w, w); }, [6, 6]), roughness: 0.32 });
 if (SX.bakery) FLOORS.ventes = () => new THREE.MeshStandardMaterial({ map: ctex(256, 256, (g, w) => { const C = ['#c89b6a', '#d4a876', '#be905f', '#caa070', '#d9b184']; const rows = 8, ph = w / rows; for (let r = 0; r < rows; r++) { const off = ((r * 0.37) % 1) * (w / 2); for (let k = -1; k < 3; k++) { g.fillStyle = C[(r * 3 + k * 7 + 50) % 5]; g.fillRect(k * (w / 2) + off, r * ph, w / 2, ph); g.strokeStyle = 'rgba(70,45,25,.35)'; g.lineWidth = 1.5; g.strokeRect(k * (w / 2) + off, r * ph, w / 2, ph); } } }, [4, 4]), roughness: 0.4 });
+if (SX.extra) extraFloors();
 function wallWindow(c, x, y, z, w, h, ry) {
   const g = new THREE.Group(); g.position.set(x, 0, z); g.rotation.y = ry; c.add(g);
   box(g, w + 0.14, h + 0.14, 0.08, 0xf2efe8, 0, y - 0.07, 0, { roughness: 0.6 });
@@ -1548,6 +1549,7 @@ function buildRoom(id) {
   modernTouches(id, c);
   if (id !== 'stock') poster(c, -4.66, 1.45, -1.9, 1.5, 1.0, Math.PI / 2, 3 + (id.length % 5));
   if (SX.bakery && bakeryRoom(id, c, Rm, BZ)) { rooms[id] = Rm; return Rm; }
+  if (SX.extra && extraRoom(id, c, Rm, BZ)) { rooms[id] = Rm; return Rm; }
 
   if (id === 'ventes') {
     box(c, 3.9, 1.05, 0.7, TH.deep, 0, 0, 0.9, { r: 0.05, roughness: 0.4 }); box(c, 4.15, 0.07, 0.95, 0xf4f1ea, 0, 1.05, 0.9, { r: 0.03, roughness: 0.2 });
@@ -1651,6 +1653,7 @@ function buildRoom(id) {
     });
     Rm.wps = [[-3, 3.6], [0, 2.4], [-1.5, 3.8]]; person(c, -3, 3.6, { wps: Rm.wps });
   }
+  if (SX.extra) extraDress(id, c, Rm);
   rooms[id] = Rm; return Rm;
 }
 Object.keys(DEPTS).forEach(buildRoom);
@@ -1874,7 +1877,7 @@ function updateWorld(dt, t) {
 const holoG = new THREE.Group(); interior.add(holoG);
 let CY = '#12aec6'; const GCOLS = { ventes: '#1f9d6b', devis: '#2f7ed8', planning: '#7a6cc4', stock: '#d98a2b', facturation: '#e0584a', direction: '#12aec6' };
 function glyph(id, g) {
-  CY = (SX.bakery ? '#2b2f36' : SX.trade ? '#b86f00' : GCOLS[id]) || CY;
+  CY = (SX.cy || (SX.bakery ? '#2b2f36' : SX.trade ? '#b86f00' : GCOLS[id])) || CY;
   g.strokeStyle = CY; g.fillStyle = CY; g.lineWidth = 9; g.lineCap = 'round'; g.lineJoin = 'round';
   const P = (fn) => { g.beginPath(); fn(); g.stroke(); };
   if (id === 'ventes') { P(() => { g.moveTo(66, 118); g.lineTo(190, 118); g.lineTo(190, 190); g.lineTo(66, 190); g.closePath(); }); P(() => { g.moveTo(58, 118); g.lineTo(72, 78); g.lineTo(184, 78); g.lineTo(198, 118); }); P(() => { g.rect(110, 146, 36, 44); }); }
@@ -2132,6 +2135,7 @@ Promise.all([loadGLB(TREE2_URL), loadGLB(CAR_A_URL), loadGLB(CAR_B_URL), Promise
     }
   }
   if (vn) prepGLB(vn, 0.6);
+  if (SX.extra && SX.trade) { xRecolorVan(vanA, TH.main); xRecolorVan(vanB, TH.main); }
   let cars = []; let addWheelsFn = null;
   { // 2 modèles de voiture (Meshy) × teintes de carrosserie : seuls les pixels clairs peu saturés (peinture blanche) changent
     const tint = (src, hue, sat, vf) => {
@@ -2156,12 +2160,13 @@ Promise.all([loadGLB(TREE2_URL), loadGLB(CAR_A_URL), loadGLB(CAR_B_URL), Promise
     const COLS = [[0, 0, 1], [4, 0.78, 0.95], [212, 0.7, 0.9], [28, 0.85, 1], [0, 0, 0.42], [178, 0.7, 0.9], [270, 0.5, 0.85], [0, 0, 0.78], [140, 0.55, 0.75]];
     COLS.forEach(([h, sa, vf]) => { [[carA, 3.7, SPEC_A], [carB, 4.1, SPEC_B]].forEach(([mdl, len, sp]) => { if (!mdl) return; const c = sa === 0 && vf === 1 ? mdl.clone(true) : tint(mdl, h, sa, vf); addWheels(c, sp); prepGLB(c, 0.9); polishCar(c); c.userData.len = len; cars.push(c); }); });
   }
+  xCarsDone(cars);
   /* logo de l'entreprise sur les flancs des véhicules d'intervention / de livraison (une texture et une géométrie partagées) */
   const decalTex = (() => { const cv = document.createElement('canvas'); cv.width = 512; cv.height = 192; const g = cv.getContext('2d'); g.textAlign = 'center'; g.textBaseline = 'middle';
     const b = SX.brand || { name: '', sub: '' }, dark = !!SX.trade;
-    g.fillStyle = dark ? '#1f1400' : '#ffffff'; g.font = `800 ${SX.trade ? 104 : 78}px ${FONT}`; g.fillText(b.name, SX.trade ? 296 : 256, 78);
+    g.fillStyle = SX.decalInk || (dark ? '#1f1400' : '#ffffff'); g.font = `800 ${SX.trade ? 104 : 78}px ${FONT}`; g.fillText(b.name, SX.trade ? 296 : 256, 78);
     if (SX.bolt) { g.fillStyle = TH.bolt; g.beginPath(); [[0.2, -0.5], [-0.3, 0.08], [0.0, 0.08], [-0.16, 0.5], [0.32, -0.12], [0.02, -0.12]].forEach(([u, v], i) => { const X = 66 + u * 120, Y = 78 + v * 120; i ? g.lineTo(X, Y) : g.moveTo(X, Y); }); g.closePath(); g.fill(); }
-    g.fillStyle = dark ? '#8a5200' : '#e2b25a'; g.font = `700 36px ${FONT}`; try { g.letterSpacing = '8px'; } catch (e) { /* ignoré */ } g.fillText(b.sub || '', 256, 152);
+    g.fillStyle = SX.decalSub || (dark ? '#8a5200' : '#e2b25a'); g.font = `700 36px ${FONT}`; try { g.letterSpacing = '8px'; } catch (e) { /* ignoré */ } g.fillText(b.sub || '', 256, 152);
     const t = new THREE.CanvasTexture(cv); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 4; return t; })();
   const decalMat = new THREE.MeshBasicMaterial({ map: decalTex, transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -2, toneMapped: false });
   const addDecal = (c, d) => { const bb = new THREE.Box3().setFromObject(c), zm = (bb.max.z - bb.min.z) / 2 + 0.004, zc = (bb.max.z + bb.min.z) / 2; const geo = new THREE.PlaneGeometry(d.w, d.w * 0.375); for (const sg of [1, -1]) { const m = new THREE.Mesh(geo, decalMat); m.position.set(d.x, d.y, zc + sg * zm); if (sg < 0) m.rotation.y = Math.PI; c.add(m); } };
@@ -2221,9 +2226,10 @@ Promise.all(Object.keys(ACC_URLS).map((k) => loadGLB(ACC_URLS[k]).then((m) => [k
   const room = (id) => rooms[id] && rooms[id].c;
   if (room('ventes') && !SX.bakery) { put(room('ventes'), 'cooler', 'h', 1.5, 4.35, 0, 1.3, -Math.PI / 2); put(room('ventes'), 'vending', 'h', 2.0, 4.3, 0, 2.5, -Math.PI / 2); }
   if (room('facturation')) put(room('facturation'), 'printer', 'h', 1.2, 4.2, 0, 0.9, Math.PI);
-  if (room('planning') && !SX.bakery) { put(room('planning'), 'cooler', 'h', 1.5, -4.3, 0, -3.6, Math.PI / 2); }
+  if (room('planning') && !SX.bakery && !SX.extra) { put(room('planning'), 'cooler', 'h', 1.5, -4.3, 0, -3.6, Math.PI / 2); }
   if (room('devis')) put(room('devis'), 'printer', 'h', 1.2, -4.2, 0, 0.6, 0);
-  if (room('stock')) { if (!SX.trade) put(room('stock'), 'shelves', 'h', 2.0, 4.2, 0, 2.6, 0); put(room('stock'), 'box1', 'h', 0.5, -4.0, 0, -1.7); put(room('stock'), 'box2', 'h', 0.7, -3.3, 0, -1.4, 0.4); put(room('stock'), 'box3', 'h', 0.5, -3.6, 0.7, -1.6, 0.2); put(room('stock'), 'palletB', 'l', 1.2, -4.0, 0, 0.8); }
+  if (room('stock') && !SX.extra) { if (!SX.trade) put(room('stock'), 'shelves', 'h', 2.0, 4.2, 0, 2.6, 0); put(room('stock'), 'box1', 'h', 0.5, -4.0, 0, -1.7); put(room('stock'), 'box2', 'h', 0.7, -3.3, 0, -1.4, 0.4); put(room('stock'), 'box3', 'h', 0.5, -3.6, 0.7, -1.6, 0.2); put(room('stock'), 'palletB', 'l', 1.2, -4.0, 0, 0.8); }
+  if (SX.extra) extraLate(A, put, room);
   // mobilier de rue
   put(scene, 'mailbox', 'h', 1.4, 15.6, 0, 13.4, -Math.PI / 2);
   // chantiers : cônes, barrière, engins
