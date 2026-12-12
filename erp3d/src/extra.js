@@ -20,6 +20,9 @@ function xFloor(kind) {
   if (kind === 'rubber') return M(ctex(256, 256, (g, w, h) => { g.fillStyle = '#2f3138'; g.fillRect(0, 0, w, h); for (let i = 0; i < 900; i++) { g.fillStyle = `rgba(${130 + Math.random() * 60 | 0},${130 + Math.random() * 60 | 0},${140 + Math.random() * 60 | 0},.12)`; g.fillRect(Math.random() * w, Math.random() * h, 2, 2); } g.strokeStyle = 'rgba(0,0,0,.5)'; g.lineWidth = 2; g.strokeRect(0, 0, w, h); }, [2.4, 2.4]), { roughness: 0.95 });
   if (kind === 'parquet') return M(ctex(256, 256, (g, w, h) => { const C = ['#d8b27c', '#cfa86f', '#dcb985', '#c99f68', '#d4ae78']; const rows = 8, ph = h / rows; for (let r = 0; r < rows; r++) { const off = ((r * 0.37) % 1) * (w / 2); for (let k = -1; k < 3; k++) { g.fillStyle = C[(r * 3 + k + 9) % 5]; g.fillRect(off + k * w / 2, r * ph, w / 2 - 2, ph - 2); } } }, [2.4, 2.4]), { roughness: 0.4 });
   if (kind === 'oak') return M(ctex(256, 256, (g, w, h) => { const C = ['#e9d3ac', '#e2caa0', '#ecd8b4', '#dfc397']; const rows = 8, ph = h / rows; for (let r = 0; r < rows; r++) { const off = ((r * 0.41) % 1) * (w / 2); for (let k = -1; k < 3; k++) { g.fillStyle = C[(r * 3 + k + 9) % 4]; g.fillRect(off + k * w / 2, r * ph, w / 2 - 2, ph - 2); } } }, [2.4, 2.4]), { roughness: 0.4 });
+  if (kind === 'checker') return M(ctex(256, 256, (g, w) => { for (let i = 0; i < 4; i++) for (let j = 0; j < 4; j++) { g.fillStyle = (i + j) % 2 ? '#1a1c21' : '#e8e4da'; g.fillRect(i * w / 4, j * w / 4, w / 4, w / 4); } }, [2.4, 2.4]), { roughness: 0.25 });
+  if (kind === 'turf') return M(ctex(256, 256, (g, w, h) => { for (let i = 0; i < 8; i++) { g.fillStyle = i % 2 ? '#2a9d55' : '#34ad62'; g.fillRect(0, i * h / 8, w, h / 8 + 1); } for (let i = 0; i < 1500; i++) { g.fillStyle = 'rgba(20,90,45,.25)'; g.fillRect(Math.random() * w, Math.random() * h, 1, 3); } }, [2.4, 2.4]), { roughness: 1 });
+  if (kind === 'clinic') return M(ctex(256, 256, (g, w) => { g.fillStyle = '#c3d3d9'; g.fillRect(0, 0, w, w); g.strokeStyle = 'rgba(90,120,130,.45)'; g.lineWidth = 3; g.strokeRect(0, 0, w, w); }, [2.4, 2.4]), { roughness: 0.2 });
   return null;
 }
 function extraFloors() { /* appelé juste après la définition de FLOORS */
@@ -28,6 +31,11 @@ function extraFloors() { /* appelé juste après la définition de FLOORS */
   if (k === 'fitness') { set('planning', 'rubber'); set('devis', 'parquet'); set('stock', 'oak'); set('ventes', 'oak'); }
   if (k === 'logistique') { set('planning', 'concrete'); set('stock', 'concrete'); }
   if (k === 'stores') { set('planning', 'concrete'); set('stock', 'concrete'); set('ventes', 'oak'); }
+  if (k === 'immobilier') { set('planning', 'parquet'); set('ventes', 'oak'); set('stock', 'oak'); }
+  if (k === 'barbier') { set('planning', 'checker'); set('ventes', 'oak'); set('stock', 'oak'); }
+  if (k === 'football') { set('planning', 'turf'); set('stock', 'rubber'); set('ventes', 'oak'); }
+  if (k === 'btp') { set('planning', 'concrete'); set('stock', 'concrete'); set('ventes', 'oak'); }
+  if (k === 'dentaire') { set('planning', 'clinic'); set('stock', 'clinic'); set('devis', 'clinic'); set('ventes', 'oak'); }
 }
 
 /* ------------------------------ panneaux ------------------------------ */
@@ -347,6 +355,11 @@ function extraRoom(id, c, Rm, BZ) {
   if (k === 'fitness') { if (id === 'devis') { xFitnessStudio(c, Rm, BZ); return true; } if (id === 'planning') { xFitnessFloor(c, Rm, BZ); return true; } if (id === 'stock') { xFitnessShop(c, Rm, BZ); return true; } }
   if (k === 'logistique') { if (id === 'planning') { xLogiDocks(c, Rm, BZ); return true; } if (id === 'stock') { xLogiWarehouse(c, Rm, BZ); return true; } }
   if (k === 'stores') { if (id === 'planning') { xStoresWorkshop(c, Rm, BZ); return true; } if (id === 'stock') { xStoresStock(c, Rm, BZ); return true; } }
+  if (k === 'immobilier') { if (id === 'planning') { xImmoVisits(c, Rm, BZ); return true; } if (id === 'stock') { xImmoArchive(c, Rm, BZ); return true; } }
+  if (k === 'barbier') { if (id === 'planning') { xBarberSalon(c, Rm, BZ); return true; } if (id === 'stock') { xBarberStock(c, Rm, BZ); return true; } }
+  if (k === 'football') { if (id === 'planning') { xFootField(c, Rm, BZ); return true; } if (id === 'devis') { xFootClass(c, Rm, BZ); return true; } if (id === 'stock') { xFootKit(c, Rm, BZ); return true; } }
+  if (k === 'btp') { if (id === 'planning') { xBtpWorksite(c, Rm, BZ); return true; } if (id === 'stock') { xBtpDepot(c, Rm, BZ); return true; } }
+  if (k === 'dentaire') { if (id === 'planning') { xDentalCare(c, Rm, BZ); return true; } if (id === 'stock') { xDentalSteri(c, Rm, BZ); return true; } if (id === 'devis') { xDentalImaging(c, Rm, BZ); return true; } }
   return false;
 }
 function extraDress(id, c, Rm) { /* éléments ajoutés aux salles génériques (accueil, devis, bureaux) */
@@ -354,6 +367,12 @@ function extraDress(id, c, Rm) { /* éléments ajoutés aux salles génériques 
   if (k === 'stores' && id === 'ventes') xStoresShowroom(c);
   if (k === 'stores' && id === 'devis') xStoresDevis(c);
   if (k === 'garage' && id === 'ventes') { xTyreRackLite(c); }
+  if (k === 'barbier' && id === 'ventes') { xBarberPole(c, 4.2, 3.7); xClothesRail(c, -2.2, 3.4, 0, [0x15171b, 0x9b1c2e, 0xffffff]); }
+  if (k === 'immobilier' && id === 'ventes') { xHouseModel(c, 2.0, 3.0, 1.0); xKeyBoard(c, 0.9, 1.0, -4.62); }
+  if (k === 'immobilier' && id === 'devis') { xHouseModel(c, 2.4, 2.6, 0.8); }
+  if (k === 'btp' && id === 'ventes') { const cl = XFAB(); for (let i = 0; i < 8; i++) box(c, 0.36, 0.36, 0.03, cl[i], -4.0 + (i % 4) * 0.4, 0.9 + Math.floor(i / 4) * 0.4, -4.62, { r: 0, cast: false }); xBucket(c, 3.0, 3.6, 0xffffff); xBucket(c, 3.35, 3.8, 0xd9382c); }
+  if (k === 'football' && id === 'ventes') { xBall(c, -2.4, 3.6, 0.2); xGoal(c, 3.0, 3.2, Math.PI, 1.4); }
+  if (k === 'dentaire' && id === 'ventes') { plant(c, -2.6, 3.6, 1); plant(c, 3.6, 3.4, 1); }
   if (k === 'logistique' && id === 'devis') { xConveyor(c, 4.2, -0.6, 3.0, Rm); for (let i = 0; i < 2; i++) xPalletLoad(c, 3.6 + i * 0.0, 2.6 + i * 1.3, 2, 0xc79a63, 0, true, null); }
   if (k === 'logistique' && id === 'ventes') { for (const x of [-1.6, 1.6]) { box(c, 0.9, 0.5, 0.05, 0x1a1d21, x, 1.0, -4.62, { cast: false }); } }
 }
@@ -379,4 +398,193 @@ function xRecolorVan(root, themeHex) { /* bande orange du fourgon -> couleur du 
     const d = g.getImageData(0, 0, cv.width, cv.height), a = d.data, c = new THREE.Color(), hs = {};
     for (let i = 0; i < a.length; i += 4) { c.setRGB(a[i] / 255, a[i + 1] / 255, a[i + 2] / 255, THREE.SRGBColorSpace); c.getHSL(hs, THREE.SRGBColorSpace); if (hs.h > 0.03 && hs.h < 0.17 && hs.s > 0.45 && hs.l > 0.25 && hs.l < 0.8) { c.setHSL(th.h, Math.max(0.55, th.s * 0.95), hs.l * 0.95, THREE.SRGBColorSpace); a[i] = Math.round(c.r * 255); a[i + 1] = Math.round(c.g * 255); a[i + 2] = Math.round(c.b * 255); } }
     g.putImageData(d, 0, 0); const t = new THREE.CanvasTexture(cv); t.colorSpace = THREE.SRGBColorSpace; t.flipY = m.map.flipY; t.anisotropy = 4; m.map = t; m.needsUpdate = true; }); });
+}
+
+/* =====================================================================
+   Secteurs 2 : Immobilier · Barbier · Football · BTP · Dentaire
+   ===================================================================== */
+function xHouseModel(c, x, z, s = 1) { /* maquette d'immeubles et de maisons sur socle */
+  const g = xg(c, x, z); box(g, 1.7 * s, 0.06, 1.1 * s, 0xf4f1ea, 0, 0, 0, { r: 0.02 });
+  const cols = [0xf0e3ca, 0xd9dde2, 0xe9c9a0, 0xc9d4ea, 0xf4f1ea];
+  [[-0.55, -0.25, 0.3, 0.55, 0.3], [-0.1, -0.25, 0.32, 0.8, 0.32], [0.35, -0.2, 0.3, 0.42, 0.3], [-0.45, 0.25, 0.28, 0.25, 0.28], [0.1, 0.28, 0.3, 0.3, 0.3], [0.55, 0.25, 0.26, 0.22, 0.26]].forEach(([px, pz, w, h, d], i) => { box(g, w * s, h * s, d * s, cols[i % 5], px * s, 0.06, pz * s, { r: 0.01, roughness: 0.7 }); box(g, w * s + 0.02, 0.02, d * s + 0.02, i % 2 ? 0x1e3a8a : 0xc0392b, px * s, 0.06 + h * s, pz * s, { r: 0 }); });
+  for (const [tx, tz] of [[0.75, -0.4], [-0.78, 0.0]]) { cyl(g, 0.02, 0.02, 0.08, 0x7a4e2b, tx * s, 0.06, tz * s, 6); ball(g, 0.07 * s, 0x3f8f4f, tx * s, 0.19, tz * s); }
+  return g;
+}
+function xKeyBoard(c, x, y, z, ry = 0) { const g = xg(c, x, z, ry); box(g, 1.3, 0.9, 0.05, 0x5a3b22, 0, y, 0, { r: 0.01 }); for (let r = 0; r < 4; r++) for (let i = 0; i < 8; i++) { box(g, 0.05, 0.1, 0.02, [0xd4a017, 0xc0c4ca, 0x1e3a8a, 0xd9382c][(i + r) % 4], -0.54 + i * 0.155, y + 0.12 + r * 0.19, 0.04, { r: 0.01, metalness: 0.5 }); } return g; }
+function xImmoVisits(c, Rm, BZ) {
+  const t = xg(c, -0.3, -0.2); cyl(t, 1.55, 1.55, 0.06, 0xf0f2f4, 0, 0.7, 0, 32, { roughness: 0.3 }); cyl(t, 0.1, 0.1, 0.7, 0x3b4350, 0, 0, 0, 12); cyl(t, 0.45, 0.45, 0.04, 0x3b4350, 0, 0, 0, 20);
+  xHouseModel(t, 0, 0, 1.5).position.y = 0.76;
+  for (let i = 0; i < 5; i++) { const a = i * 1.2566 + 0.3; chairAt(c, -0.3 + Math.sin(a) * 1.75, -0.2 + Math.cos(a) * 1.75, a + Math.PI, 0x1e3a8a); }
+  xKeyBoard(c, 3.0, 0.9, -4.6); xKeyBoard(c, -3.3, 0.9, -4.6);
+  for (let i = 0; i < 6; i++) box(c, 0.4, 0.5, 0.03, [0xf0e3ca, 0xc9d4ea, 0xe9c9a0][i % 3], 3.1 + (i % 3) * 0.5, 0.9 + Math.floor(i / 3) * 0.6, -4.55, { r: 0, cast: false });
+  plant(c, 4.2, 3.9, 1);
+  xBoards('planning', c, Rm, BZ);
+  person(c, -0.3 + Math.sin(0.3) * 1.75, -0.2 + Math.cos(0.3) * 1.75, { face: 0.3 + Math.PI, sit: true, top: 0xc9d4ea });
+  { const w = person(c, 1.6, 1.4, { face: Math.PI + 0.5, stand: true, top: 0x1e3a8a }); w.nick = 'Camille'; }
+  Rm.wps = [[-3.6, 3.4], [3.0, 3.4]]; person(c, -3.6, 3.4, { wps: Rm.wps, top: 0xd4a017 });
+}
+function xImmoArchive(c, Rm, BZ) {
+  Rm.dyn.boxes = [];
+  const cab = (x, z, w) => { const g = xg(c, x, z); for (const dx of [-w / 2, w / 2]) box(g, 0.06, 2.1, 0.5, 0x3b4350, dx, 0, 0, { metalness: 0.5 }); for (let l = 0; l < 4; l++) { const y = 0.1 + l * 0.52; box(g, w, 0.04, 0.5, 0xe8e8ee, 0, y, 0, { r: 0.01 }); for (let i = 0; i < 9; i++) Rm.dyn.boxes.push(box(g, 0.1, 0.36, 0.34, [0x1e3a8a, 0xd4a017, 0xc9d4ea, 0xd9382c, 0xe8e8ee][(i + l) % 5], -w / 2 + 0.2 + i * ((w - 0.4) / 8.2), y + 0.04, 0, { r: 0.01, roughness: 0.8 })); } ao(g, w + 0.2, 0.8, 0, 0, 1.2); };
+  cab(-2.9, -4.1, 3.0); cab(0.6, -4.1, 3.0);
+  for (let i = 0; i < 3; i++) box(c, 0.9, 1.3, 0.55, 0x8a97a6, -4.2, 0, -0.4 + i * 0.75, { r: 0.03, metalness: 0.4 });
+  { const g = xg(c, 3.6, 1.8); box(g, 1.0, 1.0, 0.8, 0x2b3440, 0, 0, 0, { r: 0.04, metalness: 0.5, roughness: 0.4 }); box(g, 0.7, 0.7, 0.02, 0x3b4350, 0, 0.15, 0.41, { r: 0.01 }); cyl(g, 0.12, 0.12, 0.04, 0xd4a017, 0, 0.5, 0.43, 16).rotation.x = Math.PI / 2; }
+  { const g = xg(c, 1.6, 1.4, 0.3); box(g, 1.0, 0.06, 0.6, 0x2b3440, 0, 0.14, 0, { r: 0.02 }); for (let i = 0; i < 4; i++) box(g, 0.5, 0.14, 0.4, 0xe8e8ee, 0, 0.2 + i * 0.14, 0, { r: 0.02 }); for (const sx of [-0.45, 0.45]) cyl(g, 0.06, 0.06, 0.1, 0x15171b, sx, 0.02, 0, 10); }
+  xBoards('stock', c, Rm, BZ);
+  Rm.wps = [[-1.6, -1.2], [2.2, -1.2], [2.2, 3.0], [-2.0, 3.0]]; person(c, -1.6, -1.2, { wps: Rm.wps, top: 0x1e3a8a });
+}
+/* barbier */
+function xBarberChair(c, x, z, ry, col = 0x9b1c2e) {
+  const g = xg(c, x, z, ry);
+  cyl(g, 0.34, 0.38, 0.06, 0x2b2f36, 0, 0, 0, 22, { metalness: 0.6, roughness: 0.3 }); cyl(g, 0.08, 0.08, 0.35, 0xc9d1d8, 0, 0.06, 0, 12, { metalness: 0.9, roughness: 0.2 });
+  box(g, 0.62, 0.14, 0.6, col, 0, 0.42, 0, { r: 0.06, roughness: 0.5 }); box(g, 0.6, 0.78, 0.14, col, 0, 0.5, -0.3, { r: 0.06, roughness: 0.5 });
+  for (const sx of [-0.36, 0.36]) { box(g, 0.07, 0.07, 0.5, 0xc9d1d8, sx, 0.68, -0.02, { r: 0.02, metalness: 0.8 }); box(g, 0.05, 0.26, 0.05, 0xc9d1d8, sx, 0.44, -0.2, { r: 0.01, metalness: 0.8 }); }
+  box(g, 0.44, 0.05, 0.28, 0xc9d1d8, 0, 0.12, 0.42, { r: 0.02, metalness: 0.8, roughness: 0.3 }); box(g, 0.05, 0.3, 0.05, 0xc9d1d8, 0, 0.1, 0.34, { r: 0.01, metalness: 0.8 }); return g;
+}
+function xBarberStation(c, x, z, ry) { /* miroir + tablette de produits (z local positif = vers la pièce) */
+  const g = xg(c, x, z, ry);
+  box(g, 1.05, 1.15, 0.05, new THREE.MeshStandardMaterial({ color: 0xdbe9f0, roughness: 0.04, metalness: 0.95 }), 0, 0.9, 0.03, { r: 0.0, cast: false }); box(g, 1.15, 1.25, 0.04, 0x1a1c21, 0, 0.85, 0, { r: 0.02 });
+  box(g, 0.9, 0.04, 0.02, mat(0xffe3a3, { emissive: 0xffd36a, emissiveIntensity: 1.8 }), 0, 2.05, 0.05, { cast: false });
+  box(g, 1.05, 0.05, 0.3, 0x1a1c21, 0, 0.85, 0.16, { r: 0.01 }); for (let i = 0; i < 4; i++) cyl(g, 0.035, 0.035, 0.16 + (i % 2) * 0.05, [0xd4a017, 0xf2f4f5, 0x9b1c2e, 0x20242a][i], -0.35 + i * 0.22, 0.9, 0.16, 10);
+  return g;
+}
+function xBarberPole(c, x, z) {
+  const g = xg(c, x, z); cyl(g, 0.16, 0.16, 0.08, 0xd4a017, 0, 0, 0, 16, { metalness: 0.7 });
+  const tex = ctex(64, 256, (cx, w, h) => { cx.fillStyle = '#fff'; cx.fillRect(0, 0, w, h); const cl = ['#c0392b', '#1f4aa8']; for (let i = -4; i < 8; i++) { cx.fillStyle = cl[((i % 2) + 2) % 2]; cx.beginPath(); cx.moveTo(0, i * 40); cx.lineTo(w, i * 40 + 40); cx.lineTo(w, i * 40 + 70); cx.lineTo(0, i * 40 + 30); cx.fill(); } }, [1, 1]);
+  const m = new THREE.Mesh(new THREE.CylinderGeometry(0.13, 0.13, 1.1, 20), new THREE.MeshStandardMaterial({ map: tex, roughness: 0.3 })); m.position.y = 0.65; m.castShadow = true; g.add(m);
+  cyl(g, 0.17, 0.17, 0.06, 0xd4a017, 0, 1.2, 0, 16, { metalness: 0.7 }); ball(g, 0.12, 0xd4a017, 0, 1.34, 0, 1, 1, 1, { metalness: 0.7, roughness: 0.3 }); return g;
+}
+function xBasin(c, x, z, ry) { const g = xg(c, x, z, ry); box(g, 0.9, 0.85, 0.55, 0x2b2f36, 0, 0, 0, { r: 0.04 }); cyl(g, 0.24, 0.2, 0.12, 0xf2f4f5, 0, 0.82, 0.0, 20, { roughness: 0.2 }); box(g, 0.04, 0.3, 0.04, 0xc9d1d8, 0, 0.9, -0.2, { r: 0.01, metalness: 0.9 }); return g; }
+function xBarberSalon(c, Rm, BZ) {
+  const back = [[-3.7, -3.5], [-2.3, -3.5], [2.3, -3.5], [3.7, -3.5]], left = [[-3.5, 0.3], [-3.5, 1.8], [-3.5, 3.3]];
+  back.forEach(([x, z]) => { xBarberStation(c, x, -4.55, 0); xBarberChair(c, x, z, Math.PI, 0x9b1c2e); });
+  left.forEach(([x, z]) => { xBarberStation(c, -4.55, z, Math.PI / 2); xBarberChair(c, x, z, -Math.PI / 2, 0x2b2f36); });
+  xBasin(c, 3.8, 0.5, -Math.PI / 2); xBasin(c, 3.8, 2.0, -Math.PI / 2);
+  box(c, 1.0, 0.7, 0.5, 0xe8e8ee, 4.35, 0, -1.6, { r: 0.03 }); for (let i = 0; i < 4; i++) box(c, 0.34, 0.1, 0.28, [0xffffff, 0xf0e3ca, 0xffffff, 0xe8e8ee][i], 4.35, 0.7 + i * 0.1, -1.6, { r: 0.04 });
+  xBarberPole(c, 4.3, 3.8);
+  xBoards('planning', c, Rm, BZ);
+  const tops = [0xf0e3ca, 0x2f66d6, 0xe8e8ee, 0x35c9a0, 0xffc400, 0xd9382c, 0x1f2a37];
+  back.forEach(([x, z], i) => { person(c, x, z, { face: Math.PI, sit: true, top: tops[i] }); const b = person(c, x, z + 0.75, { face: Math.PI, stand: true, top: 0x15171b }); b.nick = ['Gaston', 'Léo', 'Yann', 'Marc'][i]; });
+  left.forEach(([x, z], i) => { person(c, x, z, { face: -Math.PI / 2, sit: true, top: tops[(i + 4) % 7] }); person(c, x + 0.75, z, { face: -Math.PI / 2, stand: true, top: 0x15171b }); });
+  Rm.wps = [[0.4, 3.9], [0.4, -0.4], [2.6, 1.0]]; person(c, 0.4, 3.9, { wps: Rm.wps, top: 0xf2b6c8 });
+}
+function xBarberStock(c, Rm, BZ) {
+  Rm.dyn.boxes = [];
+  for (const x of [-1.8, 1.0]) { const g = xg(c, x, -4.1); for (const dx of [-1.0, 1.0]) box(g, 0.06, 1.9, 0.5, 0x1a1c21, dx, 0, 0, { metalness: 0.5 }); for (let l = 0; l < 3; l++) { const y = 0.1 + l * 0.62; box(g, 2.0, 0.05, 0.5, 0x5a3b22, 0, y, 0, { r: 0.01 }); for (let i = 0; i < 7; i++) Rm.dyn.boxes.push(cyl(g, 0.07, 0.065, 0.28 + (i % 3) * 0.05, [0xd4a017, 0xf2f4f5, 0x9b1c2e, 0x20242a, 0x3b6fa8][(i + l) % 5], -0.85 + i * 0.28, y + 0.05, 0, 12, { roughness: 0.4 })); } ao(g, 2.2, 0.8, 0, 0, 1.2); }
+  { const g = xg(c, -3.6, 1.0); box(g, 0.9, 1.0, 0.8, 0xe8e8ee, 0, 0, 0, { r: 0.05 }); box(g, 0.84, 0.05, 0.74, 0x3b4350, 0, 1.0, 0, { r: 0.02 }); }
+  { const g = xg(c, -3.6, 2.4); box(g, 0.9, 1.0, 0.8, 0xe8e8ee, 0, 0, 0, { r: 0.05 }); box(g, 0.7, 0.7, 0.03, 0x15171b, 0.0, 0.12, 0.41, { r: 0.04 }); }
+  for (let i = 0; i < 3; i++) { const g = xg(c, 0.2 + i * 1.2, 1.4); box(g, 0.9, 0.4, 0.6, 0xe8e8ee, 0, 0, 0, { r: 0.04 }); for (let k = 0; k < 4; k++) box(g, 0.8, 0.07, 0.5, [0xffffff, 0xe8e8ee][k % 2], 0, 0.4 + k * 0.07, 0, { r: 0.03 }); }
+  xClothesRail(c, 3.2, 3.2, 0, [0x15171b, 0xffffff, 0x9b1c2e]);
+  xBoards('stock', c, Rm, BZ);
+  Rm.wps = [[-1.2, -1.6], [2.4, -1.6], [2.4, 0.2], [-2.4, 0.2]]; person(c, -1.2, -1.6, { wps: Rm.wps, top: 0x15171b });
+}
+/* football */
+function xGoal(c, x, z, ry, w = 1.8) { const g = xg(c, x, z, ry); const fm = mat(0xffffff, { roughness: 0.4 }); for (const sx of [-w / 2, w / 2]) box(g, 0.06, 1.05, 0.06, fm, sx, 0, 0, { r: 0.01 }); box(g, w + 0.06, 0.06, 0.06, fm, 0, 1.05, 0, { r: 0.01 });
+  const nm = new THREE.MeshBasicMaterial({ color: 0xffffff, transparent: true, opacity: 0.2, side: THREE.DoubleSide, depthWrite: false });
+  const net = new THREE.Mesh(new THREE.PlaneGeometry(w, 1.0), nm); net.position.set(0, 0.52, -0.5); g.add(net); for (const sx of [-w / 2, w / 2]) { const s2 = new THREE.Mesh(new THREE.PlaneGeometry(0.9, 1.0), nm); s2.rotation.y = Math.PI / 2; s2.position.set(sx, 0.5, -0.25); g.add(s2); } return g; }
+function xCone(c, x, z, col = 0xff7a00) { const m = new THREE.Mesh(new THREE.ConeGeometry(0.1, 0.24, 14), mat(col, { roughness: 0.6 })); m.position.set(x, 0.12, z); m.castShadow = true; c.add(m); return m; }
+function xBall(c, x, z, r = 0.11) { return ball(c, r, 0xffffff, x, r, z, 1, 1, 1, { roughness: 0.4 }); }
+function xFootField(c, Rm, BZ) {
+  xGoal(c, -3.3, -3.7, 0); xGoal(c, 3.3, -3.7, 0);
+  box(c, 8.8, 0.012, 0.06, 0xffffff, 0, 0.0, 2.6, { cast: false });
+  for (let i = 0; i < 6; i++) xCone(c, -3.0 + i * 0.7, 0.2, i % 2 ? 0xffc400 : 0xff7a00);
+  for (let i = 0; i < 9; i++) box(c, 0.6, 0.012, 0.05, 0xffc400, 3.4, 0.0, -0.9 + i * 0.38, { cast: false });
+  box(c, 0.05, 0.012, 3.1, 0xffc400, 3.1, 0.0, -0.9, { cast: false }); box(c, 0.05, 0.012, 3.1, 0xffc400, 3.7, 0.0, -0.9, { cast: false });
+  { const g = xg(c, -4.1, 3.4); box(g, 0.9, 0.5, 0.7, 0x2b3440, 0, 0.1, 0, { r: 0.04 }); for (let i = 0; i < 6; i++) xBall(g, -0.3 + (i % 3) * 0.3, 0.0 + 0.0, (i % 2) * 0.2 - 0.1).position.y = 0.72 + Math.floor(i / 3) * 0.2; }
+  for (const [x, z] of [[-1.6, 1.0], [0.8, 1.9], [2.2, -1.6], [-0.4, 3.6], [1.6, 3.4]]) xBall(c, x, z);
+  xBoards('planning', c, Rm, BZ);
+  const kit = [0x1f9d55, 0xffffff, 0xffc400, 0x2f66d6];
+  const run = (x, z, w, i) => person(c, x, z, { wps: w, speed: 1.5, top: kit[i % 4] });
+  run(-3.0, 0.4, [[-3.0, 0.4], [2.2, 0.4]], 0); run(2.2, 0.9, [[2.2, 0.9], [-2.6, 0.9]], 1); run(-1.0, 3.4, [[-1.0, 3.4], [-1.0, 1.4], [1.8, 1.4], [1.8, 3.4]], 2);
+  run(3.4, -0.4, [[3.4, -0.4], [3.4, 1.9]], 3); run(-3.0, -1.4, [[-3.0, -1.4], [-3.0, 1.2]], 1);
+  const co = person(c, 0.2, 2.2, { face: Math.PI, stand: true, top: 0x15171b }); co.nick = 'Coach';
+}
+function xFootClass(c, Rm, BZ) {
+  { const cv = document.createElement('canvas'); cv.width = 512; cv.height = 340; const g = cv.getContext('2d'); g.fillStyle = '#1f9d55'; g.fillRect(0, 0, 512, 340); g.strokeStyle = '#fff'; g.lineWidth = 4; g.strokeRect(14, 14, 484, 312); g.beginPath(); g.moveTo(256, 14); g.lineTo(256, 326); g.stroke(); g.beginPath(); g.arc(256, 170, 50, 0, 7); g.stroke(); g.strokeRect(14, 100, 80, 140); g.strokeRect(418, 100, 80, 140);
+    [[120, 170], [150, 110], [150, 230], [210, 150], [210, 190], [330, 120]].forEach(([x, y], i) => { g.fillStyle = i < 5 ? '#ffc400' : '#d9382c'; g.beginPath(); g.arc(x, y, 11, 0, 7); g.fill(); });
+    const t = ptex(cv); const pl = new THREE.Mesh(new THREE.PlaneGeometry(2.6, 1.72), new THREE.MeshBasicMaterial({ map: t, toneMapped: false })); pl.rotation.y = Math.PI / 2; pl.position.set(-4.58, 1.3, 1.7); c.add(pl); box(c, 0.06, 1.9, 2.8, 0x2b2f36, -4.64, 0.35, 1.7, { r: 0.02 }); }
+  for (let r = 0; r < 2; r++) for (let i = 0; i < 3; i++) { const x = -2.0 + i * 2.3, z = -0.6 + r * 2.4; box(c, 1.5, 0.05, 0.7, 0xf0f2f4, x, 0.72, z, { r: 0.02 }); for (const sx of [-0.68, 0.68]) box(c, 0.05, 0.72, 0.6, 0x3b4350, x + sx, 0, z); box(c, 0.36, 0.01, 0.26, 0xf2efe8, x - 0.3, 0.77, z, { cast: false });
+    chairAt(c, x - 0.35, z + 0.62, Math.PI, 0x1f6b43); chairAt(c, x + 0.35, z + 0.62, Math.PI, 0x1f6b43); person(c, x - 0.35, z + 0.62, { face: Math.PI, sit: true, top: [0x1f9d55, 0xffffff, 0xffc400, 0x2f66d6][(i + r) % 4] }); person(c, x + 0.35, z + 0.62, { face: Math.PI, sit: true, top: [0xffffff, 0xffc400, 0x1f9d55, 0xd9382c][(i + r) % 4] }); }
+  { const co = person(c, -1.6, -3.0, { face: 0, stand: true, top: 0x15171b }); co.nick = 'Coach'; }
+  xBoards('devis', c, Rm, BZ); plant(c, 4.2, -4.0, 1);
+  Rm.wps = [[3.5, 3.9], [-3.4, 3.9]]; person(c, 3.5, 3.9, { wps: Rm.wps, top: 0xffc400 });
+}
+function xFootKit(c, Rm, BZ) {
+  Rm.dyn.boxes = [];
+  for (let i = 0; i < 7; i++) { const z = -3.4 + i * 0.55; box(c, 0.5, 2.0, 0.5, [0x1f9d55, 0x17793f, 0xffffff][i % 3], -4.35, 0, z, { r: 0.03, roughness: 0.4, metalness: 0.3 }); box(c, 0.02, 0.3, 0.3, 0xd9dde2, -4.09, 1.3, z, { cast: false, metalness: 0.8 }); }
+  for (const z of [-0.2, 1.4]) box(c, 0.45, 0.45, 1.4, 0x2b3440, -3.5, 0, z, { r: 0.03 });
+  for (const x of [-1.5, 1.0]) { const g = xg(c, x, -4.1); for (const dx of [-1.0, 1.0]) box(g, 0.06, 1.9, 0.5, 0x2b3440, dx, 0, 0, { metalness: 0.5 }); xh(g, 0.012, 2.0, 0xc3c9d0, 0, 1.75, 0, 'x', { metalness: 0.9, seg: 6 }); for (let i = 0; i < 8; i++) Rm.dyn.boxes.push(box(g, 0.1, 0.55, 0.3, [0x1f9d55, 0xffffff, 0xffc400, 0x2f66d6][i % 4], -0.85 + i * 0.24, 1.15, 0, { r: 0.04, roughness: 0.8 })); for (let l = 0; l < 2; l++) { box(g, 2.0, 0.05, 0.5, 0xe8e8ee, 0, 0.1 + l * 0.5, 0, { r: 0.01 }); for (let i = 0; i < 6; i++) box(g, 0.28, 0.15, 0.4, [0x15171b, 0xffffff][i % 2], -0.8 + i * 0.32, 0.15 + l * 0.5, 0, { r: 0.05 }); } ao(g, 2.2, 0.8, 0, 0, 1.2); }
+  { const g = xg(c, 3.2, 1.6); box(g, 1.1, 0.7, 0.9, 0x2b3440, 0, 0, 0, { r: 0.04 }); for (let i = 0; i < 9; i++) { const b = xBall(g, -0.32 + (i % 3) * 0.32, -0.2 + Math.floor(i / 3) * 0.2, 0.15); b.position.set(-0.32 + (i % 3) * 0.32, 0.85 + Math.floor(i / 3) * 0.05, -0.28 + Math.floor(i / 3) * 0.28); Rm.dyn.boxes.push(b); } }
+  for (let i = 0; i < 4; i++) xCone(c, 2.4 + i * 0.3, 3.4, i % 2 ? 0xffc400 : 0xff7a00);
+  xBoards('stock', c, Rm, BZ);
+  Rm.wps = [[-2.4, -1.4], [2.0, -1.4], [2.0, 3.0], [-2.4, 3.0]]; person(c, -2.4, -1.4, { wps: Rm.wps, top: 0x15171b });
+}
+/* BTP */
+function xScaffold(c, x, z, ry = 0) { const g = xg(c, x, z, ry), m = 0xc9ccd2; for (const sx of [-0.55, 0.55]) for (const sz of [-0.3, 0.3]) box(g, 0.05, 2.4, 0.05, m, sx, 0, sz, { r: 0, metalness: 0.6, roughness: 0.4 });
+  for (const y of [0.5, 1.4, 2.3]) for (const sz of [-0.3, 0.3]) box(g, 1.1, 0.04, 0.04, m, 0, y, sz, { r: 0, metalness: 0.6 }); for (const y of [0.5, 1.4, 2.3]) for (const sx of [-0.55, 0.55]) box(g, 0.04, 0.04, 0.6, m, sx, y, 0, { r: 0, metalness: 0.6 });
+  box(g, 1.2, 0.05, 0.62, 0xb08b5a, 0, 1.4, 0, { r: 0.01, roughness: 1 }); box(g, 0.5, 0.03, 0.3, 0xffffff, 0.3, 1.45, 0, { r: 0 }); return g; }
+function xBucket(c, x, z, col) { cyl(c, 0.16, 0.14, 0.34, col, x, 0, z, 16, { roughness: 0.5 }); cyl(c, 0.165, 0.165, 0.04, 0xd9dde2, x, 0.3, z, 16, { metalness: 0.5 }); }
+function xBrickPallet(c, x, z, n = 3, col = 0xc0583a) { const g = xg(c, x, z); box(g, 1.2, 0.1, 1.0, 0xb08b5a, 0, 0, 0, { roughness: 1 }); for (let l = 0; l < n; l++) for (let i = 0; i < 4; i++) box(g, 0.56, 0.2, 0.44, col, -0.29 + (i % 2) * 0.58, 0.1 + l * 0.2, -0.24 + Math.floor(i / 2) * 0.48, { r: 0.01, roughness: 0.95 }); return g; }
+function xBtpWorksite(c, Rm, BZ) {
+  box(c, 2.6, 0.06, 1.3, 0xf0f2f4, -1.8, 0.72, -0.4, { r: 0.02 }); for (const sx of [-1.2, 1.2]) for (const sz of [-0.5, 0.5]) box(c, 0.05, 0.72, 0.05, 0x3b4350, -1.8 + sx, 0, -0.4 + sz);
+  box(c, 1.2, 0.01, 0.8, 0xe7f0fb, -2.2, 0.79, -0.4, { cast: false }); box(c, 0.9, 0.01, 0.7, 0xdbe8f4, -1.0, 0.79, -0.3, { cast: false, ry: 0.2 }); for (let i = 0; i < 3; i++) ball(c, 0.13, [0xffc400, 0xff7a00, 0xffffff][i], -2.9 + i * 0.4, 0.8, 0.1 + (i % 2) * 0.1, 1, 0.8, 1);
+  for (const [x, z] of [[-2.6, 0.8], [-1.4, 0.8]]) chairAt(c, x, z, Math.PI, 0x2f4b66);
+  xScaffold(c, 3.2, -3.0, 0); xScaffold(c, 4.3, -3.0, 0); xBrickPallet(c, 2.6, 1.0, 4); xBrickPallet(c, 4.0, 1.9, 3, 0xb8683f);
+  for (let i = 0; i < 6; i++) sackB(c, -4.0 + (i % 2) * 0.52, 0.02 + Math.floor(i / 2) * 0.17, 1.8, 0.1 * i, 0xe3e0d8);
+  for (const [x, z, col] of [[-3.6, 3.4, 0xffffff], [-3.3, 3.7, 0xd9382c], [-3.9, 3.8, 0xffc400], [-3.1, 3.3, 0x1f6feb]]) xBucket(c, x, z, col);
+  xBoards('planning', c, Rm, BZ);
+  const hp = (x, z, o) => { const w = person(c, x, z, Object.assign({ top: 0xff7a00, helmet: true }, o)); w.tech = true; return w; };
+  hp(-1.8, 0.6, { face: Math.PI, stand: true });
+  Rm.wps = [[0.4, 2.4], [3.0, 2.8], [1.4, -0.8], [-0.2, 3.6]]; hp(0.4, 2.4, { wps: Rm.wps });
+  hp(3.8, -2.0, { face: 0, stand: true, top: 0xffc400 });
+}
+function xBtpDepot(c, Rm, BZ) {
+  Rm.dyn.boxes = [];
+  for (const x of [-2.9, 0.6]) { const g = xg(c, x, -4.1); for (const dx of [-1.5, 1.5]) box(g, 0.07, 2.1, 0.7, 0x2f4b66, dx, 0, 0, { metalness: 0.5 }); for (let l = 0; l < 3; l++) { const y = 0.12 + l * 0.7; box(g, 3.0, 0.06, 0.7, 0xff7a00, 0, y, 0, { r: 0.01, metalness: 0.3 }); for (let i = 0; i < 7; i++) { const col = [0xffffff, 0xd9382c, 0xffc400, 0x1f6feb, 0x3f8f4f][(i + l) % 5]; Rm.dyn.boxes.push(cyl(g, 0.16, 0.14, 0.34, col, -1.35 + i * 0.45, y + 0.03, -0.1 + (i % 2) * 0.2, 14, { roughness: 0.5 })); } } ao(g, 3.2, 1.0, 0, 0, 1.2); }
+  xBrickPallet(c, -3.3, 1.2, 4); xBrickPallet(c, -3.3, 2.6, 3, 0xb8683f); xBrickPallet(c, -1.8, 2.0, 2, 0xcfc7b8);
+  for (let l = 0; l < 4; l++) for (let i = 0; i < 3; i++) box(c, 2.4, 0.07, 0.22, [0xc79a63, 0xd8b384, 0xb98552][(l + i) % 3], 1.8, 0.1 + l * 0.08, 2.3 + i * 0.24, { r: 0.01, roughness: 0.9 });
+  for (let i = 0; i < 6; i++) xh(c, 0.07, 2.4, [0xd9dde2, 0x3b6fa8][i % 2], 3.0 + (i % 3) * 0.17, 0.12 + Math.floor(i / 3) * 0.16, -1.4, 'x', { metalness: 0.5, roughness: 0.4, seg: 10 });
+  for (let i = 0; i < 8; i++) sackB(c, 3.6 + (i % 2) * 0.52, 0.02 + Math.floor(i / 2) * 0.17, 1.4, 0.1 * i, 0xe3e0d8);
+  xBoards('stock', c, Rm, BZ);
+  const hp = (x, z, o) => { const w = person(c, x, z, Object.assign({ top: 0xff7a00, helmet: true }, o)); w.tech = true; return w; };
+  Rm.wps = [[-1.2, -1.6], [2.0, -1.6], [2.0, 0.4], [-1.0, 0.4]]; hp(-1.2, -1.6, { wps: Rm.wps });
+  hp(-2.6, 3.8, { face: Math.PI, stand: true, top: 0x2f4b66 });
+}
+/* dentaire */
+function xDentalChair(c, x, z, ry = 0) {
+  const g = xg(c, x, z, ry), col = 0x19b38a;
+  box(g, 0.7, 0.1, 0.9, 0x2b2f36, 0, 0, 0, { r: 0.04 }); box(g, 0.1, 0.4, 0.1, 0xc9d1d8, 0, 0.1, 0, { r: 0.02, metalness: 0.9 });
+  box(g, 0.56, 0.14, 0.62, col, 0, 0.5, 0.05, { r: 0.07, roughness: 0.5 }); const bk = box(g, 0.52, 0.8, 0.12, col, 0, 0.55, -0.36, { r: 0.07, roughness: 0.5 }); bk.rotation.x = -0.25; box(g, 0.28, 0.16, 0.1, col, 0, 1.3, -0.46, { r: 0.05 });
+  box(g, 0.3, 0.06, 0.3, 0xc9d1d8, 0, 0.4, 0.55, { r: 0.02, metalness: 0.7 });
+  const lamp = xg(g, 0.55, -0.1); box(lamp, 0.05, 1.8, 0.05, 0xc9d1d8, 0, 0, 0, { r: 0.01, metalness: 0.8 }); box(lamp, 0.05, 0.05, 0.9, 0xc9d1d8, 0, 1.75, 0.4, { r: 0.01, metalness: 0.8 }); cyl(lamp, 0.2, 0.17, 0.07, 0xf2f4f5, 0, 1.68, 0.85, 20, { roughness: 0.3 }); cyl(lamp, 0.15, 0.15, 0.01, mat(0xffffff, { emissive: 0xfff6d6, emissiveIntensity: 2.2 }), 0, 1.66, 0.85, 20, { cast: false });
+  const tr = xg(g, -0.7, 0.2); box(tr, 0.45, 0.06, 0.4, 0xe8e8ee, 0, 0.82, 0, { r: 0.02 }); box(tr, 0.05, 0.82, 0.05, 0xc9d1d8, 0, 0, 0, { r: 0, metalness: 0.8 }); for (let i = 0; i < 4; i++) box(tr, 0.02, 0.02, 0.2, 0xc9d1d8, -0.12 + i * 0.08, 0.88, 0, { r: 0, metalness: 0.9 });
+  const mn = xg(g, 0.0, -0.8); box(mn, 0.06, 1.3, 0.06, 0xc9d1d8, 0, 0, 0, { r: 0, metalness: 0.8 }); box(mn, 0.6, 0.4, 0.04, 0x15171b, 0, 1.2, 0.04, { r: 0.02 }); box(mn, 0.52, 0.32, 0.01, TH.main, 0, 1.24, 0.07, { cast: false, emissive: TH.glow, emissiveIntensity: 0.8 });
+  ao(g, 2.0, 2.0, 0, 0, 1.2); return g;
+}
+function xGlassPanel(c, x, z, w, ry = 0) { const m = new THREE.Mesh(new THREE.BoxGeometry(w, 1.9, 0.04), new THREE.MeshPhysicalMaterial({ color: 0xd6eef6, transparent: true, opacity: 0.25, roughness: 0.05, depthWrite: false })); m.position.set(x, 0.95, z); m.rotation.y = ry; c.add(m); box(c, w, 0.04, 0.06, 0xc9d1d8, x, 0, z, { r: 0, metalness: 0.7 }); }
+function xDentalCare(c, Rm, BZ) {
+  [-3.3, 0.0, 3.3].forEach((x, i) => { xDentalChair(c, x, -1.7, 0); person(c, x, -1.6, { face: 0, sit: true, top: [0xf2b6c8, 0x2f66d6, 0xffc400][i] }); const d = person(c, x - 0.3, -0.5, { face: Math.PI, stand: true, top: 0xe8f7f2 }); d.nick = ['Dr Muller', 'Dr Rossi', 'Dr Favre'][i]; });
+  xGlassPanel(c, -1.65, -1.6, 3.6, Math.PI / 2); xGlassPanel(c, 1.65, -1.6, 3.6, Math.PI / 2);
+  box(c, 1.6, 0.9, 0.5, 0xf2f4f5, 4.0, 0, 2.6, { r: 0.04 }); box(c, 1.7, 0.05, 0.6, 0x19b38a, 4.0, 0.9, 2.6, { r: 0.02 });
+  plant(c, -4.2, 3.9, 1);
+  xBoards('planning', c, Rm, BZ);
+  Rm.wps = [[-2.0, 3.0], [2.4, 3.0], [2.4, 1.2], [-2.0, 1.2]]; person(c, -2.0, 3.0, { wps: Rm.wps, top: 0xe8f7f2 });
+}
+function xDentalSteri(c, Rm, BZ) {
+  Rm.dyn.boxes = [];
+  { const g = xg(c, -1.8, -4.1); box(g, 3.4, 0.9, 0.7, 0xf2f4f5, 0, 0, 0, { r: 0.04 }); box(g, 3.5, 0.05, 0.8, 0xd9dde2, 0, 0.9, 0, { r: 0.02, metalness: 0.6, roughness: 0.3 }); for (const sx of [-1.0, 0.0]) { cyl(g, 0.18, 0.15, 0.1, 0xe8ecef, sx, 0.9, 0.0, 18, { metalness: 0.6, roughness: 0.3 }); box(g, 0.03, 0.25, 0.03, 0xc9d1d8, sx, 0.95, -0.25, { r: 0, metalness: 0.9 }); }
+    box(g, 0.7, 0.55, 0.55, 0xe8ecef, 1.2, 0.95, 0.0, { r: 0.05, metalness: 0.4, roughness: 0.3 }); box(g, 0.4, 0.3, 0.02, 0x15171b, 1.2, 1.05, 0.3, { r: 0.02 }); ao(g, 3.6, 0.9, 0, 0, 1.2); }
+  for (const x of [1.9, 3.5]) { const g = xg(c, x, -4.1); box(g, 1.3, 2.0, 0.5, 0xf2f4f5, 0, 0, 0, { r: 0.04 }); for (let i = 0; i < 4; i++) box(g, 1.2, 0.46, 0.02, 0x19b38a, 0, 0.1 + i * 0.48, 0.26, { cast: false, roughness: 0.3 }); ao(g, 1.5, 0.8, 0, 0, 1.2); }
+  for (let l = 0; l < 6; l++) Rm.dyn.boxes.push(box(c, 0.42, 0.22, 0.32, [0xffffff, 0x19b38a, 0xe8f7f2][l % 3], -3.6 + (l % 2) * 0.5, Math.floor(l / 2) * 0.25, 0.4, { r: 0.03 }));
+  for (const [x, z] of [[-4.2, 1.4], [-4.2, 2.4], [-4.2, 3.4]]) box(c, 0.6, 1.0, 0.6, 0xf2f4f5, x, 0, z, { r: 0.04 });
+  { const g = xg(c, 2.0, 2.0); box(g, 1.6, 0.9, 0.7, 0x19b38a, 0, 0, 0, { r: 0.04 }); box(g, 1.7, 0.05, 0.8, 0xf2f4f5, 0, 0.9, 0, { r: 0.02 }); for (let i = 0; i < 4; i++) box(g, 0.3, 0.12, 0.2, 0xe8f7f2, -0.5 + i * 0.35, 0.95, 0, { r: 0.03 }); }
+  xBoards('stock', c, Rm, BZ);
+  Rm.wps = [[-2.6, -1.8], [1.2, -1.8], [1.2, 1.4], [-2.6, 1.4]]; person(c, -2.6, -1.8, { wps: Rm.wps, top: 0xe8f7f2 });
+}
+function xDentalImaging(c, Rm, BZ) {
+  { const g = xg(c, -3.3, 1.8, Math.PI / 2); box(g, 0.9, 0.12, 0.9, 0x2b2f36, 0, 0, 0, { r: 0.04 }); box(g, 0.14, 1.8, 0.14, 0xf2f4f5, -0.3, 0.1, 0, { r: 0.04 }); box(g, 0.14, 0.5, 0.6, 0xf2f4f5, 0.0, 1.4, 0.0, { r: 0.06 }); box(g, 0.4, 0.2, 0.1, 0x19b38a, -0.3, 1.0, 0.25, { r: 0.03 }); cyl(g, 0.3, 0.3, 0.06, 0xe8ecef, 0.3, 0.12, 0.0, 20); ao(g, 1.6, 1.6, 0, 0, 1.2); }
+  { const g = xg(c, 3.3, 2.0); box(g, 1.8, 0.05, 0.9, 0xf0f2f4, 0, 0.72, 0, { r: 0.02 }); for (const sx of [-0.8, 0.8]) box(g, 0.05, 0.72, 0.8, 0x3b4350, sx, 0, 0); box(g, 0.5, 0.35, 0.03, 0x15171b, -0.4, 0.8, -0.2, { r: 0.02 }); box(g, 0.42, 0.26, 0.01, 0x9fd9ff, -0.4, 0.84, -0.18, { cast: false, emissive: 0x4fa8e0, emissiveIntensity: 0.9 }); chairAt(c, 3.3, 3.0, Math.PI, 0x19b38a); }
+  xBoards('devis', c, Rm, BZ);
+  person(c, 3.3, 2.9, { face: Math.PI, sit: true, top: 0xe8f7f2 }); person(c, -2.2, 1.8, { face: 1.57, stand: true, top: 0x2f66d6 });
+  Rm.wps = [[-1.0, 3.9], [1.0, 0.4]]; person(c, -1.0, 3.9, { wps: Rm.wps, top: 0xf2b6c8 });
 }

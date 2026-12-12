@@ -157,7 +157,7 @@ function mkSec(o) {
 }
 const FACT = { name: 'Administration', short: 'Admin' };
 SECTORS.garage = mkSec({
-  key: 'garage', company: 'Garage Vermillo', brand: { name: 'Garage Vermillo', sub: 'GARAGE AUTO' }, title: 'Garage automobile', cur: 'CHF',
+  key: 'garage', company: 'Mécanova', brand: { name: 'Mécanova', sub: 'GARAGE AUTO' }, title: 'Garage automobile',
   theme: { main: 0xe5412a, deep: 0xb8301d, dark: 0x8f2415, sofa: 0x3a3f47, glow: 0xff6b4d, glowS: '#ff6b4d', rimS: '#ff8f78', lightS: '#ffd9cf', panelS: '#190806', roofS: ['#ffb7a8', '#ff6b4d', '#e5412a'], mainS: '#e5412a', led1: 0xffc2b5, led2: 0xff6b4d, band: '1.0,0.5,0.4', ink: '#b8301d', bolt: '#e5412a', signPanel: 0x1b1d21, wallInk: '#ffffff', slogan: 'Votre voiture entre de bonnes mains', rgb: '1.0,0.42,0.3' },
   depts: { ventes: { name: 'Accueil & vente', short: 'Accueil' }, devis: { name: 'Devis & réception', short: 'Devis' }, planning: { name: 'Atelier mécanique', short: 'Atelier' }, stock: { name: 'Pièces & pneus', short: 'Pièces' }, facturation: FACT },
   data: { ventes: { ca_mois: 52400, objectif: 60000, demandes: 11 }, devis: { envoyes: 18, acceptes: 9, en_attente: 6 }, planning: { interventions: 26, retards: 2, capacite: 84 }, stock: { niveau: 47, articles_bas: 4 }, facturation: { impayes: 1450, retards: 2 }, direction: { marge: 36, tresorerie: 28700 }, site1: { avancement: 0, retard_jours: 0 }, site2: { avancement: 0, retard_jours: 0 }, site3: { avancement: 0, retard_jours: 0 } },
@@ -169,7 +169,7 @@ SECTORS.garage = mkSec({
     tS: { ok: 'Pièces et pneus en stock.', warn: 'Préparer la commande de pièces et de pneus.', bad: 'Commande urgente à valider.' } },
 });
 SECTORS.fitness = mkSec({
-  key: 'fitness', company: 'Haltéris', brand: { name: 'Haltéris', sub: 'FITNESS' }, title: 'Salle de fitness',
+  key: 'fitness', company: 'Kinetika', brand: { name: 'Kinetika', sub: 'FITNESS' }, title: 'Salle de fitness',
   theme: { main: 0x6d4be0, deep: 0x4b30b5, dark: 0x3a2490, sofa: 0x3b3f58, glow: 0x9b82ff, glowS: '#9b82ff', rimS: '#b6a3ff', lightS: '#e0d8ff', panelS: '#0e0a24', roofS: ['#cbbfff', '#9b82ff', '#6d4be0'], mainS: '#6d4be0', led1: 0xcbbfff, led2: 0x9b82ff, band: '0.7,0.6,1.0', ink: '#4b30b5', bolt: '#9b82ff', signPanel: 0x16112e, wallInk: '#ffffff', slogan: 'Votre énergie, chaque jour', rgb: '0.6,0.5,1.0' },
   depts: { ventes: { name: 'Accueil & abonnements', short: 'Accueil' }, devis: { name: 'Cours collectifs', short: 'Cours' }, planning: { name: 'Plateau musculation & cardio', short: 'Plateau' }, stock: { name: 'Boutique & vestiaires', short: 'Boutique' }, facturation: FACT },
   data: { ventes: { ca_mois: 71800, objectif: 80000, demandes: 23 }, devis: { envoyes: 44, acceptes: 29, en_attente: 9 }, planning: { interventions: 58, retards: 0, capacite: 72 }, stock: { niveau: 64, articles_bas: 2 }, facturation: { impayes: 940, retards: 4 }, direction: { marge: 34, tresorerie: 41200 }, site1: { avancement: 0, retard_jours: 0 }, site2: { avancement: 0, retard_jours: 0 }, site3: { avancement: 0, retard_jours: 0 } },
@@ -181,7 +181,7 @@ SECTORS.fitness = mkSec({
     tS: { ok: 'Boutique et vestiaires approvisionnés.', warn: 'Préparer la commande de boissons et de serviettes.', bad: 'Commande urgente à valider.' } },
 });
 SECTORS.logistique = mkSec({
-  key: 'logistique', trade: true, company: 'Léman Logistique', brand: { name: 'Léman Logistique', sub: 'LOGISTIQUE' }, title: 'Entreprise de logistique', decalInk: '#0f2a5c', decalSub: '#1f6feb', cy: '#1650b5',
+  key: 'logistique', trade: true, company: 'Cargolac', brand: { name: 'Cargolac', sub: 'LOGISTIQUE' }, title: 'Entreprise de logistique', decalInk: '#0f2a5c', decalSub: '#1f6feb', cy: '#1650b5',
   theme: { main: 0x1f6feb, deep: 0x1650b5, dark: 0x123f8c, sofa: 0x2e3b52, glow: 0x5aa2ff, glowS: '#5aa2ff', rimS: '#8cbcff', lightS: '#d6e7ff', panelS: '#06101f', roofS: ['#b9d6ff', '#5aa2ff', '#1f6feb'], mainS: '#1f6feb', led1: 0xb9d6ff, led2: 0x5aa2ff, band: '0.4,0.7,1.0', ink: '#1650b5', bolt: '#ffc400', signPanel: 0x0f1a2e, wallInk: '#ffffff', slogan: 'Chaque colis à bon port', rgb: '0.35,0.62,1.0' },
   depts: { ventes: { name: 'Exploitation & dispatch', short: 'Dispatch' }, devis: { name: 'Réception & expéditions', short: 'Expéditions' }, planning: { name: 'Quais & chargement', short: 'Quais' }, stock: { name: 'Entrepôt', short: 'Entrepôt' }, facturation: FACT },
   data: { ventes: { ca_mois: 184000, objectif: 210000, demandes: 31 }, devis: { envoyes: 62, acceptes: 41, en_attente: 14 }, planning: { interventions: 138, retards: 3, capacite: 81 }, stock: { niveau: 72, articles_bas: 3 }, facturation: { impayes: 6200, retards: 5 }, direction: { marge: 22, tresorerie: 96300 }, site1: { avancement: 0, retard_jours: 0 }, site2: { avancement: 0, retard_jours: 0 }, site3: { avancement: 0, retard_jours: 0 } },
@@ -193,7 +193,7 @@ SECTORS.logistique = mkSec({
     tS: { ok: 'Entrepôt bien dimensionné.', warn: 'Libérer des emplacements : zone presque pleine.', bad: 'Saturation : déplacer des palettes d\'urgence.' } },
 });
 SECTORS.stores = mkSec({
-  key: 'stores', trade: true, company: 'Ombralis', brand: { name: 'Ombralis', sub: 'STORES SOLAIRES' }, title: 'Stores et protection solaire', decalInk: '#5a2310', decalSub: '#d9693a', cy: '#a94a22',
+  key: 'stores', trade: true, company: 'Paresol', brand: { name: 'Paresol', sub: 'STORES SOLAIRES' }, title: 'Stores et protection solaire', decalInk: '#5a2310', decalSub: '#d9693a', cy: '#a94a22',
   theme: { main: 0xd9693a, deep: 0xa94a22, dark: 0x86391a, sofa: 0x2f7f79, glow: 0xff9b6b, glowS: '#ff9b6b', rimS: '#ffb995', lightS: '#ffe3d4', panelS: '#1c0e08', roofS: ['#ffd2bd', '#ff9b6b', '#d9693a'], mainS: '#d9693a', led1: 0xffd2bd, led2: 0xff9b6b, band: '1.0,0.7,0.5', ink: '#a94a22', bolt: '#d9693a', signPanel: 0x2a1710, wallInk: '#ffffff', slogan: 'L\'ombre qui vous ressemble', rgb: '1.0,0.6,0.4' },
   depts: { ventes: { name: 'Showroom & accueil', short: 'Showroom' }, devis: { name: 'Devis & métrés', short: 'Devis' }, planning: { name: 'Atelier & poses', short: 'Atelier' }, stock: { name: 'Stock toiles & stores', short: 'Stock' }, facturation: FACT },
   data: { ventes: { ca_mois: 63400, objectif: 75000, demandes: 14 }, devis: { envoyes: 21, acceptes: 9, en_attente: 8 }, planning: { interventions: 17, retards: 1, capacite: 79 }, stock: { niveau: 55, articles_bas: 3 }, facturation: { impayes: 1100, retards: 2 }, direction: { marge: 38, tresorerie: 33800 }, site1: { avancement: 0, retard_jours: 0 }, site2: { avancement: 0, retard_jours: 0 }, site3: { avancement: 0, retard_jours: 0 } },
@@ -203,6 +203,66 @@ SECTORS.stores = mkSec({
     tD: { ok: 'Bon taux d\'acceptation.', warn: 'Relancer les devis sans réponse (à valider avant envoi).', bad: 'Revoir les prix des devis refusés.' },
     tP: { ok: 'Poses tenues.', warn: 'Une pose décalée : prévenir le client.', bad: 'Plusieurs retards : réorganiser les équipes de pose.' },
     tS: { ok: 'Toiles et coffres suffisants.', warn: 'Préparer la commande de toile et de moteurs.', bad: 'Commande urgente à valider.' } },
+});
+SECTORS.immobilier = mkSec({
+  key: 'immobilier', company: 'Régie Belvédère', brand: { name: 'Régie Belvédère', sub: 'RÉGIE IMMOBILIÈRE' }, title: 'Régie immobilière',
+  theme: { main: 0x1e3a8a, deep: 0x16306f, dark: 0x10255a, sofa: 0x1e3a8a, glow: 0x5b7bd1, glowS: '#5b7bd1', rimS: '#8aa3e6', lightS: '#dbe3fa', panelS: '#070d22', roofS: ['#c7d4f5', '#5b7bd1', '#1e3a8a'], mainS: '#1e3a8a', led1: 0xffe08a, led2: 0xd4a017, band: '0.8,0.7,0.4', ink: '#1e3a8a', bolt: '#d4a017', signPanel: 0x0b1430, wallInk: '#ffffff', slogan: 'Votre bien, notre engagement', rgb: '0.35,0.48,0.82' },
+  depts: { ventes: { name: 'Accueil & vente', short: 'Accueil' }, devis: { name: 'Mandats & dossiers', short: 'Mandats' }, planning: { name: 'Visites & rendez-vous', short: 'Visites' }, stock: { name: 'Archives & clés', short: 'Archives' }, facturation: FACT },
+  data: { ventes: { ca_mois: 142000, objectif: 160000, demandes: 27 }, devis: { envoyes: 19, acceptes: 11, en_attente: 5 }, planning: { interventions: 34, retards: 1, capacite: 76 }, stock: { niveau: 58, articles_bas: 3 }, facturation: { impayes: 1650, retards: 3 }, direction: { marge: 41, tresorerie: 118000 }, site1: { avancement: 0, retard_jours: 0 }, site2: { avancement: 0, retard_jours: 0 }, site3: { avancement: 0, retard_jours: 0 } },
+  ev: { demande: 'Nouvelle demande de bien', devisEnv: 'Mandat proposé au propriétaire', devisAcc: 'Mandat signé', stockOut: 'Sortie de dossier pour une visite', delay: 'Visite décalée', catch: 'Visite rattrapée' },
+  voc: { kDevis: 'Mandats signés', bDevis: 'Mandats', bStock: 'Archives', dem: 'Demandes de biens', dAcc: 'signés', dEnv: 'Mandats proposés', dAccL: 'Mandats signés', dTaux: 'Taux de signature', pU: 'visites', pRow: 'Visites (semaine)', pCap: 'Agenda rempli', sU: 'dossier', sRow: 'Dossiers incomplets',
+    tV: { ok: 'Objectif en bonne voie. Rien à traiter.', warn: 'Relancer les propriétaires en attente de mandat.', bad: 'Écart important : lancer une campagne de prospection.' },
+    tD: { ok: 'Bon taux de signature.', warn: 'Relancer les mandats sans réponse (à valider avant envoi).', bad: 'Revoir les honoraires des mandats refusés.' },
+    tP: { ok: 'Agenda tenu.', warn: 'Une visite décalée : prévenir les candidats.', bad: 'Plusieurs retards : réorganiser les visites.' },
+    tS: { ok: 'Dossiers et clés à jour.', warn: 'Compléter les dossiers incomplets.', bad: 'Dossiers manquants : relance urgente à valider.' } },
+});
+SECTORS.barbier = mkSec({
+  key: 'barbier', company: 'Barberousse', brand: { name: 'Barberousse', sub: 'BARBIERS' }, title: 'Salon de barbier',
+  theme: { main: 0x9b1c2e, deep: 0x761423, dark: 0x5a0f1b, sofa: 0x2b2024, glow: 0xe0566b, glowS: '#e0566b', rimS: '#ff8a9a', lightS: '#ffd9de', panelS: '#1a0609', roofS: ['#ffc2cb', '#e0566b', '#9b1c2e'], mainS: '#9b1c2e', led1: 0xffe3a3, led2: 0xd4a017, band: '1.0,0.55,0.6', ink: '#9b1c2e', bolt: '#d4a017', signPanel: 0x1a0f12, wallInk: '#ffffff', slogan: 'Le style, jusqu’au bout de la barbe', rgb: '0.88,0.34,0.42' },
+  depts: { ventes: { name: 'Accueil & caisse', short: 'Accueil' }, devis: { name: 'Rendez-vous', short: 'RDV' }, planning: { name: 'Salon de coupe', short: 'Salon' }, stock: { name: 'Produits & linge', short: 'Produits' }, facturation: FACT },
+  data: { ventes: { ca_mois: 24800, objectif: 30000, demandes: 38 }, devis: { envoyes: 120, acceptes: 96, en_attente: 14 }, planning: { interventions: 214, retards: 3, capacite: 82 }, stock: { niveau: 52, articles_bas: 3 }, facturation: { impayes: 380, retards: 1 }, direction: { marge: 44, tresorerie: 17600 }, site1: { avancement: 0, retard_jours: 0 }, site2: { avancement: 0, retard_jours: 0 }, site3: { avancement: 0, retard_jours: 0 } },
+  ev: { demande: 'Nouveau client en ligne', devisEnv: 'Réservation reçue', devisAcc: 'Réservation confirmée', stockOut: 'Sortie de produits et de serviettes', delay: 'Client en attente au fauteuil', catch: 'Attente rattrapée' },
+  voc: { kDevis: 'Réservations confirmées', bDevis: 'RDV', bStock: 'Produits', dem: 'Nouveaux clients', dAcc: 'confirmées', dEnv: 'Réservations reçues', dAccL: 'Réservations confirmées', dTaux: 'Taux de confirmation', pU: 'coupes', pRow: 'Coupes et barbes (semaine)', pCap: 'Fauteuils occupés', sU: 'produit', sRow: 'Produits sous le seuil',
+    tV: { ok: 'Objectif en bonne voie. Rien à traiter.', warn: 'Proposer une offre fidélité aux clients réguliers.', bad: 'Écart important : lancer une promotion sur les créneaux creux.' },
+    tD: { ok: 'Bon taux de confirmation.', warn: 'Rappeler les clients qui n’ont pas confirmé.', bad: 'Trop d’annulations : activer les rappels par SMS.' },
+    tP: { ok: 'Salon fluide.', warn: 'Attente au fauteuil : ajuster les créneaux.', bad: 'Retards en cascade : réorganiser les rendez-vous.' },
+    tS: { ok: 'Produits et linge suffisants.', warn: 'Préparer la commande de produits de barbe et de serviettes.', bad: 'Commande urgente à valider.' } },
+});
+SECTORS.football = mkSec({
+  key: 'football', company: 'Dribble Lab', brand: { name: 'Dribble Lab', sub: 'CENTRE DE FORMATION' }, title: 'Centre de formation de football',
+  theme: { main: 0x1f9d55, deep: 0x17793f, dark: 0x105a2f, sofa: 0x1f6b43, glow: 0x4ade80, glowS: '#4ade80', rimS: '#86efac', lightS: '#d6f8e1', panelS: '#04170d', roofS: ['#b7efca', '#4ade80', '#1f9d55'], mainS: '#1f9d55', led1: 0xc9f7d9, led2: 0x4ade80, band: '0.5,0.95,0.6', ink: '#17793f', bolt: '#ffffff', signPanel: 0x0a1f14, wallInk: '#ffffff', slogan: 'Le talent se travaille', rgb: '0.3,0.87,0.5' },
+  depts: { ventes: { name: 'Accueil & secrétariat', short: 'Accueil' }, devis: { name: 'Salle de théorie', short: 'Théorie' }, planning: { name: 'Terrain & entraînements', short: 'Terrain' }, stock: { name: 'Équipements', short: 'Équipements' }, facturation: FACT },
+  data: { ventes: { ca_mois: 86000, objectif: 100000, demandes: 18 }, devis: { envoyes: 40, acceptes: 31, en_attente: 6 }, planning: { interventions: 64, retards: 1, capacite: 88 }, stock: { niveau: 66, articles_bas: 2 }, facturation: { impayes: 2100, retards: 4 }, direction: { marge: 31, tresorerie: 52400 }, site1: { avancement: 0, retard_jours: 0 }, site2: { avancement: 0, retard_jours: 0 }, site3: { avancement: 0, retard_jours: 0 } },
+  ev: { demande: 'Nouvelle inscription', devisEnv: 'Convocation envoyée', devisAcc: 'Inscription confirmée', stockOut: 'Sortie de maillots et de ballons', delay: 'Séance décalée', catch: 'Séance rattrapée' },
+  voc: { kDevis: 'Inscriptions confirmées', bDevis: 'Inscriptions', bStock: 'Équipements', dem: 'Nouvelles inscriptions', dAcc: 'confirmées', dEnv: 'Convocations envoyées', dAccL: 'Inscriptions confirmées', dTaux: 'Taux de confirmation', pU: 'séances', pRow: 'Séances (semaine)', pCap: 'Terrain occupé', sU: 'article', sRow: 'Équipements sous le seuil',
+    tV: { ok: 'Objectif en bonne voie. Rien à traiter.', warn: 'Relancer les familles pour les inscriptions en attente.', bad: 'Écart important : organiser des journées de détection.' },
+    tD: { ok: 'Bon taux de confirmation.', warn: 'Relancer les familles sans réponse (à valider avant envoi).', bad: 'Revoir les tarifs et les horaires proposés.' },
+    tP: { ok: 'Terrain bien utilisé.', warn: 'Une séance décalée : prévenir les entraîneurs.', bad: 'Plusieurs retards : réorganiser le planning du terrain.' },
+    tS: { ok: 'Équipements suffisants.', warn: 'Préparer la commande de maillots et de ballons.', bad: 'Commande urgente à valider.' } },
+});
+SECTORS.btp = mkSec({
+  key: 'btp', trade: true, company: 'Rénovex', brand: { name: 'Rénovex', sub: 'RÉNOVATION' }, title: 'Entreprise de rénovation',
+  theme: { main: 0x2f4b66, deep: 0x243a50, dark: 0x1a2b3b, sofa: 0x2f4b66, glow: 0x6f9bc4, glowS: '#6f9bc4', rimS: '#9dbddb', lightS: '#dbe8f4', panelS: '#080f16', roofS: ['#c3d6e8', '#6f9bc4', '#2f4b66'], mainS: '#2f4b66', led1: 0xffc89a, led2: 0xff7a00, band: '1.0,0.62,0.2', ink: '#2f4b66', bolt: '#ff7a00', signPanel: 0x111b26, wallInk: '#ffffff', slogan: 'Vos travaux, notre savoir-faire', rgb: '0.43,0.61,0.77' },
+  depts: { ventes: { name: 'Accueil & showroom', short: 'Showroom' }, devis: { name: 'Devis & métrés', short: 'Devis' }, planning: { name: 'Chantiers & équipes', short: 'Chantiers' }, stock: { name: 'Dépôt matériaux', short: 'Dépôt' }, facturation: FACT },
+  data: { ventes: { ca_mois: 94000, objectif: 110000, demandes: 12 }, devis: { envoyes: 22, acceptes: 9, en_attente: 8 }, planning: { interventions: 7, retards: 2, capacite: 83 }, stock: { niveau: 49, articles_bas: 4 }, facturation: { impayes: 1500, retards: 3 }, direction: { marge: 33, tresorerie: 31800 }, site1: { avancement: 0, retard_jours: 0 }, site2: { avancement: 0, retard_jours: 0 }, site3: { avancement: 0, retard_jours: 0 } },
+  ev: { demande: 'Nouvelle demande de rénovation', devisEnv: 'Devis envoyé après métré', devisAcc: 'Devis accepté', stockOut: 'Sortie de matériaux pour un chantier', delay: 'Chantier en retard', catch: 'Retard rattrapé' },
+  voc: { kDevis: 'Devis acceptés', bDevis: 'Devis', bStock: 'Dépôt', dem: 'Demandes de rénovation', dAcc: 'acceptés', dEnv: 'Devis envoyés', dAccL: 'Devis acceptés', dTaux: 'Taux d’acceptation', pU: 'chantiers', pRow: 'Chantiers actifs', pCap: 'Charge des équipes', sU: 'matériau', sRow: 'Matériaux sous le seuil',
+    tV: { ok: 'Objectif en bonne voie. Rien à traiter.', warn: 'Relancer les clients dont le projet n’est pas signé.', bad: 'Écart important : revoir le plan commercial.' },
+    tD: { ok: 'Bon taux d’acceptation.', warn: 'Relancer les devis sans réponse (à valider avant envoi).', bad: 'Revoir les prix des devis refusés.' },
+    tP: { ok: 'Chantiers tenus.', warn: 'Un chantier en retard : prévenir le client.', bad: 'Plusieurs retards : réorganiser les équipes.' },
+    tS: { ok: 'Matériaux suffisants.', warn: 'Préparer la commande de matériaux.', bad: 'Commande urgente à valider.' } },
+});
+SECTORS.dentaire = mkSec({
+  key: 'dentaire', company: 'Dentelia', brand: { name: 'Dentelia', sub: 'CABINET DENTAIRE' }, title: 'Cabinet dentaire',
+  theme: { main: 0x19b38a, deep: 0x128a6a, dark: 0x0d6a51, sofa: 0x2a7f77, glow: 0x4de0bd, glowS: '#4de0bd', rimS: '#8cf0d6', lightS: '#d6faf1', panelS: '#03140f', roofS: ['#b9f3e3', '#4de0bd', '#19b38a'], mainS: '#19b38a', led1: 0xc9fbef, led2: 0x4de0bd, band: '0.4,0.95,0.8', ink: '#128a6a', bolt: '#ffffff', signPanel: 0x0a1f1a, wallInk: '#ffffff', slogan: 'Votre sourire, notre métier', rgb: '0.3,0.88,0.72' },
+  depts: { ventes: { name: 'Accueil & salle d’attente', short: 'Accueil' }, devis: { name: 'Imagerie & devis', short: 'Devis' }, planning: { name: 'Cabinets de soins', short: 'Soins' }, stock: { name: 'Stérilisation & stock', short: 'Stérilisation' }, facturation: FACT },
+  data: { ventes: { ca_mois: 96500, objectif: 105000, demandes: 29 }, devis: { envoyes: 26, acceptes: 18, en_attente: 5 }, planning: { interventions: 148, retards: 2, capacite: 87 }, stock: { niveau: 61, articles_bas: 2 }, facturation: { impayes: 820, retards: 2 }, direction: { marge: 38, tresorerie: 44100 }, site1: { avancement: 0, retard_jours: 0 }, site2: { avancement: 0, retard_jours: 0 }, site3: { avancement: 0, retard_jours: 0 } },
+  ev: { demande: 'Nouveau rendez-vous demandé', devisEnv: 'Plan de traitement envoyé', devisAcc: 'Plan de traitement accepté', stockOut: 'Sortie de matériel stérile', delay: 'Patient en retard', catch: 'Retard rattrapé' },
+  voc: { kDevis: 'Plans acceptés', bDevis: 'Plans', bStock: 'Stock', dem: 'Demandes de rendez-vous', dAcc: 'acceptés', dEnv: 'Plans proposés', dAccL: 'Plans de traitement acceptés', dTaux: 'Taux d’acceptation', pU: 'soins', pRow: 'Soins (semaine)', pCap: 'Fauteuils occupés', sU: 'article', sRow: 'Articles sous le seuil',
+    tV: { ok: 'Objectif en bonne voie. Rien à traiter.', warn: 'Rappeler les patients en retard de contrôle.', bad: 'Écart important : proposer des créneaux de prévention.' },
+    tD: { ok: 'Bon taux d’acceptation.', warn: 'Relancer les plans sans réponse (à valider avant envoi).', bad: 'Revoir la présentation des devis refusés.' },
+    tP: { ok: 'Agenda tenu.', warn: 'Un retard : prévenir le patient suivant.', bad: 'Plusieurs retards : réorganiser l’agenda.' },
+    tS: { ok: 'Stock et stérilisation à jour.', warn: 'Préparer la commande de consommables.', bad: 'Commande urgente à valider.' } },
 });
 const SX = SECTORS[SECTOR] || {};
 /* thème de couleurs par secteur (FynUp = turquoise ; Service = jaune-orange) */
