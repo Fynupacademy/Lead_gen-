@@ -703,7 +703,7 @@ function xGarageEnv(PX, PZ, PW, PD) {
   /* signalétique au sol : entrée (voie centrale) et sortie */
   xFloorArrow(inX, az0 + 1.2, 0); xFloorArrow(inX, az0 + 3.0, 0); xFloorText(inX + 1.0, az0 + 2.1, 'ENTRÉE', Math.PI / 2, '#ffffff');
   xFloorArrow(outX, az0 + 1.2, Math.PI); xFloorArrow(outX, az0 + 3.0, Math.PI); xFloorText(outX - 1.0, az0 + 2.1, 'SORTIE', Math.PI / 2, '#ffd24a');
-  xPylon(ax1 - 1.6, az0 + 1.8, Math.PI / 2);
+  xPylon(ax1 - 2.4, az0 + 1.6, 0);
   xFuelCanopy(inX, az0 + 6.0);
   xCarWash(ax0 + 17.6, az1 - 3.4);
   for (let i = 0; i < 5; i++) xTyreStack(scene, ax0 + 0.9 + (i % 3) * 0.95, az1 - 1.6 + Math.floor(i / 3) * 0.9, 4 + (i % 2), 0x1c1f24);
@@ -712,12 +712,12 @@ function xGarageEnv(PX, PZ, PW, PD) {
   const wx = ax0 + 17.6, wz = az1 - 3.4;
   for (const dx of [-5.6, -3.2, -0.8, 1.6, 4.0]) xFloorArrow(wx + dx, wz, Math.PI / 2, 0x9bd4ff);
   /* espace dépannage dédié : emplacement délimité, marquage jaune, panneau */
-  { const bx = ax1 - 6.2, bz = az0 + 8.0, BW = 8.4, BD = 3.8; const ym = new THREE.MeshBasicMaterial({ color: 0xf2c200, toneMapped: false, polygonOffset: true, polygonOffsetFactor: -3, polygonOffsetUnits: -3 });
+  { const bx = ax1 - 6.2, bz = az0 + 8.0, BW = 11.0, BD = 5.4; const ym = new THREE.MeshBasicMaterial({ color: 0xf2c200, toneMapped: false, polygonOffset: true, polygonOffsetFactor: -3, polygonOffsetUnits: -3 });
     const ln = (a, b, x, z) => { const m = new THREE.Mesh(new THREE.PlaneGeometry(a, b), ym); m.rotation.x = -Math.PI / 2; m.position.set(x, 0.07, z); scene.add(m); };
     ln(BW, 0.16, bx, bz - BD / 2); ln(BW, 0.16, bx, bz + BD / 2); ln(0.16, BD, bx - BW / 2, bz); ln(0.16, BD, bx + BW / 2, bz);
-    for (let i = 0; i < 8; i++) { const h = new THREE.Mesh(new THREE.PlaneGeometry(0.12, 0.9), ym); h.rotation.x = -Math.PI / 2; h.rotation.z = 0.7; h.position.set(bx - BW / 2 + 0.9 + i * 1.0, 0.07, bz + BD / 2 + 0.55); scene.add(h); }
+    for (let i = 0; i < 8; i++) { const h = new THREE.Mesh(new THREE.PlaneGeometry(0.12, 0.9), ym); h.rotation.x = -Math.PI / 2; h.rotation.z = 0.7; h.position.set(bx - BW / 2 + 0.9 + i * 1.3, 0.07, bz + BD / 2 + 0.55); scene.add(h); }
         const tex = xSignTex(512, 220, (c, w, h) => { c.fillStyle = '#e5412a'; c.fillRect(0, 0, w, h); c.fillStyle = '#fff'; c.font = '800 84px ' + FONT; c.textAlign = 'center'; c.textBaseline = 'middle'; c.letterSpacing = '4px'; c.fillText('DÉPANNAGE', w / 2, 82); c.font = '700 54px ' + FONT; c.fillText('24h / 24', w / 2, 162); });
-    const g = xg(scene, bx + BW / 2 - 0.9, bz + BD / 2 + 0.5, 0); cyl(g, 0.06, 0.06, 2.6, 0x3a444f, 0, 0, 0, 8);
+    const g = xg(scene, bx + BW / 2 + 0.7, bz + BD / 2 - 0.3, 0); cyl(g, 0.06, 0.06, 2.6, 0x3a444f, 0, 0, 0, 8);
     const sg = new THREE.Mesh(new THREE.PlaneGeometry(2.4, 1.03), new THREE.MeshBasicMaterial({ map: tex, toneMapped: false })); sg.position.set(0, 2.5, 0.02); g.add(sg);
     const sg2 = sg.clone(); sg2.rotation.y = Math.PI; sg2.position.z = -0.02; g.add(sg2); }
   window.__gEnv = { ax0, ax1, az0, az1, inX, outX, zR };
