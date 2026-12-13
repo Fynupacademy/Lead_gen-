@@ -748,7 +748,7 @@ function xGarageEnvCars() { /* appelé en fin de chargement (extraLate) : les vo
       const car = xCarAt(cars, i * 3 + 2, 0, 0, 0, 4.2), y0 = car.position.y; const st = { mode: 'ring', s: (sOut + RL * (0.5 * i + 0.1)) % RL, u: 0, armed: true, trav: 0, sx: null, sz: 0, sa: 0 }; (window.__gcars = window.__gcars || []).push({ car, st });
       ANIMS.push((t, dt) => {
         dt = Math.min(dt || 0.016, 0.05); let x, z, tx, tz;
-        if (st.mode === 'ring') { const step = V0 * dt, prev = st.s; st.s = (st.s + step) % RL; const p = pathAt(RING, st.s, -1); x = p.x; z = p.z; tx = Math.sin(p.ang); tz = Math.cos(p.ang);
+        if (st.mode === 'ring') { let vv = V0; { const hx = Math.sin(pathAt(RING, st.s, -1).ang), hz = Math.cos(pathAt(RING, st.s, -1).ang), q = pathAt(RING, st.s, -1); for (const o of (window.__movers || [])) { const dx = o.g.position.x - q.x, dz = o.g.position.z - q.z, f = dx * hx + dz * hz, l = Math.abs(dx * hz - dz * hx); if (f > 0.5 && f < 7.5 && l < 1.6) vv = Math.min(vv, Math.max(0, (f - 4.6) * 1.6)); } } const step = vv * dt, prev = st.s; st.s = (st.s + step) % RL; const p = pathAt(RING, st.s, -1); x = p.x; z = p.z; tx = Math.sin(p.ang); tz = Math.cos(p.ang);
           if (st.armed && ((sIn - prev + RL) % RL) <= step) { st.mode = 'st'; st.u = 0; } else if (!st.armed) { st.trav += step; if (st.trav > RL * 0.5) st.armed = true; } }
         else { st.u += dt; const sd = sAt(st.u); if (sd >= L2 - 0.02) { st.mode = 'ring'; st.s = sOut; st.armed = false; st.trav = 0; const p = pathAt(RING, st.s, -1); x = p.x; z = p.z; tx = Math.sin(p.ang); tz = Math.cos(p.ang); }
           else { const k = Math.max(0, sd) / L2, p = path.getPointAt(k), tg = path.getTangentAt(k); x = p.x; z = p.z; tx = tg.x; tz = tg.z; } }

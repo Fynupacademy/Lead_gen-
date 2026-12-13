@@ -1859,7 +1859,8 @@ function updateWorld(dt, t) {
   if (REDUCED) return;
   for (const f of ANIMS) f(t, dt);
   for (const m of movers) { if (!m.wh && ((m.wt = (m.wt || 0) + 1) % 20 === 1)) { const a = []; m.g.traverse((o) => { if (o.userData && o.userData.wheel) a.push(o); }); if (a.length) m.wh = a; } if (m.wh) { const th = (m.speed * dt) / 0.313; for (const w of m.wh) w.rotation.z += th; }
-    m.s += m.speed * dt; const p = pathAt(m.path, m.s, m.dir);
+    let sp = m.speed; if (window.__gcars) { const q0 = pathAt(m.path, m.s, m.dir), hx = Math.sin(q0.ang), hz = Math.cos(q0.ang); for (const c of window.__gcars) { const dx = c.car.position.x - q0.x, dz = c.car.position.z - q0.z, f = dx * hx + dz * hz, l = Math.abs(dx * hz - dz * hx); if (f > 0.5 && f < 7.5 && l < 1.6) sp = Math.min(sp, Math.max(0, (f - 4.6) * 1.6)); } }
+    m.s += sp * dt; const p = pathAt(m.path, m.s, m.dir);
     /* lissage : pas de saut aux sommets de la polyligne (cap et décalage de voie), indépendant du débit d'images */
     if (m.sx === undefined || Math.hypot(p.x - m.sx, p.z - m.sz) > 4) { m.sx = p.x; m.sz = p.z; m.sa = p.ang; } else { const kp = 1 - Math.exp(-dt * 14), ka = 1 - Math.exp(-dt * 6); m.sx += (p.x - m.sx) * kp; m.sz += (p.z - m.sz) * kp; let da = p.ang - m.sa; da = Math.atan2(Math.sin(da), Math.cos(da)); m.sa += da * ka; }
     m.g.position.set(m.sx, m.y, m.sz); m.g.rotation.y = m.sa; }
