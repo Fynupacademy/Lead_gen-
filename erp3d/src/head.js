@@ -21,6 +21,7 @@ import FOOD_VIEN from '../assets/tripo/food_vien.glb';
 import VAN_D_URL from '../assets/tripo/van_d.glb';
 import LIFT_F from '../assets/lift/lift_frame.glb';
 import LIFT_C from '../assets/lift/lift_carriage.glb';
+import TOW from '../assets/truck/towtruck.glb';
 import CB4 from '../assets/city/b4.glb';
 import CB14 from '../assets/city/b14.glb';
 import CB16 from '../assets/city/b16.glb';

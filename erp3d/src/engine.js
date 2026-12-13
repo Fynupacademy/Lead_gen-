@@ -1858,7 +1858,10 @@ function updateWorld(dt, t) {
   if (REDUCED) return;
   for (const f of ANIMS) f(t, dt);
   for (const m of movers) { if (!m.wh && ((m.wt = (m.wt || 0) + 1) % 20 === 1)) { const a = []; m.g.traverse((o) => { if (o.userData && o.userData.wheel) a.push(o); }); if (a.length) m.wh = a; } if (m.wh) { const th = (m.speed * dt) / 0.313; for (const w of m.wh) w.rotation.z += th; }
-    m.s += m.speed * dt; const p = pathAt(m.path, m.s, m.dir); m.g.position.set(p.x, m.y, p.z); m.g.rotation.y = p.ang; }
+    m.s += m.speed * dt; const p = pathAt(m.path, m.s, m.dir);
+    /* lissage : pas de saut aux sommets de la polyligne (cap et décalage de voie), indépendant du débit d'images */
+    if (m.sx === undefined || Math.hypot(p.x - m.sx, p.z - m.sz) > 4) { m.sx = p.x; m.sz = p.z; m.sa = p.ang; } else { const kp = 1 - Math.exp(-dt * 14), ka = 1 - Math.exp(-dt * 6); m.sx += (p.x - m.sx) * kp; m.sz += (p.z - m.sz) * kp; let da = p.ang - m.sa; da = Math.atan2(Math.sin(da), Math.cos(da)); m.sa += da * ka; }
+    m.g.position.set(m.sx, m.y, m.sz); m.g.rotation.y = m.sa; }
   for (const j of cranes) j.rotation.y = Math.sin(t * 0.25 + 1) * 0.9;
   for (const w of workers) {
     const L = w.limbs;
