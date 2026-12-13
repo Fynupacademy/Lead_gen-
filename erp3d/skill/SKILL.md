@@ -137,3 +137,4 @@ But : des machines nettes (pont élévateur, convoyeur, tapis, fauteuil…) qu'o
 7. ÉCHELLE : ne jamais se fier à `userData.len` ; mesurer avec `Box3.setFromObject` puis rescaler (voiture 4,2 m de long). Vérifier à l'image que voitures, personnes et machines ont des proportions réelles.
 8. Poids : ~90 Ko par pièce simple, 600–800 Ko si très détaillée. Plafond du fichier 16 Mo (actuellement ~12 Mo).
 Règle de design : une animation vedette par maquette (garage = ponts, boulangerie = four, logistique = convoyeur…), les petits mouvements en complément.
+9. text-to-cad complet (commande `cad`, skill `cad`) : installé par le script de l'environnement dans `/opt/text-to-cad`, version figée 0.11.25 (commit 644b13f), télémétrie et mise à jour automatique coupées. Ne pas mettre à jour sans relire les changements.
