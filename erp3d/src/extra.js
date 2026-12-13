@@ -614,7 +614,7 @@ function xCarAt(cars, i, x, z, ry, len = 4.2) { /* clone d'une voiture, mise à 
 function xSignTex(w, h, fn) { const cv = document.createElement('canvas'); cv.width = w; cv.height = h; fn(cv.getContext('2d'), w, h); return ptex(cv); }
 function xPylon(x, z, ry) {
   const g = xg(scene, x, z, ry); const T = SX.brand;
-  box(g, 0.5, 6.2, 0.5, 0x3a444f, 0, 0, 0, { r: 0.03, roughness: 0.5, metalness: 0.4 });
+  box(g, 0.5, 5.8, 0.5, 0x3a444f, 0, 0, 0, { r: 0.03, roughness: 0.5, metalness: 0.4 });
   const tex = xSignTex(512, 768, (c, w, h) => {
     c.fillStyle = '#12161b'; c.fillRect(0, 0, w, h); c.fillStyle = '#e5412a'; c.fillRect(0, 0, w, 210);
     c.fillStyle = '#fff'; c.textAlign = 'center'; c.textBaseline = 'middle'; c.font = '800 96px ' + FONT; c.fillText(T.name, w / 2, 100);
@@ -714,8 +714,8 @@ function xGarageEnv(PX, PZ, PW, PD) {
   /* espace dépannage dédié : emplacement délimité, marquage jaune, panneau */
   { const bx = ax1 - 6.2, bz = az0 + 8.0, BW = 12.0, BD = 7.0; const ym = new THREE.MeshBasicMaterial({ color: 0xf2c200, toneMapped: false, polygonOffset: true, polygonOffsetFactor: -3, polygonOffsetUnits: -3 });
     const ln = (a, b, x, z) => { const m = new THREE.Mesh(new THREE.PlaneGeometry(a, b), ym); m.rotation.x = -Math.PI / 2; m.position.set(x, 0.07, z); scene.add(m); };
-        const tex = xSignTex(512, 220, (c, w, h) => { c.fillStyle = '#e5412a'; c.fillRect(0, 0, w, h); c.fillStyle = '#fff'; c.font = '800 84px ' + FONT; c.textAlign = 'center'; c.textBaseline = 'middle'; c.letterSpacing = '4px'; c.fillText('DÉPANNAGE', w / 2, 82); c.font = '700 54px ' + FONT; c.fillText('24h / 24', w / 2, 162); });
-    const g = xg(scene, bx, bz - BD / 2 - 0.4, 0); cyl(g, 0.09, 0.09, 3.4, 0x3a444f, 0, 0, 0, 8);
+        const tex = xSignTex(512, 220, (c, w, h) => { c.fillStyle = '#e5412a'; c.fillRect(0, 0, w, h); c.fillStyle = '#fff'; c.font = '800 68px ' + FONT; c.textAlign = 'center'; c.textBaseline = 'middle'; c.letterSpacing = '2px'; c.fillText('DÉPANNAGE', w / 2, 82); c.font = '700 54px ' + FONT; c.fillText('24h / 24', w / 2, 162); });
+    const g = xg(scene, bx, bz - BD / 2 - 0.4, 0); cyl(g, 0.1, 0.1, 2.65, 0x3a444f, 0, 0, 0, 10); box(g, 1.4, 0.12, 0.12, 0x3a444f, 0, 2.6, 0, { r: 0.02 });
     const sg = new THREE.Mesh(new THREE.PlaneGeometry(3.6, 1.55), new THREE.MeshBasicMaterial({ map: tex, toneMapped: false })); sg.position.set(0, 3.4, 0.02); g.add(sg);
     const sg2 = sg.clone(); sg2.rotation.y = Math.PI; sg2.position.z = -0.02; g.add(sg2); }
   window.__gEnv = { ax0, ax1, az0, az1, inX, outX, zR };
