@@ -21,13 +21,14 @@ function xFloor(kind) {
   if (kind === 'parquet') return M(ctex(256, 256, (g, w, h) => { const C = ['#d8b27c', '#cfa86f', '#dcb985', '#c99f68', '#d4ae78']; const rows = 8, ph = h / rows; for (let r = 0; r < rows; r++) { const off = ((r * 0.37) % 1) * (w / 2); for (let k = -1; k < 3; k++) { g.fillStyle = C[(r * 3 + k + 9) % 5]; g.fillRect(off + k * w / 2, r * ph, w / 2 - 2, ph - 2); } } }, [2.4, 2.4]), { roughness: 0.4 });
   if (kind === 'oak') return M(ctex(256, 256, (g, w, h) => { const C = ['#e9d3ac', '#e2caa0', '#ecd8b4', '#dfc397']; const rows = 8, ph = h / rows; for (let r = 0; r < rows; r++) { const off = ((r * 0.41) % 1) * (w / 2); for (let k = -1; k < 3; k++) { g.fillStyle = C[(r * 3 + k + 9) % 4]; g.fillRect(off + k * w / 2, r * ph, w / 2 - 2, ph - 2); } } }, [2.4, 2.4]), { roughness: 0.4 });
   if (kind === 'checker') return M(ctex(256, 256, (g, w) => { for (let i = 0; i < 4; i++) for (let j = 0; j < 4; j++) { g.fillStyle = (i + j) % 2 ? '#1a1c21' : '#e8e4da'; g.fillRect(i * w / 4, j * w / 4, w / 4, w / 4); } }, [2.4, 2.4]), { roughness: 0.25 });
+  if (kind === 'tile') return M(ctex(512, 512, (g, w, h) => { const n = 4, t = w / n; const C = ['#ece9e3', '#e4e1da', '#eeece6', '#dfdcd4']; for (let i = 0; i < n; i++) for (let j = 0; j < n; j++) { g.fillStyle = C[(i * 3 + j * 5) % 4]; g.fillRect(i * t, j * t, t, t); const gr = g.createLinearGradient(i * t, j * t, (i + 1) * t, (j + 1) * t); gr.addColorStop(0, 'rgba(255,255,255,.35)'); gr.addColorStop(1, 'rgba(120,115,105,.10)'); g.fillStyle = gr; g.fillRect(i * t, j * t, t, t); g.strokeStyle = 'rgba(150,145,135,.22)'; g.lineWidth = 2; g.beginPath(); g.moveTo(i * t + t * 0.2, j * t + t * 0.85); g.bezierCurveTo(i * t + t * 0.4, j * t + t * 0.5, i * t + t * 0.6, j * t + t * 0.7, i * t + t * 0.9, j * t + t * 0.15); g.stroke(); } g.strokeStyle = '#bdb8ad'; g.lineWidth = 3; for (let i = 0; i <= n; i++) { g.beginPath(); g.moveTo(i * t, 0); g.lineTo(i * t, h); g.stroke(); g.beginPath(); g.moveTo(0, i * t); g.lineTo(w, i * t); g.stroke(); } }, [1.8, 1.8]), { roughness: 0.22, metalness: 0.05 });
   if (kind === 'turf') return M(ctex(256, 256, (g, w, h) => { for (let i = 0; i < 8; i++) { g.fillStyle = i % 2 ? '#2a9d55' : '#34ad62'; g.fillRect(0, i * h / 8, w, h / 8 + 1); } for (let i = 0; i < 1500; i++) { g.fillStyle = 'rgba(20,90,45,.25)'; g.fillRect(Math.random() * w, Math.random() * h, 1, 3); } }, [2.4, 2.4]), { roughness: 1 });
   if (kind === 'clinic') return M(ctex(256, 256, (g, w) => { g.fillStyle = '#c3d3d9'; g.fillRect(0, 0, w, w); g.strokeStyle = 'rgba(90,120,130,.45)'; g.lineWidth = 3; g.strokeRect(0, 0, w, w); }, [2.4, 2.4]), { roughness: 0.2 });
   return null;
 }
 function extraFloors() { /* appelé juste après la définition de FLOORS */
   const k = SX.extra, set = (id, kind) => { const f = xFloor(kind); if (f) FLOORS[id] = f; };
-  if (k === 'garage') { set('planning', 'concrete'); set('stock', 'concrete'); set('ventes', 'oak'); }
+  if (k === 'garage') { set('planning', 'concrete'); set('stock', 'concrete'); set('ventes', 'tile'); }
   if (k === 'fitness') { set('planning', 'rubber'); set('devis', 'parquet'); set('stock', 'oak'); set('ventes', 'oak'); }
   if (k === 'logistique') { set('planning', 'concrete'); set('stock', 'concrete'); }
   if (k === 'stores') { set('planning', 'concrete'); set('stock', 'concrete'); set('ventes', 'oak'); }
@@ -79,36 +80,39 @@ function xLift(c, x, z, up, Rm) { /* pont à 2 colonnes (modèle CAO build123d :
   const g = xg(c, x, z); ao(g, 3.2, 4.6, 0, 0, 1.3);
   Rm.cars = Rm.cars || []; Rm.cars.push({ x, z, y: 0.5, ry: Math.PI / 2, g, phase: up ? 0 : 0.5 }); return g;
 }
-function xGarageStock(c, Rm, BZ) {
+function xGarageStock(c, Rm, BZ) { /* réserve rangée : étagères pleines au fond, pneus alignés sur un mur, huiles à droite, allée centrale libre */
   Rm.dyn.boxes = [];
   const shelf = (x, z, w) => {
     const g = xg(c, x, z);
-    for (const dx of [-w / 2, w / 2]) box(g, 0.07, 2.2, 0.55, 0x2b3440, dx, 0, 0, { metalness: 0.5, roughness: 0.4 });
-    for (let l = 0; l < 4; l++) { const y = 0.12 + l * 0.6; box(g, w, 0.05, 0.55, 0xe5412a, 0, y, 0, { r: 0.01, metalness: 0.4, roughness: 0.4 });
-      for (let i = 0; i < 5; i++) { const col = [0xf2f4f5, 0xffc400, 0x2b6cb0, 0xe9eef2, 0x20242a][(l + i) % 5]; Rm.dyn.boxes.push(box(g, 0.42, 0.36, 0.42, col, -w / 2 + 0.38 + i * ((w - 0.6) / 4.2), y + 0.05, 0, { r: 0.03, roughness: 0.6 })); } }
+    for (const dx of [-w / 2, w / 2]) box(g, 0.07, 2.3, 0.6, 0x2b3440, dx, 0, 0, { metalness: 0.5, roughness: 0.4 });
+    const n = Math.round((w - 0.3) / 0.43);
+    for (let l = 0; l < 4; l++) { const y = 0.12 + l * 0.6; box(g, w, 0.05, 0.6, 0xe5412a, 0, y, 0, { r: 0.01, metalness: 0.4, roughness: 0.4 });
+      for (let i = 0; i < n; i++) { const col = (l + i) % 4 === 3 ? 0xf2f4f5 : 0xc79a63; Rm.dyn.boxes.push(box(g, 0.39, 0.4, 0.46, col, -w / 2 + 0.24 + i * ((w - 0.48) / (n - 1)), y + 0.05, 0, { r: 0.03, roughness: 0.7 })); box(g, 0.2, 0.08, 0.01, 0xe5412a, -w / 2 + 0.24 + i * ((w - 0.48) / (n - 1)), y + 0.28, 0.24, { r: 0, cast: false }); } }
     ao(g, w + 0.2, 0.9, 0, 0, 1.2);
   };
-  shelf(-2.9, -4.1, 3.0); shelf(0.6, -4.1, 2.6);
-  xTyreRack(c, -3.3, 1.0, 2.4, 3); xTyreRack(c, -3.3, 2.6, 2.4, 3);
-  xTyreStack(c, 0.4, 2.8, 5); xTyreStack(c, 1.2, 3.3, 4); xTyreStack(c, 0.1, 3.7, 3);
-  for (const [x, z, col] of [[3.8, 1.2, 0x1f6feb], [4.35, 1.8, 0xe5412a], [3.6, 2.2, 0x20242a]]) { cyl(c, 0.3, 0.3, 0.88, col, x, 0, z, 18, { roughness: 0.5, metalness: 0.3 }); for (const yy of [0.2, 0.7]) cyl(c, 0.31, 0.31, 0.04, 0x1a1d21, x, yy, z, 18); }
-  for (let i = 0; i < 3; i++) box(c, 0.7, 0.38, 0.45, 0x20242a, 2.6 + i * 0.05, i * 0.38, -1.2, { r: 0.03 });
-  box(c, 1.6, 0.9, 0.7, 0x2b3440, 3.7, 0, -2.2, { r: 0.03, roughness: 0.4, metalness: 0.4 }); box(c, 1.7, 0.05, 0.78, 0xe5412a, 3.7, 0.9, -2.2, { r: 0.02 });
-  xCart(c, 1.6, 0.6, 0.3); xCart(c, -0.4, 1.4, -0.4);
+  shelf(-3.0, -4.1, 3.0); shelf(0.1, -4.1, 3.0); shelf(3.1, -4.1, 2.8);
+  Rm.dyn.boxes.sort((p, q) => p.position.y - q.position.y); /* le niveau de stock vide d'abord les étagères hautes, partout */
+  for (const z of [-1.4, 0.7, 2.8]) { const rg = xg(c, -4.35, z, Math.PI / 2); xTyreRack(rg, 0, 0, 1.9, 3); }
+  for (let i = 0; i < 3; i++) { xTyreStack(c, 0.3 + i * 1.0, 3.6, 5); }
+  box(c, 3.4, 0.12, 1.0, 0xb08a58, 1.3, 0, 3.6, { r: 0.01, roughness: 0.8, cast: false });
+  for (let i = 0; i < 3; i++) { const col = [0x1f6feb, 0xe5412a, 0x20242a][i]; cyl(c, 0.3, 0.3, 0.88, col, 4.2, 0, -1.0 + i * 0.75, 18, { roughness: 0.5, metalness: 0.3 }); for (const yy of [0.2, 0.7]) cyl(c, 0.31, 0.31, 0.04, 0x1a1d21, 4.2, yy, -1.0 + i * 0.75, 18); }
+  for (let i = 0; i < 6; i++) box(c, 0.28, 0.34, 0.2, [0xffc400, 0xf2f4f5, 0xe5412a][i % 3], 4.0 + (i % 3) * 0.3, 0, 1.6 + Math.floor(i / 3) * 0.3, { r: 0.03 });
+  xCart(c, 2.5, 0.6, 0.0);
   xBoards('stock', c, Rm, BZ);
-  Rm.wps = [[-1.6, -1.4], [2.2, -1.4], [2.2, 0.9], [-1.0, 0.9]]; { const w = person(c, -1.6, -1.4, { wps: Rm.wps, top: 0x2d3a4a }); w.tech = true; }
+  Rm.wps = [[-1.6, -1.8], [2.2, -1.8], [2.2, 0.9], [-1.0, 0.9]]; { const w = person(c, -1.6, -1.8, { wps: Rm.wps, top: 0x2d3a4a }); w.tech = true; }
 }
 function xGarageWorkshop(c, Rm, BZ) {
-  xLift(c, -2.5, 0.2, true, Rm); xLift(c, 2.5, 0.2, false, Rm);
+  xLift(c, -2.5, 0.2, true, Rm); xLift(c, 2.5, 0.2, false, Rm); /* mécaniciens rattachés plus bas */
   xToolChest(c, -4.0, -3.9, 0); xToolChest(c, 4.0, -3.9, 0, 0x2b3440);
   { const g = xg(c, -3.9, 3.7, Math.PI / 2); xh(g, 0.42, 0.28, 0x2b3440, 0, 0.45, 0, 'y'); box(g, 0.8, 0.9, 0.6, 0xe5412a, 0, 0, -0.1, { r: 0.04, metalness: 0.3 }); xh(g, 0.3, 0.18, 0x1c1f24, 0, 1.02, 0.28, 'z'); }
   xTyreStack(c, 3.8, 3.7, 4); xTyreStack(c, 4.45, 3.2, 3);
   { const g = xg(c, 0, 3.8); box(g, 1.8, 0.9, 0.55, 0x39424e, 0, 0, 0, { r: 0.03, roughness: 0.4, metalness: 0.5 }); box(g, 1.9, 0.05, 0.6, 0xd9dde2, 0, 0.9, 0, { r: 0.01, metalness: 0.7, roughness: 0.3 }); for (let i = 0; i < 5; i++) box(g, 0.1, 0.1, 0.1, 0xffc400, -0.7 + i * 0.35, 0.95, 0, { r: 0.01 }); }
   { const o = xg(c, 0, -1.5); cyl(o, 0.22, 0.22, 0.55, 0xffc400, 0, 0, 0, 16, { roughness: 0.4 }); cyl(o, 0.2, 0.2, 0.04, 0x1a1d21, 0, 0.55, 0, 16); }
   xBoards('planning', c, Rm, BZ);
-  Rm.wps = [[-4.0, -2.6], [-1.5, 2.9], [1.5, 2.9], [4.0, -2.6], [0, -1.0]]; { const w = person(c, -4.0, -2.6, { wps: Rm.wps, top: 0x2d3a4a }); w.tech = true; }
-  { const w = person(c, -0.6, -0.8, { face: 0, stand: true, top: 0x2d3a4a }); w.tech = true; }
-  { const w = person(c, 4.1, -2.2, { wps: [[4.1, -2.2], [4.1, 2.8], [1.0, 3.0]], top: 0xe5412a }); w.tech = true; }
+  /* 2 mécaniciens, un par pont : le pont monte quand son mécanicien est à côté, redescend quand il part au coffre à outils */
+  const wA = [[-3.95, 1.1], [-3.95, -0.7], [-3.6, -2.7], [-4.0, -3.2], [-3.6, -2.7]], wB = [[3.95, -0.7], [3.95, 1.1], [3.6, -2.7], [4.0, -3.2], [3.6, -2.7]];
+  const a = person(c, wA[0][0], wA[0][1], { wps: wA, top: 0x2d3a4a }); a.tech = true; const b = person(c, wB[0][0], wB[0][1], { wps: wB, top: 0xe5412a }); b.tech = true;
+  Rm.wps = wA; if (Rm.cars) { Rm.cars[0].mech = a; Rm.cars[1].mech = b; } else { Rm.mechs = [a, b]; }
 }
 
 /* ------------------------------ FITNESS ------------------------------ */
@@ -370,9 +374,11 @@ function extraDress(id, c, Rm) { /* éléments ajoutés aux salles génériques 
   if (k === 'logistique' && id === 'devis') { xConveyor(c, 4.2, -0.6, 3.0, Rm); for (let i = 0; i < 2; i++) xPalletLoad(c, 3.6 + i * 0.0, 2.6 + i * 1.3, 2, 0xc79a63, 0, true, null); }
   if (k === 'logistique' && id === 'ventes') { for (const x of [-1.6, 1.6]) { box(c, 0.9, 0.5, 0.05, 0x1a1d21, x, 1.0, -4.62, { cast: false }); } }
 }
-function xTyreRackLite(c) { /* accueil garage : pile de pneus et étagère d'huiles en vitrine */
-  xTyreStack(c, -2.3, 3.4, 4); xTyreStack(c, -1.55, 3.7, 3);
-  const g = xg(c, 2.4, 3.6); for (const dx of [-0.8, 0.8]) box(g, 0.05, 1.5, 0.4, 0x2b2f36, dx, 0, 0, { metalness: 0.5 }); for (let l = 0; l < 3; l++) { box(g, 1.7, 0.04, 0.4, 0xe5412a, 0, 0.2 + l * 0.5, 0, { r: 0.0 }); for (let i = 0; i < 5; i++) box(g, 0.24, 0.3, 0.16, [0xffc400, 0xf2f4f5, 0xe5412a, 0x1f6feb, 0x20242a][(i + l) % 5], -0.7 + i * 0.35, 0.24 + l * 0.5, 0, { r: 0.03 }); }
+function xTyreRackLite(c) { /* accueil garage : vitrine pneus et huiles le long du mur, tapis d'entrée incrusté dans le carrelage */
+  xTyreStack(c, -4.25, 3.9, 4); xTyreStack(c, -3.55, 4.1, 3);
+  const g = xg(c, 4.0, 4.15); for (const dx of [-0.8, 0.8]) box(g, 0.05, 1.5, 0.4, 0x2b2f36, dx, 0, 0, { metalness: 0.5 }); for (let l = 0; l < 3; l++) { box(g, 1.7, 0.04, 0.4, 0xe5412a, 0, 0.2 + l * 0.5, 0, { r: 0.0 }); for (let i = 0; i < 5; i++) box(g, 0.24, 0.3, 0.16, [0xffc400, 0xf2f4f5, 0xe5412a, 0x1f6feb, 0x20242a][(i + l) % 5], -0.7 + i * 0.35, 0.24 + l * 0.5, 0, { r: 0.03 }); }
+  const tex = xSignTex(512, 256, (c2, w, h) => { c2.fillStyle = '#2b3036'; c2.fillRect(0, 0, w, h); c2.strokeStyle = '#e5412a'; c2.lineWidth = 10; c2.strokeRect(8, 8, w - 16, h - 16); c2.fillStyle = '#fff'; c2.font = '800 78px ' + FONT; c2.textAlign = 'center'; c2.textBaseline = 'middle'; c2.letterSpacing = '8px'; c2.fillText('ENTRÉE', w / 2, h / 2 + 4); });
+  const m = new THREE.Mesh(new THREE.PlaneGeometry(2.6, 1.3), new THREE.MeshStandardMaterial({ map: tex, roughness: 0.8 })); m.rotation.x = -Math.PI / 2; m.position.set(0, 0.035, 3.7); m.receiveShadow = true; c.add(m);
 }
 function extraLate(A, put, room) { /* voitures sur les ponts, chariot élévateur */
   if (SX.extra === 'garage') xGarageEnvCars();
@@ -589,9 +595,12 @@ function xMountLift(s, lf, lc) { /* colonnes + portique fixes, chariot mobile (r
   const f = lf.clone(true), k = lc.clone(true); f.rotation.x = k.rotation.x = -Math.PI / 2; paint(f, 0xe5412a, 0.35, 0.45); paint(k, 0x2b3440, 0.6, 0.35);
   const kg = new THREE.Group(); kg.add(k); s.g.add(f); s.g.add(kg); s.kg = kg;
 }
-function xAnimLifts(slots) { /* chaque pont monte 0.25 m -> 1.45 m en 5 s, reste 4 s en haut, redescend, reste 4 s ; la voiture suit */
+function xAnimLifts(slots) { /* le pont suit son mécanicien : monte quand il est à moins de 2,3 m, redescend quand il s'éloigne à plus de 3,1 m (5 s de course) ; la voiture suit */
   const LO = 0.25, HI = 1.75, T = 26;
-  ANIMS.push((t) => { for (const s of slots) { if (!s.kg) continue; const u = (((t / T) + s.phase) % 1) * T, e = u < 5 ? u / 5 : u < 9 ? 1 : u < 14 ? 1 - (u - 9) / 5 : 0, k = e * e * (3 - 2 * e), h = LO + (HI - LO) * k; s.kg.position.y = h; if (s.car) s.car.position.y = h + 0.3; } });
+  ANIMS.push((t, dt) => { for (const s of slots) { if (!s.kg) continue; let k;
+    if (s.mech && s.mech.g) { const p = s.mech.g.position, d = Math.hypot(p.x - s.x, p.z - s.z); if (s.near === undefined) { s.near = false; s.e = 0; } if (d < 2.3) s.near = true; else if (d > 3.1) s.near = false; const step = Math.min(dt || 0.016, 0.1) / 5; s.e = s.near ? Math.min(1, s.e + step) : Math.max(0, s.e - step); k = s.e * s.e * (3 - 2 * s.e); }
+    else { const u = (((t / T) + s.phase) % 1) * T, e = u < 5 ? u / 5 : u < 9 ? 1 : u < 14 ? 1 - (u - 9) / 5 : 0; k = e * e * (3 - 2 * e); }
+    const h = LO + (HI - LO) * k; s.kg.position.y = h; if (s.car) s.car.position.y = h + 0.3; } });
 }
 
 /* =====================================================================
@@ -632,32 +641,51 @@ function xFuelCanopy(x, z) {
   for (const sx of [-1, 1]) { box(g, 0.7, 0.18, 3.4, 0x3a444f, sx * 2.35, 0, 0, { r: 0.04 }); xPump(g, sx * 2.35, -0.9, 0); xPump(g, sx * 2.35, 0.9, Math.PI); }
   return g;
 }
-function xCarWash(x, z) { /* tunnel de lavage ouvert aux deux bouts, 2 brosses verticales + rouleau horizontal qui tournent */
+function xCarWash(x, z) { /* tunnel de lavage : parois basses vitrées pour voir la voiture, brosses + rouleau + mousse animés */
   const g = xg(scene, x, z, 0); const L = 9.5, W = 4.6, H = 3.5;
-  for (const s of [-1, 1]) box(g, L, H, 0.28, 0xdfe6ec, 0, 0, s * (W / 2 - 0.14), { r: 0.04, roughness: 0.55 });
+  const glass = new THREE.MeshStandardMaterial({ color: 0xbfe3f7, transparent: true, opacity: 0.28, roughness: 0.1, metalness: 0.1, depthWrite: false });
+  for (const s of [-1, 1]) { box(g, L, 0.7, 0.2, 0xdfe6ec, 0, 0, s * (W / 2 - 0.1), { r: 0.03 }); box(g, L, 1.5, 0.05, glass, 0, 0.7, s * (W / 2 - 0.1), { r: 0, cast: false }); }
+  for (const px of [-L / 2 + 0.2, 0, L / 2 - 0.2]) for (const s of [-1, 1]) box(g, 0.28, H, 0.28, 0xdfe6ec, px, 0, s * (W / 2 - 0.14), { r: 0.03 });
   box(g, L + 0.4, 0.4, W + 0.3, 0x2b6cb0, 0, H, 0, { r: 0.05 }); box(g, L + 0.5, 0.18, W + 0.4, 0xffffff, 0, H + 0.4, 0, { r: 0.03, cast: false });
-  const sign = new THREE.Mesh(new THREE.PlaneGeometry(4.6, 0.9), new THREE.MeshBasicMaterial({ map: xSignTex(512, 100, (c, w, h) => { c.fillStyle = '#0d3b6e'; c.fillRect(0, 0, w, h); c.fillStyle = '#9bd4ff'; c.font = '800 54px ' + FONT; c.textAlign = 'center'; c.textBaseline = 'middle'; c.letterSpacing = '6px'; c.fillText('LAVAGE AUTO', w / 2, h / 2 + 3); }), toneMapped: false }));
+  const fas = xSignTex(1024, 128, (c, w, h) => { c.fillStyle = '#0d3b6e'; c.fillRect(0, 0, w, h); c.fillStyle = '#9bd4ff'; c.font = '800 80px ' + FONT; c.textAlign = 'center'; c.textBaseline = 'middle'; c.letterSpacing = '12px'; c.fillText('LAVAGE AUTO', w / 2, h / 2 + 4); });
+  for (const s of [-1, 1]) { const f = new THREE.Mesh(new THREE.PlaneGeometry(L - 0.8, 0.8), new THREE.MeshBasicMaterial({ map: fas, toneMapped: false })); f.position.set(0, 2.85, s * (W / 2 + 0.02)); if (s < 0) f.rotation.y = Math.PI; g.add(f); }
+  const sign = new THREE.Mesh(new THREE.PlaneGeometry(4.4, 0.8), new THREE.MeshBasicMaterial({ map: fas, toneMapped: false }));
   sign.position.set(-L / 2 - 0.22, H + 0.2, 0); sign.rotation.y = -Math.PI / 2; g.add(sign);
   const stripe = xStripe(0x2b8be0, 0xffffff, 10, [1, 1]); const bm = new THREE.MeshStandardMaterial({ map: stripe, roughness: 0.9 });
   const brushes = [];
-  for (const [bx, bz] of [[-0.6, -1.5], [-0.6, 1.5], [2.0, -1.5], [2.0, 1.5]]) { const b = cyl(g, 0.34, 0.34, 2.3, bm, bx, 0.1, bz, 14, { cast: true }); brushes.push(b); }
+  for (const [bx, bz] of [[-0.6, -1.3], [-0.6, 1.3], [2.0, -1.3], [2.0, 1.3]]) { const b = cyl(g, 0.34, 0.34, 2.3, bm, bx, 0.1, bz, 14, { cast: true }); brushes.push(b); }
   const roll = cyl(g, 0.3, 0.3, 3.0, bm, 1.0, 1.2, 0, 14); roll.rotation.x = Math.PI / 2; box(g, 0.2, 0.5, 3.4, 0x3a444f, 1.0, 2.95, 0, { r: 0.02 });
-  ANIMS.push((t) => { brushes.forEach((b, i) => { b.rotation.y = t * (i % 2 ? 6 : -6); }); roll.rotation.y = t * 5; });
+  const foamM = new THREE.MeshStandardMaterial({ color: 0xffffff, transparent: true, opacity: 0.8, roughness: 0.5 }); const foam = [];
+  for (let i = 0; i < 14; i++) { const m = new THREE.Mesh(new THREE.SphereGeometry(0.16, 8, 6), foamM); g.add(m); foam.push(m); }
+  ANIMS.push((t) => { brushes.forEach((b, i) => { b.rotation.y = t * (i % 2 ? 6 : -6); }); roll.rotation.y = t * 5; foam.forEach((m, i) => { const u = (t * 0.45 + i / 14) % 1; m.position.set(-1.0 + ((i * 37) % 10) * 0.42, 0.5 + u * 1.7, ((i * 53) % 7 - 3) * 0.3); const k = 0.5 + u; m.scale.set(k, k, k); m.material.opacity = 0.8; m.visible = true; }); });
   return g;
 }
-function xTowTruck(x, z, ry, car) {
+function xTowTruck(x, z, ry, car) { /* dépanneuse plateau : cabine arrondie vitrée, jantes, barre de feux, plateau qui bascule */
   const g = xg(scene, x, z, ry); const white = 0xf4f6f8, red = 0xe5412a, dark = 0x1b2026;
-  box(g, 6.4, 0.3, 2.2, 0x3a444f, 0, 0.55, 0, { r: 0.04 }); /* châssis */
-  box(g, 1.9, 1.55, 2.1, white, 2.1, 0.85, 0, { r: 0.1 }); box(g, 0.2, 0.8, 1.9, 0x8fc4e8, 3.05, 1.45, 0, { r: 0.02, metalness: 0.4 }); box(g, 1.9, 0.26, 2.14, red, 2.1, 1.1, 0, { r: 0.04, cast: false });
-  const bed = xg(g, -0.9, 0, 0); const plate = box(bed, 4.2, 0.18, 2.1, 0x2b3440, 0, 0.85, 0, { r: 0.03 }); box(bed, 4.2, 0.16, 0.14, red, 0, 0.98, 1.06, { r: 0.02 }); box(bed, 4.2, 0.16, 0.14, red, 0, 0.98, -1.06, { r: 0.02 });
-  for (const wx of [-2.4, -0.9, 2.1]) for (const wz of [-1.05, 1.05]) { const w = xh(g, 0.5, 0.35, dark, wx, 0.5, wz, 'z'); }
-  const beacon = box(g, 0.34, 0.18, 0.7, mat(0xffb020, { emissive: 0xffa000, emissiveIntensity: 1 }), 2.1, 2.4, 0, { r: 0.04, cast: false });
-  ANIMS.push((t) => { beacon.material.emissiveIntensity = (Math.sin(t * 7) > 0) ? 2.2 : 0.2; });
-  if (car) { car.position.set(0, 1.34, 0); car.rotation.y = 0; bed.add(car); }
+  const glass = new THREE.MeshStandardMaterial({ color: 0x1d2c3a, roughness: 0.08, metalness: 0.6 });
+  const tyre = mat(0x15171b, { roughness: 0.9 }), rim = mat(0xc9d1d8, { metalness: 0.85, roughness: 0.3 });
+  box(g, 6.2, 0.28, 2.0, 0x2b3440, 0, 0.55, 0, { r: 0.05, metalness: 0.4 });
+  box(g, 1.95, 1.0, 2.05, white, 2.15, 0.7, 0, { r: 0.18 }); /* bas de cabine */
+  box(g, 1.55, 0.95, 1.95, white, 1.95, 1.55, 0, { r: 0.22 }); /* habitacle */
+  box(g, 0.08, 0.7, 1.7, glass, 2.74, 1.62, 0, { r: 0.02, cast: false }); /* pare-brise */
+  for (const s2 of [-1, 1]) box(g, 1.0, 0.55, 0.06, glass, 1.85, 1.75, s2 * 0.99, { r: 0.02, cast: false });
+  box(g, 1.97, 0.22, 2.09, red, 2.15, 0.95, 0, { r: 0.04, cast: false }); box(g, 0.14, 0.34, 2.1, 0x3a444f, 3.18, 0.4, 0, { r: 0.05 }); /* bandeau + pare-chocs */
+  for (const s2 of [-1, 1]) { box(g, 0.06, 0.16, 0.34, mat(0xfff2c0, { emissive: 0xffe9a0, emissiveIntensity: 1.2 }), 3.18, 0.92, s2 * 0.7, { r: 0.02, cast: false }); }
+  box(g, 0.1, 0.16, 0.9, 0x2b3036, 3.2, 0.78, 0, { r: 0.02, cast: false });
+  const bar = box(g, 0.42, 0.14, 1.5, 0x2b3036, 1.95, 2.5, 0, { r: 0.04 }); const la = box(g, 0.3, 0.12, 0.5, mat(0xffa000, { emissive: 0xff8a00, emissiveIntensity: 1 }), 1.95, 2.62, -0.45, { r: 0.04, cast: false }), lb = box(g, 0.3, 0.12, 0.5, mat(0xffa000, { emissive: 0xff8a00, emissiveIntensity: 1 }), 1.95, 2.62, 0.45, { r: 0.04, cast: false });
+  ANIMS.push((t) => { const f = Math.sin(t * 7) > 0; la.material = f ? la.material : la.material; la.material.emissiveIntensity = f ? 2.4 : 0.15; lb.material.emissiveIntensity = f ? 0.15 : 2.4; });
+  for (const [wx, wz] of [[2.35, 1.0], [2.35, -1.0], [-1.2, 1.0], [-1.2, -1.0], [-2.3, 1.0], [-2.3, -1.0]]) { const w = new THREE.Group(); w.position.set(wx, 0.5, wz); g.add(w); const t = new THREE.Mesh(new THREE.CylinderGeometry(0.5, 0.5, 0.34, 20), tyre); t.rotation.x = Math.PI / 2; t.castShadow = true; w.add(t); const r = new THREE.Mesh(new THREE.CylinderGeometry(0.28, 0.28, 0.36, 14), rim); r.rotation.x = Math.PI / 2; w.add(r); box(g, 1.0, 0.1, 0.12, white, wx, 0.98, wz * 1.0, { r: 0.03, cast: false }); }
+  /* plateau basculant : pivot à l'arrière du châssis */
+  const piv = xg(g, -2.6, 0, 0, 0.9); const bed = xg(piv, 2.0, 0, 0);
+  box(bed, 4.0, 0.14, 2.1, 0x39424e, 0, 0, 0, { r: 0.03, metalness: 0.5 }); box(bed, 4.0, 0.04, 1.9, 0x2b3036, 0, 0.14, 0, { r: 0.0, cast: false });
+  for (const s2 of [-1, 1]) { box(bed, 4.0, 0.2, 0.1, red, 0, 0.14, s2 * 1.0, { r: 0.03 }); }
+  box(bed, 0.14, 0.9, 2.1, 0x39424e, 1.95, 0.14, 0, { r: 0.03 }); /* ridelle avant */
+  ANIMS.push((t) => { const u = (t % 22) / 22, e = u < 0.15 ? u / 0.15 : u < 0.4 ? 1 : u < 0.55 ? 1 - (u - 0.4) / 0.15 : 0, k = e * e * (3 - 2 * e); piv.rotation.z = k * 0.2; });
+  if (car) { car.position.set(0, 0.32, 0); car.rotation.y = 0; bed.add(car); }
   return g;
 }
 function xGarageEnv(PX, PZ, PW, PD) {
-  const ax0 = PX + PW / 2 + 0.3, ax1 = 37.5, az0 = PZ - PD / 2 - 5, az1 = PZ + PD / 2 + 6;
+  const ax0 = PX + PW / 2 + 0.3, ax1 = 37.5, az0 = PZ - PD / 2 + 1.5, az1 = PZ + PD / 2 + 7;
   const cx = (ax0 + ax1) / 2, cz = (az0 + az1) / 2, w = ax1 - ax0, d = az1 - az0;
   const tex = TEX.asphaltPlain.clone(); tex.needsUpdate = true; tex.repeat.set(w / 9, d / 9);
   const ap = new THREE.Mesh(new THREE.PlaneGeometry(w, d), new THREE.MeshStandardMaterial({ map: tex, roughness: 0.92, color: 0xe0e0e0 })); ap.rotation.x = -Math.PI / 2; ap.position.set(cx, 0.057, cz); ap.receiveShadow = true; scene.add(ap);
@@ -665,9 +693,9 @@ function xGarageEnv(PX, PZ, PW, PD) {
   box(scene, w + 0.3, 0.16, 0.3, curbM, cx, 0, az1 + 0.15, { r: 0.04 }); box(scene, 0.3, 0.16, d, curbM, ax1 + 0.15, 0, cz, { r: 0.04 }); box(scene, w, 0.16, 0.3, curbM, cx, 0, az0 - 0.15, { r: 0.04 });
   const yel = new THREE.MeshStandardMaterial({ color: 0xf2c200, roughness: 1 });
   const line = (lw, ld, lx, lz) => { const m = new THREE.Mesh(new THREE.PlaneGeometry(lw, ld), yel); m.rotation.x = -Math.PI / 2; m.position.set(lx, 0.062, lz); scene.add(m); };
-  line(0.14, 5.8, cx - 4, PZ - 2.5); line(0.14, 5.8, cx + 4, PZ - 2.5);
-  xPylon(ax0 + 1.6, az0 + 1.4, -Math.PI / 2 + 0.25);
-  xFuelCanopy(ax0 + 8.2, az0 + 6.0);
+  
+  xPylon(ax0 + 2.4, az0 + 2.0, -Math.PI / 2 + 0.25);
+  xFuelCanopy(ax0 + 9.4, az0 + 6.0);
   xCarWash(ax0 + 17.6, az1 - 3.4);
   for (let i = 0; i < 5; i++) xTyreStack(scene, ax0 + 2.2 + (i % 3) * 0.95, az1 - 2.6 + Math.floor(i / 3) * 1.0, 4 + (i % 2), 0x1c1f24);
   for (const [lx, lz] of [[ax0 + 1.0, az1 - 0.8], [ax1 - 1.0, az0 + 0.8]]) lamp(lx, lz, 0);
@@ -677,9 +705,9 @@ function xGarageEnvCars() { /* appelé en fin de chargement (extraLate) : les vo
   const { ax0, ax1, az0, az1 } = window.__gEnv || {}; if (ax0 === undefined) return;
   xCars().then((cars) => {
     if (!cars || !cars.length) return;
-    const fuelX = ax0 + 8.2, fuelZ = az0 + 6.0;
+    const fuelX = ax0 + 9.4, fuelZ = az0 + 6.0;
     xCarAt(cars, 2, fuelX, fuelZ, Math.PI / 2, 4.2);
-    const ts = xCarAt(cars, 5, 0, 0, 0, 4.2); scene.remove(ts);
+    const ts = xCarAt(cars, 5, 0, 0, 0, 3.5); scene.remove(ts);
     xTowTruck(ax1 - 4.8, az0 + 3.2, Math.PI, ts);
     const inWash = xCarAt(cars, 4, ax0 + 14, az1 - 3.4, 0, 4.2);
     ANIMS.push((t) => { const u = (t % 18) / 18; inWash.visible = u < 0.9; inWash.position.x = ax0 + 14.6 + Math.min(u / 0.9, 1) * 6.4; });

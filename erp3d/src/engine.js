@@ -1510,8 +1510,9 @@ function tradeElec(c) {
   for (let i = 0; i < 2; i++) { const z = -2.6 - i * 0.9; box(c, 0.4, 1.5, 0.7, 0x9aa5b1, -4.7, 0, z, { r: 0.03, roughness: 0.4, metalness: 0.5 }); box(c, 0.02, 1.2, 0.55, 0x6f7b88, -4.49, 0.15, z, { r: 0, cast: false }); box(c, 0.03, 0.06, 0.06, mat(i ? 0xe5484d : 0x35d36e, { emissive: i ? 0xe5484d : 0x35d36e, emissiveIntensity: 1.8 }), -4.48, 1.2, z + 0.2, { r: 0, cast: false }); }
 }
 /* touches d'intérieur modernes : lampadaire design à halo chaud, table d'appoint avec vase et feuillage */
+function roomSofaCol(id) { const pal = [0x3b4a5c, 0x8a5a44, TH.sofa, 0x5b6b4a]; if (SX.bakery) { pal[0] = pal[1] = pal[2] = pal[3] = TH.sofa; } else if (SX.trade) { pal[0] = TH.sofa; pal[3] = TH.sofa; } return pal[id.length % 4]; }
 function loungeSofa(c, id, px, pz, ry = Math.PI / 2) { /* canapé design : assise tissu, coussins, pieds bois */
-    const pal = [0x3b4a5c, 0x8a5a44, TH.sofa, 0x5b6b4a]; if (SX.bakery) { pal[0] = pal[1] = pal[2] = pal[3] = TH.sofa; } else if (SX.trade) { pal[0] = TH.sofa; pal[3] = TH.sofa; } const col = pal[id.length % 4], fab = mat(col, { roughness: 0.95 }), oak = mat(0xc89b6a, { roughness: 0.5 });
+    const col = roomSofaCol(id); c.userData.sofaCol = col; const fab = mat(col, { roughness: 0.95 }), oak = mat(0xc89b6a, { roughness: 0.5 });
     const sg = new THREE.Group(); sg.position.set(px, 0, pz); sg.rotation.y = ry; c.add(sg);
     box(sg, 2.1, 0.26, 0.9, fab, 0, 0.16, 0, { r: 0.07 }); box(sg, 2.1, 0.5, 0.2, fab, 0, 0.3, -0.36, { r: 0.08 });
     for (const s of [-1, 1]) box(sg, 0.16, 0.34, 0.9, fab, s * 1.0, 0.24, 0, { r: 0.06 });
@@ -2232,7 +2233,7 @@ Promise.all(Object.keys(ACC_URLS).map((k) => loadGLB(ACC_URLS[k]).then((m) => [k
   const put = (parent, k, mode, size, x, y, z, ry = 0) => { if (!A[k]) return null; const g = normGLB(A[k], mode, size); g.position.set(x, y, z); g.rotation.y = ry; parent.add(g); return g; };
   // plantes et canapés des bureaux
   accSlots.plant.forEach((sl, i) => { if (!A.plant3 && !A.plant2) return; sl.kids.forEach((m) => sl.c.remove(m)); const k = (i % 2 && A.plant2) || !A.plant3 ? 'plant2' : 'plant3'; put(sl.c, k, 'h', (sl.tall ? 1.75 : 1.25) * sl.s, sl.x, 0, sl.z, R() * 6); });
-  if (A.couchA && !SX.bakery) accSlots.sofa.forEach((sl) => { sl.kids.forEach((m) => sl.c.remove(m)); put(sl.c, 'couchA', 'l', sl.w, sl.x, 0, sl.z, 0); });
+  if (A.couchA && !SX.bakery) accSlots.sofa.forEach((sl) => { sl.kids.forEach((m) => sl.c.remove(m)); const cg = put(sl.c, 'couchA', 'l', sl.w, sl.x, 0, sl.z, 0); const rid = Object.keys(rooms).find((q) => rooms[q].c === sl.c); const sc = sl.c.userData.sofaCol ?? (rid ? roomSofaCol(rid) : null); if (cg && sc !== null) cg.traverse((o) => { if (o.isMesh && o.material) { const om = o.material; const nm = om.clone(); nm.map = null; nm.color.set(sc); nm.onBeforeCompile = om.onBeforeCompile; nm.customProgramCacheKey = om.customProgramCacheKey; nm.userData = om.userData; o.material = nm; } }); });
   if (A.forklift) accSlots.fk.forEach((sl) => { sl.fk.visible = false; put(sl.c, 'forklift', 'l', 2.5, sl.fk.position.x, 0, sl.fk.position.z, sl.fk.rotation.y); });
   // accessoires de bureau
   const room = (id) => rooms[id] && rooms[id].c;
