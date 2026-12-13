@@ -783,7 +783,7 @@ if (!SHOP) (function fynupSign() {
   const SW = 12.4, SH = 5.0, k = 300, g0 = new THREE.Group(); g0.position.set(0, roofY + 3.7, D / 2 - 0.7); roofG.add(g0);
   // caisson sombre + liseré
   const panel = new THREE.Mesh(new THREE.BoxGeometry(SW + 0.6, SH + 0.6, 0.3), fadeMat(new THREE.MeshStandardMaterial({ color: TH.signPanel, roughness: 0.55, metalness: 0.05 }))); panel.position.z = -0.2; panel.castShadow = true; g0.add(panel);
-  for (const sx of [-4.6, 4.6]) { const sup = new THREE.Mesh(new THREE.BoxGeometry(0.3, 1.6, 0.3), fadeMat(new THREE.MeshStandardMaterial({ color: 0xcfd8de, roughness: 0.5, metalness: 0.3 }))); sup.position.set(sx, -SH / 2 - 0.5, -0.2); g0.add(sup); }
+  for (const sx of [-4.6, 4.6]) { const sup = new THREE.Mesh(new THREE.BoxGeometry(0.26, 1.4, 0.26), fadeMat(new THREE.MeshStandardMaterial({ color: 0x8a949e, roughness: 0.5, metalness: 0.3, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2 }))); sup.position.set(sx, -SH / 2 - 0.55, -0.2); g0.add(sup); }
   const mk = (halo) => { const cv = document.createElement('canvas'); cv.width = Math.round(SW * k * (halo ? 0.5 : 1)); cv.height = Math.round(SH * k * (halo ? 0.5 : 1)); const g = cv.getContext('2d'); const t = ptex(cv);
     const redraw = () => { g.clearRect(0, 0, cv.width, cv.height); g.save(); if (halo) { g.scale(0.5, 0.5); g.shadowColor = TH.glowS; g.shadowBlur = 40; } const W = SW * k, H = SH * k; for (let n = 0; n < (halo ? 3 : 1); n++) drawLogo(g, W / 2, H / 2, H * 0.74, W * 0.82, true); g.restore();
       if (!halo) { g.globalCompositeOperation = 'source-in'; const gr = g.createLinearGradient(0, 0, cv.width, 0); gr.addColorStop(0, TH.roofS[0]); gr.addColorStop(0.55, TH.roofS[1]); gr.addColorStop(1, TH.roofS[2]); g.fillStyle = gr; g.fillRect(0, 0, cv.width, cv.height); g.globalCompositeOperation = 'source-over'; } t.needsUpdate = true; };
@@ -1763,11 +1763,12 @@ const LT = SX.trade; /* secteur Service : trafic allégé */
   // places : 7 de chaque côté, lignes blanches, allée centrale avec marquage
   const lineM = new THREE.MeshStandardMaterial({ color: 0xf2f2ee, roughness: 1 });
   const bayD = 3.5, rowA = PZ - PD / 2 + bayD / 2, rowB = PZ + PD / 2 - bayD / 2, x0 = PX - PW / 2;
-  for (const rz of [rowA, rowB]) for (let i = 0; i <= 7; i++) { const l = new THREE.Mesh(new THREE.PlaneGeometry(0.12, bayD - 0.2), lineM); l.rotation.x = -Math.PI / 2; l.position.set(x0 + i * 3, 0.062, rz); scene.add(l); }
-  for (let i = 0; i < 9; i++) { const l = new THREE.Mesh(new THREE.PlaneGeometry(1.0, 0.12), lineM); l.rotation.x = -Math.PI / 2; l.position.set(x0 + 1.2 + i * 2.35, 0.062, PZ); scene.add(l); }
+  const MARK = SX.extra !== 'garage'; /* garage : parking sans marquage au sol */
+  if (MARK) for (const rz of [rowA, rowB]) for (let i = 0; i <= 7; i++) { const l = new THREE.Mesh(new THREE.PlaneGeometry(0.12, bayD - 0.2), lineM); l.rotation.x = -Math.PI / 2; l.position.set(x0 + i * 3, 0.062, rz); scene.add(l); }
+  if (MARK) for (let i = 0; i < 9; i++) { const l = new THREE.Mesh(new THREE.PlaneGeometry(1.0, 0.12), lineM); l.rotation.x = -Math.PI / 2; l.position.set(x0 + 1.2 + i * 2.35, 0.062, PZ); scene.add(l); }
   // flèches de circulation
   const arrM = new THREE.MeshStandardMaterial({ color: 0xf2f2ee, roughness: 1 });
-  for (const ax of [x0 + 4, x0 + 12.5]) { const sh = new THREE.Shape(); sh.moveTo(0.6, 0); sh.lineTo(-0.2, 0.35); sh.lineTo(-0.2, 0.12); sh.lineTo(-0.7, 0.12); sh.lineTo(-0.7, -0.12); sh.lineTo(-0.2, -0.12); sh.lineTo(-0.2, -0.35); const a = new THREE.Mesh(new THREE.ShapeGeometry(sh), arrM); a.rotation.x = -Math.PI / 2; a.position.set(ax, 0.063, PZ - 1.0); scene.add(a); }
+  if (MARK) for (const ax of [x0 + 4, x0 + 12.5]) { const sh = new THREE.Shape(); sh.moveTo(0.6, 0); sh.lineTo(-0.2, 0.35); sh.lineTo(-0.2, 0.12); sh.lineTo(-0.7, 0.12); sh.lineTo(-0.7, -0.12); sh.lineTo(-0.2, -0.12); sh.lineTo(-0.2, -0.35); const a = new THREE.Mesh(new THREE.ShapeGeometry(sh), arrM); a.rotation.x = -Math.PI / 2; a.position.set(ax, 0.063, PZ - 1.0); scene.add(a); }
   // voitures (variées) dans les places
   const cols = [0x2a4d8f, 0xe9e9e9, 0x2f9e6e, 0x39424e, 0xb5342c, 0xd9a24f, 0x8a97a6, 0x1f2a37];
   const taken = new Set(SX.trade ? [0, 1, 3, 4, 5, 6, 7, 8, 10, 11, 13] : [0, 1, 3, 4, 7, 8]);                                  // places libres + bornes de recharge

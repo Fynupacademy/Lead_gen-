@@ -703,31 +703,58 @@ function xGarageEnv(PX, PZ, PW, PD) {
   /* signalétique au sol : entrée (voie centrale) et sortie */
   xFloorArrow(inX, az0 + 1.2, 0); xFloorArrow(inX, az0 + 3.0, 0); xFloorText(inX + 1.0, az0 + 2.1, 'ENTRÉE', Math.PI / 2, '#ffffff');
   xFloorArrow(outX, az0 + 1.2, Math.PI); xFloorArrow(outX, az0 + 3.0, Math.PI); xFloorText(outX - 1.0, az0 + 2.1, 'SORTIE', Math.PI / 2, '#ffd24a');
-  xPylon(ax1 - 1.6, az0 + 1.8, -Math.PI / 2 + 0.2);
+  xPylon(ax1 - 1.6, az0 + 1.8, Math.PI / 2);
   xFuelCanopy(inX, az0 + 6.0);
   xCarWash(ax0 + 17.6, az1 - 3.4);
   for (let i = 0; i < 5; i++) xTyreStack(scene, ax0 + 0.9 + (i % 3) * 0.95, az1 - 1.6 + Math.floor(i / 3) * 0.9, 4 + (i % 2), 0x1c1f24);
   for (const [lx, lz] of [[ax0 + 0.8, az1 - 4.4], [ax1 - 1.0, az1 - 0.8]]) lamp(lx, lz, 0);
+  /* sens de circulation du lavage : flèches dans le tunnel et avant l'entrée */
+  const wx = ax0 + 17.6, wz = az1 - 3.4;
+  for (const dx of [-5.6, -3.2, -0.8, 1.6, 4.0]) xFloorArrow(wx + dx, wz, Math.PI / 2, 0x9bd4ff);
+  /* espace dépannage dédié : emplacement délimité, marquage jaune, panneau */
+  { const bx = ax1 - 6.2, bz = az0 + 8.0, BW = 8.4, BD = 3.8; const ym = new THREE.MeshBasicMaterial({ color: 0xf2c200, toneMapped: false, polygonOffset: true, polygonOffsetFactor: -3, polygonOffsetUnits: -3 });
+    const ln = (a, b, x, z) => { const m = new THREE.Mesh(new THREE.PlaneGeometry(a, b), ym); m.rotation.x = -Math.PI / 2; m.position.set(x, 0.07, z); scene.add(m); };
+    ln(BW, 0.16, bx, bz - BD / 2); ln(BW, 0.16, bx, bz + BD / 2); ln(0.16, BD, bx - BW / 2, bz); ln(0.16, BD, bx + BW / 2, bz);
+    for (let i = 0; i < 8; i++) { const h = new THREE.Mesh(new THREE.PlaneGeometry(0.12, 0.9), ym); h.rotation.x = -Math.PI / 2; h.rotation.z = 0.7; h.position.set(bx - BW / 2 + 0.9 + i * 1.0, 0.07, bz + BD / 2 + 0.55); scene.add(h); }
+        const tex = xSignTex(512, 220, (c, w, h) => { c.fillStyle = '#e5412a'; c.fillRect(0, 0, w, h); c.fillStyle = '#fff'; c.font = '800 84px ' + FONT; c.textAlign = 'center'; c.textBaseline = 'middle'; c.letterSpacing = '4px'; c.fillText('DÉPANNAGE', w / 2, 82); c.font = '700 54px ' + FONT; c.fillText('24h / 24', w / 2, 162); });
+    const g = xg(scene, bx + BW / 2 - 0.9, bz + BD / 2 + 0.5, 0); cyl(g, 0.06, 0.06, 2.6, 0x3a444f, 0, 0, 0, 8);
+    const sg = new THREE.Mesh(new THREE.PlaneGeometry(2.4, 1.03), new THREE.MeshBasicMaterial({ map: tex, toneMapped: false })); sg.position.set(0, 2.5, 0.02); g.add(sg);
+    const sg2 = sg.clone(); sg2.rotation.y = Math.PI; sg2.position.z = -0.02; g.add(sg2); }
   window.__gEnv = { ax0, ax1, az0, az1, inX, outX, zR };
 }
 function xGarageEnvCars() { /* appelé en fin de chargement (extraLate) : les voitures sont prêtes */
-  const { ax0, ax1, az0, az1, inX, outX, zR } = window.__gEnv || {}; if (ax0 === undefined) return;
+  const { ax0, ax1, az0, az1, inX, outX } = window.__gEnv || {}; if (ax0 === undefined) return;
   xCars().then((cars) => {
     if (!cars || !cars.length) return;
     const ts = xCarAt(cars, 5, 0, 0, 0, 3.5); scene.remove(ts); const lift = ts.userData.lift || 0.3;
     xTowTruck(ax1 - 6.2, az0 + 8.0, Math.PI, ts, lift);
-    for (let i = 0; i < 2; i++) xCarAt(cars, i * 2 + 1, ax0 + 5.6 + i * 4.9, az1 - 1.9, 0, 4.2);
-    /* circulation : entrée par la route, plein à la baie, sortie par l'autre voie (virages arrondis, vitesse lissée) */
-    const bayZ = az0 + 6.0, rowZ = az1 - 6.2, R = 1.8, zS = az0 - 1.0; /* départ/arrivée juste après le raccord, hors des voies de la ville */
-    const pts = [[inX, zR], [inX, rowZ - R], [inX - R, rowZ], [outX + R, rowZ], [outX, rowZ - R], [outX, zR]];
-    const path = new THREE.CurvePath(); path.add(new THREE.LineCurve3(new THREE.Vector3(inX, 0, zS), new THREE.Vector3(inX, 0, rowZ - R)));
-    path.add(new THREE.QuadraticBezierCurve3(new THREE.Vector3(inX, 0, rowZ - R), new THREE.Vector3(inX, 0, rowZ), new THREE.Vector3(inX - R, 0, rowZ)));
-    path.add(new THREE.LineCurve3(new THREE.Vector3(inX - R, 0, rowZ), new THREE.Vector3(outX + R, 0, rowZ)));
-    path.add(new THREE.QuadraticBezierCurve3(new THREE.Vector3(outX + R, 0, rowZ), new THREE.Vector3(outX, 0, rowZ), new THREE.Vector3(outX, 0, rowZ - R)));
-    path.add(new THREE.LineCurve3(new THREE.Vector3(outX, 0, rowZ - R), new THREE.Vector3(outX, 0, zS)));
-    const L = path.getLength(), stopS = bayZ - zS + 1.0, V = 4.0, HOLD = 5.0, T = 30;
-    const sAt = (u) => { /* u en secondes depuis l'arrivée : accélère, s'arrête à la baie HOLD s, repart */ const t1 = stopS / V; if (u < 0) return 0; if (u < t1) { const k = u / t1; return stopS * (k * (2 - k)); } if (u < t1 + HOLD) return stopS; const k = Math.min(1, (u - t1 - HOLD) / ((L - stopS) / V)); return stopS + (L - stopS) * (k * k * (3 - 2 * k) * 0.35 + k * 0.65); };
-    for (let i = 0; i < 2; i++) { const car = xCarAt(cars, i * 3 + 2, inX, zS, 0, 4.2); const y0 = car.position.y;
-      ANIMS.push((t) => { const u = ((t + i * T / 2) % T); const life = (stopS / V) + HOLD + (L - stopS) / V + 0.3; if (u > life) { car.visible = false; return; } car.visible = true; const sd = Math.min(sAt(u), L - 0.01); const k = sd / L; const p = path.getPointAt(k), tg = path.getTangentAt(k); car.position.set(p.x, y0, p.z); car.rotation.y = Math.atan2(-tg.z, tg.x) + Math.PI; const sc = Math.min(1, sd / 1.5, (L - sd) / 1.5); car.scale.setScalar(Math.max(0.001, sc * sc * (3 - 2 * sc))); }); }
+    for (let i = 0; i < 2; i++) xCarAt(cars, i * 2 + 1, ax0 + 5.6 + i * 4.9, az1 - 1.4, 0, 4.2);
+    /* les voitures de la station sont de vraies voitures de la ville : elles circulent sur l'anneau (voie sud, vers l'est),
+       tournent à droite dans la station, font le plein, ressortent par l'autre voie et se réinsèrent dans la circulation */
+    const V0 = 3.8, LANE = 20.1, bayZ = az0 + 6.0, rowZ = az1 - 6.2, R = 1.8, zC = az0 - 0.6;
+    const sAtX = (X) => { let best = 0, bd = 1e9; for (let q = 0; q < RING.len; q += 0.1) { const p = pathAt(RING, q, -1), d = Math.abs(p.x - X) + 3 * Math.abs(p.z - LANE); if (d < bd) { bd = d; best = q; } } return best; };
+    const sIn = sAtX(inX - 2.5), sOut = sAtX(outX + 2.5), RL = RING.len;
+    const v3 = (x, z) => new THREE.Vector3(x, 0, z); const path = new THREE.CurvePath();
+    path.add(new THREE.QuadraticBezierCurve3(v3(inX - 2.5, LANE), v3(inX, LANE), v3(inX, zC)));
+    path.add(new THREE.LineCurve3(v3(inX, zC), v3(inX, rowZ - R)));
+    path.add(new THREE.QuadraticBezierCurve3(v3(inX, rowZ - R), v3(inX, rowZ), v3(inX - R, rowZ)));
+    path.add(new THREE.LineCurve3(v3(inX - R, rowZ), v3(outX + R, rowZ)));
+    path.add(new THREE.QuadraticBezierCurve3(v3(outX + R, rowZ), v3(outX, rowZ), v3(outX, rowZ - R)));
+    path.add(new THREE.LineCurve3(v3(outX, rowZ - R), v3(outX, zC)));
+    path.add(new THREE.QuadraticBezierCurve3(v3(outX, zC), v3(outX, LANE), v3(outX + 2.5, LANE)));
+    const L2 = path.getLength(), stopS = path.curves[0].getLength() + (bayZ + 1.0 - zC), HOLD = 5.0, a1 = V0 * V0 / (2 * stopS), t1 = 2 * stopS / V0, a2 = 1.6, ta = V0 / a2, da = V0 * V0 / (2 * a2);
+    const sAt = (u) => { if (u < t1) return V0 * u - a1 * u * u / 2; if (u < t1 + HOLD) return stopS; const v = u - t1 - HOLD; return v < ta ? stopS + a2 * v * v / 2 : stopS + da + V0 * (v - ta); };
+    for (let i = 0; i < 2; i++) {
+      const car = xCarAt(cars, i * 3 + 2, 0, 0, 0, 4.2), y0 = car.position.y; const st = { mode: 'ring', s: (sOut + RL * (0.5 * i + 0.1)) % RL, u: 0, armed: true, trav: 0, sx: null, sz: 0, sa: 0 }; (window.__gcars = window.__gcars || []).push({ car, st });
+      ANIMS.push((t, dt) => {
+        dt = Math.min(dt || 0.016, 0.05); let x, z, tx, tz;
+        if (st.mode === 'ring') { const step = V0 * dt, prev = st.s; st.s = (st.s + step) % RL; const p = pathAt(RING, st.s, -1); x = p.x; z = p.z; tx = Math.sin(p.ang); tz = Math.cos(p.ang);
+          if (st.armed && ((sIn - prev + RL) % RL) <= step) { st.mode = 'st'; st.u = 0; } else if (!st.armed) { st.trav += step; if (st.trav > RL * 0.5) st.armed = true; } }
+        else { st.u += dt; const sd = sAt(st.u); if (sd >= L2 - 0.02) { st.mode = 'ring'; st.s = sOut; st.armed = false; st.trav = 0; const p = pathAt(RING, st.s, -1); x = p.x; z = p.z; tx = Math.sin(p.ang); tz = Math.cos(p.ang); }
+          else { const k = Math.max(0, sd) / L2, p = path.getPointAt(k), tg = path.getTangentAt(k); x = p.x; z = p.z; tx = tg.x; tz = tg.z; } }
+        const ang = Math.atan2(tz, -tx);
+        if (st.sx === null) { st.sx = x; st.sz = z; st.sa = ang; } else { const kp = 1 - Math.exp(-dt * 14), ka = 1 - Math.exp(-dt * 8); st.sx += (x - st.sx) * kp; st.sz += (z - st.sz) * kp; let d = ang - st.sa; d = Math.atan2(Math.sin(d), Math.cos(d)); st.sa += d * ka; }
+        car.position.set(st.sx, y0, st.sz); car.rotation.y = st.sa; });
+    }
   }).catch((e) => console.error('garage env', String(e)));
 }
