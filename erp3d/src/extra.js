@@ -693,10 +693,10 @@ function xGarageEnv(PX, PZ, PW, PD) {
   const ax0 = PX + PW / 2 + 0.3, ax1 = 37.5, az0 = PZ - PD / 2 + 1.5, az1 = PZ + PD / 2 + 7;
   const cx = (ax0 + ax1) / 2, cz = (az0 + az1) / 2, w = ax1 - ax0, d = az1 - az0;
   const tex = TEX.asphaltPlain.clone(); tex.needsUpdate = true; tex.repeat.set(w / 9, d / 9);
-  const asM = new THREE.MeshStandardMaterial({ map: tex, roughness: 0.92, color: 0xe0e0e0 });
+  const asM = new THREE.MeshStandardMaterial({ map: tex, roughness: 0.92 });
   const ap = new THREE.Mesh(new THREE.PlaneGeometry(w, d), asM); ap.rotation.x = -Math.PI / 2; ap.position.set(cx, 0.057, cz); ap.receiveShadow = true; scene.add(ap);
   const inX = ax0 + 9.4, outX = ax0 + 3.4, zR = 20.4; /* voie d'entrée (axe de la baie) et voie de sortie, raccordées à la route */
-  for (const lx of [inX, outX]) { const c = new THREE.Mesh(new THREE.PlaneGeometry(4.4, az0 - zR + 0.2), asM); c.rotation.x = -Math.PI / 2; c.position.set(lx, 0.059, (zR + az0) / 2 - 0.1); c.receiveShadow = true; scene.add(c); }
+  for (const lx of [inX, outX]) { const ln = az0 - zR + 0.2, tb = TEX.asphaltBranch.clone(); tb.needsUpdate = true; tb.repeat.set(1, ln / 9); const c = new THREE.Mesh(new THREE.PlaneGeometry(4.4, ln), new THREE.MeshStandardMaterial({ map: tb, roughness: 0.92 })); c.rotation.x = -Math.PI / 2; c.position.set(lx, 0.059, (zR + az0) / 2 - 0.1); c.receiveShadow = true; scene.add(c); }
   const curbM = mat(0xdfe3e6, { roughness: 0.8 }), cw = (x0, x1) => ({ w: x1 - x0, x: (x0 + x1) / 2 });
   box(scene, w + 0.3, 0.16, 0.3, curbM, cx, 0, az1 + 0.15, { r: 0.04 }); box(scene, 0.3, 0.16, d, curbM, ax1 + 0.15, 0, cz, { r: 0.04 });
   { const g1 = cw(ax0, outX - 2.2), g2 = cw(outX + 2.2, inX - 2.2), g3 = cw(inX + 2.2, ax1); for (const g of [g1, g2, g3]) box(scene, g.w, 0.16, 0.3, curbM, g.x, 0, az0 - 0.15, { r: 0.04 }); }
