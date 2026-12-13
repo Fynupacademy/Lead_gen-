@@ -12,6 +12,7 @@ if [ "$SEC" = boulangerie ]; then for n in AV_W4 AV_M3 AV_T1; do sed -i "s#^impo
 if [ "$SEC" != boulangerie ]; then sed -i "s#^import VAN_D_URL from .*#const VAN_D_URL = '';#" src/_entry.js; fi
 if [ "$SEC" != service ] && [ "$SEC" != logistique ] && [ "$SEC" != stores ] && [ "$SEC" != btp ]; then sed -i "s#^import VAN_\([AB]\)_URL from .*#const VAN_\1_URL = '';#" src/_entry.js; fi
 if [ "$SEC" != boulangerie ]; then sed -i "s#^import PPL_BM from .*#const PPL_BM = '';#" src/_entry.js; fi
+if [ "$SEC" != garage ]; then for n in LIFT_F LIFT_C; do sed -i "s#^import $n from .*#const $n = '';#" src/_entry.js; done; fi
 npx esbuild src/_entry.js --bundle --minify --format=iife --target=es2020 --loader:.glb=dataurl --define:__SECTOR__="\"$SEC\"" --outfile=dist/app_$SEC.js --log-level=warning
 SEC=$SEC python3 - <<'PY'
 import base64,os

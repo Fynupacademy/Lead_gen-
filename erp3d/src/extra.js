@@ -75,15 +75,9 @@ function xTyreRack(c, x, z, w = 2.4, levels = 3) {
     for (let i = 0; i < 4; i++) { const t = xh(g, 0.3, 0.22, 0x1c1f24, -w / 2 + 0.38 + i * ((w - 0.7) / 3), y + 0.35, 0, 'z', { roughness: 0.9 }); t.rotation.set(Math.PI / 2, 0, 0); xh(g, 0.16, 0.225, 0xa4abb3, -w / 2 + 0.38 + i * ((w - 0.7) / 3), y + 0.35, 0, 'z', { metalness: 0.7, roughness: 0.35 }); } }
   ao(g, w + 0.2, 0.9, 0, 0, 1.2); return g;
 }
-function xLift(c, x, z, up, Rm) { /* pont à 4 colonnes : rails à hauteur variable ; place la voiture (chargée plus tard) */
-  const g = xg(c, x, z), rail = 0x2b3440, y = up ? 1.05 : 0.2;
-  for (const sx of [-1.3, 1.3]) for (const sz of [-2.1, 2.1]) box(g, 0.18, 2.1, 0.18, 0xe5412a, sx, 0, sz, { r: 0.02, roughness: 0.4, metalness: 0.3 });
-  for (const sx of [-1.3, 1.3]) box(g, 0.14, 0.12, 4.4, 0xe5412a, sx, 2.0, 0, { r: 0.02, roughness: 0.4, metalness: 0.3 });
-  box(g, 2.6, 0.12, 0.14, 0xe5412a, 0, 2.0, -2.1, { r: 0.02 });
-  for (const sx of [-0.62, 0.62]) { box(g, 0.5, 0.1, 4.2, rail, sx, y, 0, { r: 0.02, roughness: 0.35, metalness: 0.6 }); }
-  box(g, 1.7, 0.06, 0.3, 0x4a525c, 0, y + 0.02, 1.9, { r: 0.01 });
-  ao(g, 3.0, 4.6, 0, 0, 1.3);
-  Rm.cars = Rm.cars || []; Rm.cars.push({ x, z, y: y + 0.1, ry: Math.PI / 2 }); return g;
+function xLift(c, x, z, up, Rm) { /* pont à 2 colonnes (modèle CAO build123d : colonnes, portique, chariot + 4 bras) — ajouté après chargement des GLB (extraLate) */
+  const g = xg(c, x, z); ao(g, 3.2, 4.6, 0, 0, 1.3);
+  Rm.cars = Rm.cars || []; Rm.cars.push({ x, z, y: 0.5, ry: Math.PI / 2, g, phase: up ? 0 : 0.5 }); return g;
 }
 function xGarageStock(c, Rm, BZ) {
   Rm.dyn.boxes = [];
@@ -382,7 +376,7 @@ function xTyreRackLite(c) { /* accueil garage : pile de pneus et étagère d'hui
 }
 function extraLate(A, put, room) { /* voitures sur les ponts, chariot élévateur */
   if (SX.extra === 'garage' && rooms.planning && rooms.planning.cars) {
-    xCars().then((cars) => { if (!cars || !cars.length) return; rooms.planning.cars.forEach((s, i) => { const src = cars[(i * 3 + 1) % cars.length]; const cc = src.clone(true); const L = (src.userData.len || 3.7); const g = new THREE.Group(); const sc = 4.0 / L; cc.scale.multiplyScalar(sc); g.add(cc); g.position.set(s.x, s.y, s.z); g.rotation.y = s.ry; rooms.planning.c.add(g); }); });
+    Promise.all([loadGLB(LIFT_F), loadGLB(LIFT_C), xCars()]).then(([lf, lc, cars]) => { if (!cars || !cars.length) return; rooms.planning.cars.forEach((s, i) => { if (lf && lc) xMountLift(s, lf, lc); const src = cars[(i * 3 + 1) % cars.length]; const cc = src.clone(true); const L = (src.userData.len || 3.7); const g = new THREE.Group(); const sc = 4.0 / L; cc.scale.multiplyScalar(sc); g.add(cc); g.position.set(s.x, s.y, s.z); g.rotation.y = s.ry; rooms.planning.c.add(g); s.car = g; });  xAnimLifts(rooms.planning.cars); });
   }
   if (SX.extra === 'logistique' && A.forklift) { if (room('stock')) put(room('stock'), 'forklift', 'l', 2.4, 3.2, 0, -0.2, -0.6); if (room('planning')) put(room('planning'), 'forklift', 'l', 2.4, -0.6, 0, -2.2, 0.5); }
 }
@@ -587,4 +581,14 @@ function xDentalImaging(c, Rm, BZ) {
   xBoards('devis', c, Rm, BZ);
   person(c, 3.3, 2.9, { face: Math.PI, sit: true, top: 0xe8f7f2 }); person(c, -2.2, 1.8, { face: 1.57, stand: true, top: 0x2f66d6 });
   Rm.wps = [[-1.0, 3.9], [1.0, 0.4]]; person(c, -1.0, 3.9, { wps: Rm.wps, top: 0xf2b6c8 });
+}
+
+function xMountLift(s, lf, lc) { /* colonnes + portique fixes, chariot mobile (recoloré aux couleurs du garage) */
+  const paint = (o, col, met, rough) => o.traverse((m) => { if (m.isMesh) { m.material = new THREE.MeshStandardMaterial({ color: col, metalness: met, roughness: rough }); m.castShadow = true; m.receiveShadow = true; } });
+  const f = lf.clone(true), k = lc.clone(true); f.rotation.x = k.rotation.x = -Math.PI / 2; paint(f, 0xe5412a, 0.35, 0.45); paint(k, 0x2b3440, 0.6, 0.35);
+  const kg = new THREE.Group(); kg.add(k); s.g.add(f); s.g.add(kg); s.kg = kg;
+}
+function xAnimLifts(slots) { /* chaque pont monte 0.25 m -> 1.45 m en 5 s, reste 4 s en haut, redescend, reste 4 s ; la voiture suit */
+  const LO = 0.25, HI = 1.45, T = 26;
+  ANIMS.push((t) => { for (const s of slots) { if (!s.kg) continue; const u = (((t / T) + s.phase) % 1) * T, e = u < 5 ? u / 5 : u < 9 ? 1 : u < 14 ? 1 - (u - 9) / 5 : 0, k = e * e * (3 - 2 * e), h = LO + (HI - LO) * k; s.kg.position.y = h; if (s.car) s.car.position.y = h + 0.3; } });
 }
