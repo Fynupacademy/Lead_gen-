@@ -375,6 +375,7 @@ function xTyreRackLite(c) { /* accueil garage : pile de pneus et étagère d'hui
   const g = xg(c, 2.4, 3.6); for (const dx of [-0.8, 0.8]) box(g, 0.05, 1.5, 0.4, 0x2b2f36, dx, 0, 0, { metalness: 0.5 }); for (let l = 0; l < 3; l++) { box(g, 1.7, 0.04, 0.4, 0xe5412a, 0, 0.2 + l * 0.5, 0, { r: 0.0 }); for (let i = 0; i < 5; i++) box(g, 0.24, 0.3, 0.16, [0xffc400, 0xf2f4f5, 0xe5412a, 0x1f6feb, 0x20242a][(i + l) % 5], -0.7 + i * 0.35, 0.24 + l * 0.5, 0, { r: 0.03 }); }
 }
 function extraLate(A, put, room) { /* voitures sur les ponts, chariot élévateur */
+  if (SX.extra === 'garage') xGarageEnvCars();
   if (SX.extra === 'garage' && rooms.planning && rooms.planning.cars) {
     Promise.all([loadGLB(LIFT_F), loadGLB(LIFT_C), xCars()]).then(([lf, lc, cars]) => { if (!cars || !cars.length) return; rooms.planning.cars.forEach((s, i) => { if (lf && lc) xMountLift(s, lf, lc); const src = cars[(i * 3 + 1) % cars.length]; const cc = src.clone(true); const L = (src.userData.len || 3.7); const g = new THREE.Group(); const sc = 4.0 / L; cc.scale.multiplyScalar(sc); g.add(cc); { g.updateMatrixWorld(true); const sz = new THREE.Box3().setFromObject(g).getSize(new THREE.Vector3()); cc.scale.multiplyScalar(4.2 / Math.max(sz.x, sz.z, 0.01)); } g.position.set(s.x, s.y, s.z); g.rotation.y = s.ry; rooms.planning.c.add(g); s.car = g; });  xAnimLifts(rooms.planning.cars); });
   }
@@ -591,4 +592,97 @@ function xMountLift(s, lf, lc) { /* colonnes + portique fixes, chariot mobile (r
 function xAnimLifts(slots) { /* chaque pont monte 0.25 m -> 1.45 m en 5 s, reste 4 s en haut, redescend, reste 4 s ; la voiture suit */
   const LO = 0.25, HI = 1.75, T = 26;
   ANIMS.push((t) => { for (const s of slots) { if (!s.kg) continue; const u = (((t / T) + s.phase) % 1) * T, e = u < 5 ? u / 5 : u < 9 ? 1 : u < 14 ? 1 - (u - 9) / 5 : 0, k = e * e * (3 - 2 * e), h = LO + (HI - LO) * k; s.kg.position.y = h; if (s.car) s.car.position.y = h + 0.3; } });
+}
+
+/* =====================================================================
+   DIORAMA GARAGE : l'extérieur raconte le métier (station, lavage, dépanneuse, enseigne, pneus)
+   ===================================================================== */
+function xCarAt(cars, i, x, z, ry, len = 4.2) { /* clone d'une voiture, mise à l'échelle réelle (longueur en m) */
+  const src = cars[i % cars.length]; const cc = src.clone(true); const g = new THREE.Group(); g.add(cc); g.updateMatrixWorld(true);
+  const sz = new THREE.Box3().setFromObject(g).getSize(new THREE.Vector3()); cc.scale.multiplyScalar(len / Math.max(sz.x, sz.z, 0.01));
+  g.position.set(x, 0.36, z); g.rotation.y = ry; scene.add(g); return g;
+}
+function xSignTex(w, h, fn) { const cv = document.createElement('canvas'); cv.width = w; cv.height = h; fn(cv.getContext('2d'), w, h); return ptex(cv); }
+function xPylon(x, z, ry) {
+  const g = xg(scene, x, z, ry); const T = SX.brand;
+  box(g, 0.5, 6.2, 0.5, 0x3a444f, 0, 0, 0, { r: 0.03, roughness: 0.5, metalness: 0.4 });
+  const tex = xSignTex(512, 768, (c, w, h) => {
+    c.fillStyle = '#12161b'; c.fillRect(0, 0, w, h); c.fillStyle = '#e5412a'; c.fillRect(0, 0, w, 210);
+    c.fillStyle = '#fff'; c.textAlign = 'center'; c.textBaseline = 'middle'; c.font = '800 96px ' + FONT; c.fillText(T.name, w / 2, 100);
+    c.font = '700 40px ' + FONT; c.letterSpacing = '8px'; c.fillText(T.sub, w / 2, 170); c.letterSpacing = '0px';
+    const rows = [['Diesel', '1.79'], ['Sans-plomb 95', '1.74'], ['Sans-plomb 98', '1.89'], ['Électrique', '0.36']];
+    rows.forEach(([a, b], i) => { const y = 270 + i * 86; c.fillStyle = '#1d242c'; c.fillRect(24, y - 34, w - 48, 70); c.fillStyle = '#d6dde4'; c.textAlign = 'left'; c.font = '600 36px ' + FONT; c.fillText(a, 44, y); c.fillStyle = '#ffd24a'; c.textAlign = 'right'; c.font = '800 48px ' + FONT; c.fillText(b, w - 44, y); });
+    c.fillStyle = '#9bd4ff'; c.textAlign = 'center'; c.font = '700 40px ' + FONT; c.fillText('LAVAGE · PNEUS · FREINS', w / 2, 660); c.fillStyle = '#fff'; c.font = '600 32px ' + FONT; c.fillText('Ouvert 7j/7', w / 2, 715);
+  });
+  for (const s of [1, -1]) { const p = new THREE.Mesh(new THREE.PlaneGeometry(2.1, 3.15), new THREE.MeshBasicMaterial({ map: tex, toneMapped: false })); p.position.set(0, 7.35, s * 0.18); if (s < 0) p.rotation.y = Math.PI; g.add(p); }
+  box(g, 2.2, 3.25, 0.3, 0x1b2026, 0, 5.75, 0, { r: 0.04 }); /* caisson */
+  return g;
+}
+function xPump(c, x, z, ry) {
+  const g = xg(c, x, z, ry); box(g, 0.55, 1.5, 0.38, 0xf1f3f5, 0, 0, 0, { r: 0.05, roughness: 0.4 }); box(g, 0.58, 0.28, 0.4, 0xe5412a, 0, 1.22, 0, { r: 0.04 });
+  const scr = new THREE.Mesh(new THREE.PlaneGeometry(0.34, 0.2), new THREE.MeshBasicMaterial({ color: 0x9be8ff, toneMapped: false })); scr.position.set(0, 1.0, 0.2); g.add(scr);
+  box(g, 0.12, 0.34, 0.1, 0x1b2026, 0.34, 0.7, 0.06, { r: 0.02 }); cyl(g, 0.02, 0.02, 0.34, 0x15171b, 0.36, 0.2, 0.1, 6);
+  return g;
+}
+function xFuelCanopy(x, z) {
+  const g = xg(scene, x, z, 0); const W = 9.6, D = 5.8, H = 4.6;
+  box(g, W, 0.42, D, 0xf4f6f8, 0, H, 0, { r: 0.06, roughness: 0.5 }); box(g, W + 0.06, 0.26, D + 0.06, 0xe5412a, 0, H + 0.1, 0, { r: 0.03, cast: false });
+  const lit = new THREE.Mesh(new THREE.PlaneGeometry(W - 0.4, D - 0.4), new THREE.MeshBasicMaterial({ color: 0xfff4d8, toneMapped: false })); lit.rotation.x = Math.PI / 2; lit.position.y = H - 0.01; g.add(lit);
+  for (const sx of [-1, 1]) for (const sz of [-1, 1]) box(g, 0.36, H, 0.36, 0xdfe4e8, sx * (W / 2 - 0.9), 0, sz * (D / 2 - 0.5), { r: 0.04, roughness: 0.4 });
+  for (const sx of [-1, 1]) { box(g, 0.7, 0.18, 3.4, 0x3a444f, sx * 2.35, 0, 0, { r: 0.04 }); xPump(g, sx * 2.35, -0.9, 0); xPump(g, sx * 2.35, 0.9, Math.PI); }
+  return g;
+}
+function xCarWash(x, z) { /* tunnel de lavage ouvert aux deux bouts, 2 brosses verticales + rouleau horizontal qui tournent */
+  const g = xg(scene, x, z, 0); const L = 9.5, W = 4.6, H = 3.5;
+  for (const s of [-1, 1]) box(g, L, H, 0.28, 0xdfe6ec, 0, 0, s * (W / 2 - 0.14), { r: 0.04, roughness: 0.55 });
+  box(g, L + 0.4, 0.4, W + 0.3, 0x2b6cb0, 0, H, 0, { r: 0.05 }); box(g, L + 0.5, 0.18, W + 0.4, 0xffffff, 0, H + 0.4, 0, { r: 0.03, cast: false });
+  const sign = new THREE.Mesh(new THREE.PlaneGeometry(4.6, 0.9), new THREE.MeshBasicMaterial({ map: xSignTex(512, 100, (c, w, h) => { c.fillStyle = '#0d3b6e'; c.fillRect(0, 0, w, h); c.fillStyle = '#9bd4ff'; c.font = '800 54px ' + FONT; c.textAlign = 'center'; c.textBaseline = 'middle'; c.letterSpacing = '6px'; c.fillText('LAVAGE AUTO', w / 2, h / 2 + 3); }), toneMapped: false }));
+  sign.position.set(-L / 2 - 0.22, H + 0.2, 0); sign.rotation.y = -Math.PI / 2; g.add(sign);
+  const stripe = xStripe(0x2b8be0, 0xffffff, 10, [1, 1]); const bm = new THREE.MeshStandardMaterial({ map: stripe, roughness: 0.9 });
+  const brushes = [];
+  for (const [bx, bz] of [[-0.6, -1.5], [-0.6, 1.5], [2.0, -1.5], [2.0, 1.5]]) { const b = cyl(g, 0.34, 0.34, 2.3, bm, bx, 0.1, bz, 14, { cast: true }); brushes.push(b); }
+  const roll = cyl(g, 0.3, 0.3, 3.0, bm, 1.0, 1.2, 0, 14); roll.rotation.x = Math.PI / 2; box(g, 0.2, 0.5, 3.4, 0x3a444f, 1.0, 2.95, 0, { r: 0.02 });
+  ANIMS.push((t) => { brushes.forEach((b, i) => { b.rotation.y = t * (i % 2 ? 6 : -6); }); roll.rotation.y = t * 5; });
+  return g;
+}
+function xTowTruck(x, z, ry, car) {
+  const g = xg(scene, x, z, ry); const white = 0xf4f6f8, red = 0xe5412a, dark = 0x1b2026;
+  box(g, 6.4, 0.3, 2.2, 0x3a444f, 0, 0.55, 0, { r: 0.04 }); /* châssis */
+  box(g, 1.9, 1.55, 2.1, white, 2.1, 0.85, 0, { r: 0.1 }); box(g, 0.2, 0.8, 1.9, 0x8fc4e8, 3.05, 1.45, 0, { r: 0.02, metalness: 0.4 }); box(g, 1.9, 0.26, 2.14, red, 2.1, 1.1, 0, { r: 0.04, cast: false });
+  const bed = xg(g, -0.9, 0, 0); const plate = box(bed, 4.2, 0.18, 2.1, 0x2b3440, 0, 0.85, 0, { r: 0.03 }); box(bed, 4.2, 0.16, 0.14, red, 0, 0.98, 1.06, { r: 0.02 }); box(bed, 4.2, 0.16, 0.14, red, 0, 0.98, -1.06, { r: 0.02 });
+  for (const wx of [-2.4, -0.9, 2.1]) for (const wz of [-1.05, 1.05]) { const w = xh(g, 0.5, 0.35, dark, wx, 0.5, wz, 'z'); }
+  const beacon = box(g, 0.34, 0.18, 0.7, mat(0xffb020, { emissive: 0xffa000, emissiveIntensity: 1 }), 2.1, 2.4, 0, { r: 0.04, cast: false });
+  ANIMS.push((t) => { beacon.material.emissiveIntensity = (Math.sin(t * 7) > 0) ? 2.2 : 0.2; });
+  if (car) { car.position.set(0, 1.34, 0); car.rotation.y = 0; bed.add(car); }
+  return g;
+}
+function xGarageEnv(PX, PZ, PW, PD) {
+  const ax0 = PX + PW / 2 + 0.3, ax1 = 37.5, az0 = PZ - PD / 2 - 5, az1 = PZ + PD / 2 + 6;
+  const cx = (ax0 + ax1) / 2, cz = (az0 + az1) / 2, w = ax1 - ax0, d = az1 - az0;
+  const tex = TEX.asphaltPlain.clone(); tex.needsUpdate = true; tex.repeat.set(w / 9, d / 9);
+  const ap = new THREE.Mesh(new THREE.PlaneGeometry(w, d), new THREE.MeshStandardMaterial({ map: tex, roughness: 0.92, color: 0xe0e0e0 })); ap.rotation.x = -Math.PI / 2; ap.position.set(cx, 0.057, cz); ap.receiveShadow = true; scene.add(ap);
+  const curbM = mat(0xdfe3e6, { roughness: 0.8 });
+  box(scene, w + 0.3, 0.16, 0.3, curbM, cx, 0, az1 + 0.15, { r: 0.04 }); box(scene, 0.3, 0.16, d, curbM, ax1 + 0.15, 0, cz, { r: 0.04 }); box(scene, w, 0.16, 0.3, curbM, cx, 0, az0 - 0.15, { r: 0.04 });
+  const yel = new THREE.MeshStandardMaterial({ color: 0xf2c200, roughness: 1 });
+  const line = (lw, ld, lx, lz) => { const m = new THREE.Mesh(new THREE.PlaneGeometry(lw, ld), yel); m.rotation.x = -Math.PI / 2; m.position.set(lx, 0.062, lz); scene.add(m); };
+  line(0.14, 5.8, cx - 4, PZ - 2.5); line(0.14, 5.8, cx + 4, PZ - 2.5);
+  xPylon(ax0 + 1.6, az0 + 1.4, -Math.PI / 2 + 0.25);
+  xFuelCanopy(ax0 + 8.2, az0 + 6.0);
+  xCarWash(ax0 + 17.6, az1 - 3.4);
+  for (let i = 0; i < 5; i++) xTyreStack(scene, ax0 + 2.2 + (i % 3) * 0.95, az1 - 2.6 + Math.floor(i / 3) * 1.0, 4 + (i % 2), 0x1c1f24);
+  for (const [lx, lz] of [[ax0 + 1.0, az1 - 0.8], [ax1 - 1.0, az0 + 0.8]]) lamp(lx, lz, 0);
+  window.__gEnv = { ax0, ax1, az0, az1 };
+}
+function xGarageEnvCars() { /* appelé en fin de chargement (extraLate) : les voitures sont prêtes */
+  const { ax0, ax1, az0, az1 } = window.__gEnv || {}; if (ax0 === undefined) return;
+  xCars().then((cars) => {
+    if (!cars || !cars.length) return;
+    const fuelX = ax0 + 8.2, fuelZ = az0 + 6.0;
+    xCarAt(cars, 2, fuelX, fuelZ, Math.PI / 2, 4.2);
+    const ts = xCarAt(cars, 5, 0, 0, 0, 4.2); scene.remove(ts);
+    xTowTruck(ax1 - 4.8, az0 + 3.2, Math.PI, ts);
+    const inWash = xCarAt(cars, 4, ax0 + 14, az1 - 3.4, 0, 4.2);
+    ANIMS.push((t) => { const u = (t % 18) / 18; inWash.visible = u < 0.9; inWash.position.x = ax0 + 14.6 + Math.min(u / 0.9, 1) * 6.4; });
+    for (let i = 0; i < 3; i++) xCarAt(cars, i * 2 + 1, ax0 + 3.2 + i * 3.2, az1 - 5.8, Math.PI / 2 * (i % 2 ? 1 : -1) + 0, 4.2);
+  }).catch((e) => console.error('garage env', String(e)));
 }

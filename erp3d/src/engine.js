@@ -1790,6 +1790,7 @@ const LT = SX.trade; /* secteur Service : trafic allégé */
   for (let i = 0; i < 6; i++) { bush(scene, PX - PW / 2 + 1.2 + i * 3.4, PZ + PD / 2 + 0.95, 0.7, 0x6fa05f, 0); }
   for (const x of [PX - 8, PX + 8]) lamp(x, PZ + PD / 2 + 0.7, -Math.PI / 2);
   for (const x of [PX - 8, PX + 8]) lamp(x, PZ - PD / 2 - 0.7, Math.PI / 2);
+  if (SX.extra === 'garage') xGarageEnv(PX, PZ, PW, PD);
   parkTick = (dt, t) => { const k = 0.55 + 0.35 * Math.sin(t * 2.2); evPads.forEach((p) => { if (p.material.transparent && p.material.opacity < 1) p.material.opacity = 0.14 + 0.26 * k; }); };
 })();
 /* promenade animée entre le boulevard et la ville : piste cyclable, trottoir, passants et cyclistes */
