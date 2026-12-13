@@ -376,7 +376,7 @@ function xTyreRackLite(c) { /* accueil garage : pile de pneus et étagère d'hui
 }
 function extraLate(A, put, room) { /* voitures sur les ponts, chariot élévateur */
   if (SX.extra === 'garage' && rooms.planning && rooms.planning.cars) {
-    Promise.all([loadGLB(LIFT_F), loadGLB(LIFT_C), xCars()]).then(([lf, lc, cars]) => { if (!cars || !cars.length) return; rooms.planning.cars.forEach((s, i) => { if (lf && lc) xMountLift(s, lf, lc); const src = cars[(i * 3 + 1) % cars.length]; const cc = src.clone(true); const L = (src.userData.len || 3.7); const g = new THREE.Group(); const sc = 4.0 / L; cc.scale.multiplyScalar(sc); g.add(cc); g.position.set(s.x, s.y, s.z); g.rotation.y = s.ry; rooms.planning.c.add(g); s.car = g; });  xAnimLifts(rooms.planning.cars); });
+    Promise.all([loadGLB(LIFT_F), loadGLB(LIFT_C), xCars()]).then(([lf, lc, cars]) => { if (!cars || !cars.length) return; rooms.planning.cars.forEach((s, i) => { if (lf && lc) xMountLift(s, lf, lc); const src = cars[(i * 3 + 1) % cars.length]; const cc = src.clone(true); const L = (src.userData.len || 3.7); const g = new THREE.Group(); const sc = 4.0 / L; cc.scale.multiplyScalar(sc); g.add(cc); { g.updateMatrixWorld(true); const sz = new THREE.Box3().setFromObject(g).getSize(new THREE.Vector3()); cc.scale.multiplyScalar(4.2 / Math.max(sz.x, sz.z, 0.01)); } g.position.set(s.x, s.y, s.z); g.rotation.y = s.ry; rooms.planning.c.add(g); s.car = g; });  xAnimLifts(rooms.planning.cars); });
   }
   if (SX.extra === 'logistique' && A.forklift) { if (room('stock')) put(room('stock'), 'forklift', 'l', 2.4, 3.2, 0, -0.2, -0.6); if (room('planning')) put(room('planning'), 'forklift', 'l', 2.4, -0.6, 0, -2.2, 0.5); }
 }
@@ -589,6 +589,6 @@ function xMountLift(s, lf, lc) { /* colonnes + portique fixes, chariot mobile (r
   const kg = new THREE.Group(); kg.add(k); s.g.add(f); s.g.add(kg); s.kg = kg;
 }
 function xAnimLifts(slots) { /* chaque pont monte 0.25 m -> 1.45 m en 5 s, reste 4 s en haut, redescend, reste 4 s ; la voiture suit */
-  const LO = 0.25, HI = 1.45, T = 26;
+  const LO = 0.25, HI = 1.75, T = 26;
   ANIMS.push((t) => { for (const s of slots) { if (!s.kg) continue; const u = (((t / T) + s.phase) % 1) * T, e = u < 5 ? u / 5 : u < 9 ? 1 : u < 14 ? 1 - (u - 9) / 5 : 0, k = e * e * (3 - 2 * e), h = LO + (HI - LO) * k; s.kg.position.y = h; if (s.car) s.car.position.y = h + 0.3; } });
 }
