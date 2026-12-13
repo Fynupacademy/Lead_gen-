@@ -119,8 +119,8 @@ function specks(g, s, n, rgb, a0, a1, sz = 2) { for (let i = 0; i < n; i++) { g.
 /* enrobé réaliste : gris anthracite, grain fin, traces de roues, rapiéçages, lignes blanches usées */
 function drawAsphalt(g, w, kind) {
   g.fillStyle = '#3d4045'; g.fillRect(0, 0, w, w);
-  blotch(g, w, 70, '70,74,80', 0.16, 30, 110);           // zones plus claires
-  blotch(g, w, 60, '24,26,30', 0.2, 30, 120);            // zones plus sombres
+  blotch(g, w, 70, '70,74,80', 0.05, 30, 110);           // zones plus claires
+  blotch(g, w, 60, '24,26,30', 0.06, 30, 120);            // zones plus sombres
   // traces de roues : bandes lissées plus sombres le long de chaque voie
   const tracks = kind === 'ring' ? [0.26, 0.74] : kind === 'branch' ? [0.25, 0.75] : [];
   for (const c of tracks) for (const o of [-0.085, 0.085]) { const x = (c + o) * w, gr = g.createLinearGradient(x - w * 0.05, 0, x + w * 0.05, 0); gr.addColorStop(0, 'rgba(18,20,24,0)'); gr.addColorStop(0.5, 'rgba(18,20,24,0.26)'); gr.addColorStop(1, 'rgba(18,20,24,0)'); g.fillStyle = gr; g.fillRect(x - w * 0.05, 0, w * 0.1, w); }
