@@ -125,3 +125,15 @@ Architecture : Formulaire de saisie (avec login e-mail + mot de passe) vers Supa
 - Extérieur boulangerie : fait dans la variante boutique (le fichier boulangerie d'origine garde l'immeuble vitré).
 - Variante services : seul le stock est spécifique.
 - Intégration à la Carte FynUp (bouton vers la maquette hébergée) : seulement sur demande de Pierrot.
+
+## Pièces animées fabriquées en CAO (build123d)
+But : des machines nettes (pont élévateur, convoyeur, tapis, fauteuil…) qu'on anime dans la maquette.
+1. Installer dans un venv : `uv venv v && uv pip install --python v/bin/python build123d` (PyPI suffit ; ne pas lancer le `curl | sh` du site).
+2. Écrire la pièce en Python (exemple : `erp3d/tools/cad/lift.py`). Séparer en un GLB fixe et un GLB par partie mobile.
+3. PIÈGE UNITÉS : build123d travaille en millimètres. Multiplier par 1000 avant l'export (`scale(part, 1000)`), `linear_deflection=4`, sinon la pièce est 1000 fois trop petite et invisible.
+4. Axe : le GLB sort en Z vers le haut ; dans three.js faire `rotation.x = -Math.PI / 2`.
+5. Import : `import X from '../assets/<dossier>/x.glb'` dans `head.js`, ligne neutralisée dans `build_sector.sh` pour les secteurs qui ne l'utilisent pas ; chargement par `loadGLB` dans `extraLate` ; recolorer les matériaux au thème.
+6. Animation : enregistrer une fonction `(t, dt) => …` dans `ANIMS` (appelée dans `updateWorld`, coupée si REDUCED). Exemple : `xAnimLifts` dans `src/extra.js`.
+7. ÉCHELLE : ne jamais se fier à `userData.len` ; mesurer avec `Box3.setFromObject` puis rescaler (voiture 4,2 m de long). Vérifier à l'image que voitures, personnes et machines ont des proportions réelles.
+8. Poids : ~90 Ko par pièce simple, 600–800 Ko si très détaillée. Plafond du fichier 16 Mo (actuellement ~12 Mo).
+Règle de design : une animation vedette par maquette (garage = ponts, boulangerie = four, logistique = convoyeur…), les petits mouvements en complément.
