@@ -376,8 +376,7 @@ function extraDress(id, c, Rm) { /* éléments ajoutés aux salles génériques 
 }
 function xTyreRackLite(c) { /* accueil garage : vitrine pneus et huiles le long du mur, tapis d'entrée incrusté dans le carrelage */
   xTyreStack(c, -4.25, 3.9, 4); xTyreStack(c, -3.55, 4.1, 3);
-  const g = xg(c, 4.0, 4.15); for (const dx of [-0.8, 0.8]) box(g, 0.05, 1.5, 0.4, 0x2b2f36, dx, 0, 0, { metalness: 0.5 }); for (let l = 0; l < 3; l++) { box(g, 1.7, 0.04, 0.4, 0xe5412a, 0, 0.2 + l * 0.5, 0, { r: 0.0 }); for (let i = 0; i < 5; i++) box(g, 0.24, 0.3, 0.16, [0xffc400, 0xf2f4f5, 0xe5412a, 0x1f6feb, 0x20242a][(i + l) % 5], -0.7 + i * 0.35, 0.24 + l * 0.5, 0, { r: 0.03 }); }
-  const tex = xSignTex(512, 256, (c2, w, h) => { c2.fillStyle = '#2b3036'; c2.fillRect(0, 0, w, h); c2.strokeStyle = '#e5412a'; c2.lineWidth = 10; c2.strokeRect(8, 8, w - 16, h - 16); c2.fillStyle = '#fff'; c2.font = '800 78px ' + FONT; c2.textAlign = 'center'; c2.textBaseline = 'middle'; c2.letterSpacing = '8px'; c2.fillText('ENTRÉE', w / 2, h / 2 + 4); });
+  const tex = xSignTex(512, 256, (c2, w, h) => { c2.fillStyle = '#2b3036'; c2.fillRect(0, 0, w, h); c2.strokeStyle = '#e5412a'; c2.lineWidth = 10; c2.strokeRect(8, 8, w - 16, h - 16); c2.fillStyle = '#fff'; c2.font = '800 76px ' + FONT; c2.textAlign = 'center'; c2.textBaseline = 'middle'; c2.letterSpacing = '4px'; c2.fillText(String(SX.brand.name).toUpperCase(), w / 2, h / 2 - 22); c2.font = '700 38px ' + FONT; c2.letterSpacing = '10px'; c2.fillStyle = '#e5412a'; c2.fillText(String(SX.brand.sub || 'GARAGE AUTO').toUpperCase(), w / 2, h / 2 + 52); });
   const m = new THREE.Mesh(new THREE.PlaneGeometry(2.6, 1.3), new THREE.MeshStandardMaterial({ map: tex, roughness: 0.8 })); m.rotation.x = -Math.PI / 2; m.position.set(0, 0.035, 3.7); m.receiveShadow = true; c.add(m);
 }
 function extraLate(A, put, room) { /* voitures sur les ponts, chariot élévateur */
