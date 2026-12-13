@@ -1752,7 +1752,7 @@ const LT = SX.trade; /* secteur Service : trafic allégé */
   const PX = -2, PZ = 27.7, PW = 21, PD = 12;
   flat(PW, PD, PX, PZ, 0.056, asM(PW, PD));
   // liaisons routières : entrée depuis l'anneau, sortie vers le boulevard, + deux liaisons est/ouest vers le boulevard
-  const road = (len, wd, x, z, alongX) => { const t = TEX.asphaltBranch.clone(); t.needsUpdate = true; t.repeat.set(1, len / 9); const g = new THREE.PlaneGeometry(wd, len); g.rotateX(-Math.PI / 2); const m = new THREE.Mesh(g, new THREE.MeshStandardMaterial({ map: t, roughness: 0.92 })); m.position.set(x, 0.057, z); if (alongX) m.rotation.y = Math.PI / 2; m.receiveShadow = true; scene.add(m); };
+  const road = (len, wd, x, z, alongX) => { const t = TEX.asphaltBranch.clone(); t.needsUpdate = true; t.repeat.set(1, len / 9); const g = new THREE.PlaneGeometry(wd, len); g.rotateX(-Math.PI / 2); const m = new THREE.Mesh(g, new THREE.MeshStandardMaterial({ map: t, roughness: 0.92, polygonOffset: true, polygonOffsetFactor: -4, polygonOffsetUnits: -4 })); m.position.set(x, 0.057, z); if (alongX) m.rotation.y = Math.PI / 2; m.receiveShadow = true; scene.add(m); };
   road(0.9, 4.4, PX, 21.25, false); junction(PX, 21.3, 0, 1, 4.4, 1.5); junction(28.3, 10, 1, 0, 4.2, 1.8); junction(67.3, 10, -1, 0, 4.2, 1.8); junction(-28.3, -10, -1, 0, 4.2, 1.8); junction(-67.3, -10, 1, 0, 4.2, 1.8);       // entrée courte + sortie jusqu'au boulevard
   road(38.8, 4.2, 47.7, 10, true); road(38.8, 4.2, -47.7, -10, true);         // liaisons ring -> boulevard
   // bordures

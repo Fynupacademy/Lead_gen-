@@ -673,7 +673,7 @@ function xTowTruck(x, z, ry, car, lift = 0.3) { /* dépanneuse plateau : modèle
     if (bed) {
       g.updateMatrixWorld(true); const bbd = new THREE.Box3().setFromObject(bed), loc = g.worldToLocal(new THREE.Vector3(bbd.min.x, bbd.min.y, 0));
       const piv = new THREE.Group(); const gb = new THREE.Box3().setFromObject(bed); const sz = gb.getSize(new THREE.Vector3()); piv.position.set(g.worldToLocal(new THREE.Vector3(bbd.min.x, 0, 0)).x, g.worldToLocal(new THREE.Vector3(0, bbd.min.y, 0)).y, 0); g.add(piv); piv.attach(bed);
-      if (car) { car.position.set(sz.x / 2, 0.14 + lift, 0); car.rotation.y = 0; piv.add(car); }
+      if (car) { car.position.set(sz.x / 2, 0.14 + lift, 0); car.rotation.y = Math.PI; piv.add(car); }
       ANIMS.push((t) => { const u = (t % 22) / 22, e = u < 0.15 ? u / 0.15 : u < 0.4 ? 1 : u < 0.55 ? 1 - (u - 0.4) / 0.15 : 0, k = e * e * (3 - 2 * e); piv.rotation.z = k * 0.2; });
     } else if (car) { car.position.set(-1, 1.3, 0); g.add(car); }
     g.rotation.y = ry0;
@@ -696,7 +696,7 @@ function xGarageEnv(PX, PZ, PW, PD) {
   const asM = new THREE.MeshStandardMaterial({ map: tex, roughness: 0.92 });
   const ap = new THREE.Mesh(new THREE.PlaneGeometry(w, d), asM); ap.rotation.x = -Math.PI / 2; ap.position.set(cx, 0.057, cz); ap.receiveShadow = true; scene.add(ap);
   const inX = ax0 + 9.4, outX = ax0 + 3.4, zR = 20.4; /* voie d'entrée (axe de la baie) et voie de sortie, raccordées à la route */
-  for (const lx of [inX, outX]) { const ln = az0 - zR + 0.2, tb = TEX.asphaltBranch.clone(); tb.needsUpdate = true; tb.repeat.set(1, ln / 9); const c = new THREE.Mesh(new THREE.PlaneGeometry(4.4, ln), new THREE.MeshStandardMaterial({ map: tb, roughness: 0.92 })); c.rotation.x = -Math.PI / 2; c.position.set(lx, 0.059, (zR + az0) / 2 - 0.1); c.receiveShadow = true; scene.add(c); }
+  for (const lx of [inX, outX]) { const ln = az0 - zR + 0.2, tb = TEX.asphaltBranch.clone(); tb.needsUpdate = true; tb.repeat.set(1, ln / 9); const c = new THREE.Mesh(new THREE.PlaneGeometry(4.4, ln), new THREE.MeshStandardMaterial({ map: tb, roughness: 0.92, polygonOffset: true, polygonOffsetFactor: -5, polygonOffsetUnits: -5 })); c.rotation.x = -Math.PI / 2; c.position.set(lx, 0.066, (zR + az0) / 2 - 0.1); c.receiveShadow = true; scene.add(c); }
   const curbM = mat(0xdfe3e6, { roughness: 0.8 }), cw = (x0, x1) => ({ w: x1 - x0, x: (x0 + x1) / 2 });
   box(scene, w + 0.3, 0.16, 0.3, curbM, cx, 0, az1 + 0.15, { r: 0.04 }); box(scene, 0.3, 0.16, d, curbM, ax1 + 0.15, 0, cz, { r: 0.04 });
   { const g1 = cw(ax0, outX - 2.2), g2 = cw(outX + 2.2, inX - 2.2), g3 = cw(inX + 2.2, ax1); for (const g of [g1, g2, g3]) box(scene, g.w, 0.16, 0.3, curbM, g.x, 0, az0 - 0.15, { r: 0.04 }); }
@@ -718,16 +718,16 @@ function xGarageEnvCars() { /* appelé en fin de chargement (extraLate) : les vo
     xTowTruck(ax1 - 6.2, az0 + 8.0, Math.PI, ts, lift);
     for (let i = 0; i < 2; i++) xCarAt(cars, i * 2 + 1, ax0 + 5.6 + i * 4.9, az1 - 1.9, 0, 4.2);
     /* circulation : entrée par la route, plein à la baie, sortie par l'autre voie (virages arrondis, vitesse lissée) */
-    const bayZ = az0 + 6.0, rowZ = az1 - 6.2, R = 1.8;
+    const bayZ = az0 + 6.0, rowZ = az1 - 6.2, R = 1.8, zS = az0 - 1.0; /* départ/arrivée juste après le raccord, hors des voies de la ville */
     const pts = [[inX, zR], [inX, rowZ - R], [inX - R, rowZ], [outX + R, rowZ], [outX, rowZ - R], [outX, zR]];
-    const path = new THREE.CurvePath(); path.add(new THREE.LineCurve3(new THREE.Vector3(inX, 0, zR), new THREE.Vector3(inX, 0, rowZ - R)));
+    const path = new THREE.CurvePath(); path.add(new THREE.LineCurve3(new THREE.Vector3(inX, 0, zS), new THREE.Vector3(inX, 0, rowZ - R)));
     path.add(new THREE.QuadraticBezierCurve3(new THREE.Vector3(inX, 0, rowZ - R), new THREE.Vector3(inX, 0, rowZ), new THREE.Vector3(inX - R, 0, rowZ)));
     path.add(new THREE.LineCurve3(new THREE.Vector3(inX - R, 0, rowZ), new THREE.Vector3(outX + R, 0, rowZ)));
     path.add(new THREE.QuadraticBezierCurve3(new THREE.Vector3(outX + R, 0, rowZ), new THREE.Vector3(outX, 0, rowZ), new THREE.Vector3(outX, 0, rowZ - R)));
-    path.add(new THREE.LineCurve3(new THREE.Vector3(outX, 0, rowZ - R), new THREE.Vector3(outX, 0, zR)));
-    const L = path.getLength(), stopS = bayZ - zR + 1.0, V = 4.0, HOLD = 5.0, T = 30;
+    path.add(new THREE.LineCurve3(new THREE.Vector3(outX, 0, rowZ - R), new THREE.Vector3(outX, 0, zS)));
+    const L = path.getLength(), stopS = bayZ - zS + 1.0, V = 4.0, HOLD = 5.0, T = 30;
     const sAt = (u) => { /* u en secondes depuis l'arrivée : accélère, s'arrête à la baie HOLD s, repart */ const t1 = stopS / V; if (u < 0) return 0; if (u < t1) { const k = u / t1; return stopS * (k * (2 - k)); } if (u < t1 + HOLD) return stopS; const k = Math.min(1, (u - t1 - HOLD) / ((L - stopS) / V)); return stopS + (L - stopS) * (k * k * (3 - 2 * k) * 0.35 + k * 0.65); };
-    for (let i = 0; i < 2; i++) { const car = xCarAt(cars, i * 3 + 2, inX, zR, 0, 4.2); const y0 = car.position.y;
-      ANIMS.push((t) => { const u = ((t + i * T / 2) % T); const life = (stopS / V) + HOLD + (L - stopS) / V + 0.3; if (u > life) { car.visible = false; return; } car.visible = true; const sd = Math.min(sAt(u), L - 0.01); const k = sd / L; const p = path.getPointAt(k), tg = path.getTangentAt(k); car.position.set(p.x, y0, p.z); car.rotation.y = Math.atan2(-tg.z, tg.x); }); }
+    for (let i = 0; i < 2; i++) { const car = xCarAt(cars, i * 3 + 2, inX, zS, 0, 4.2); const y0 = car.position.y;
+      ANIMS.push((t) => { const u = ((t + i * T / 2) % T); const life = (stopS / V) + HOLD + (L - stopS) / V + 0.3; if (u > life) { car.visible = false; return; } car.visible = true; const sd = Math.min(sAt(u), L - 0.01); const k = sd / L; const p = path.getPointAt(k), tg = path.getTangentAt(k); car.position.set(p.x, y0, p.z); car.rotation.y = Math.atan2(-tg.z, tg.x) + Math.PI; const sc = Math.min(1, sd / 1.5, (L - sd) / 1.5); car.scale.setScalar(Math.max(0.001, sc * sc * (3 - 2 * sc))); }); }
   }).catch((e) => console.error('garage env', String(e)));
 }
