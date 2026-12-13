@@ -128,7 +128,7 @@ Architecture : Formulaire de saisie (avec login e-mail + mot de passe) vers Supa
 
 ## Pièces animées fabriquées en CAO (build123d)
 But : des machines nettes (pont élévateur, convoyeur, tapis, fauteuil…) qu'on anime dans la maquette.
-1. Installer dans un venv : `uv venv v && uv pip install --python v/bin/python build123d` (PyPI suffit ; ne pas lancer le `curl | sh` du site).
+1. Installé automatiquement par le script de l’environnement dans `/opt/cad` (lancer avec `/opt/cad/bin/python`). Sinon : `uv venv /opt/cad && uv pip install --python /opt/cad/bin/python build123d` (PyPI suffit ; ne pas lancer le `curl | sh` du site).
 2. Écrire la pièce en Python (exemple : `erp3d/tools/cad/lift.py`). Séparer en un GLB fixe et un GLB par partie mobile.
 3. PIÈGE UNITÉS : build123d travaille en millimètres. Multiplier par 1000 avant l'export (`scale(part, 1000)`), `linear_deflection=4`, sinon la pièce est 1000 fois trop petite et invisible.
 4. Axe : le GLB sort en Z vers le haut ; dans three.js faire `rotation.x = -Math.PI / 2`.
