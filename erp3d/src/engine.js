@@ -475,7 +475,7 @@ function straightRoad(w, d, x, z, rotated) {
   const pv = (w, d, x, z) => { const t = TEX.paving(w / 4, d / 4); const m = new THREE.Mesh(new THREE.PlaneGeometry(w, d), new THREE.MeshStandardMaterial({ map: t, color: 0xc9c3b6, roughness: 0.9 })); m.rotation.x = -Math.PI / 2; m.position.set(x, 0.07, z); m.receiveShadow = true; scene.add(m); };
   pv(40, 30, 0, 0);          // dalle autour du bâtiment
   pv(5, 6.5, 0, 13.35);      // allée (s'arrête au bord de l'anneau)
-  for (let i = 0; i < 7; i++) { const zb = new THREE.Mesh(new THREE.PlaneGeometry(6.4, 0.45), new THREE.MeshStandardMaterial({ color: 0xf2f2ee, roughness: 0.9 })); zb.rotation.x = -Math.PI / 2; zb.position.set(-1, 0.11, 16.8 + i * 0.72); zb.receiveShadow = true; scene.add(zb); }   // passage piéton sur l'anneau
+  for (let i = 0; i < 7; i++) { const zb = new THREE.Mesh(new THREE.PlaneGeometry(2.6, 0.4), new THREE.MeshStandardMaterial({ color: 0xdedcd4, roughness: 0.95 })); zb.rotation.x = -Math.PI / 2; zb.position.set(-1, 0.11, 17.15 + i * 0.62); zb.receiveShadow = true; scene.add(zb); }   // passage piéton sur l'anneau
   const road = (w, d, x, z) => { const t = TEX.asphalt.clone(); t.needsUpdate = true; t.repeat.set(1, 1); const m = new THREE.Mesh(new THREE.PlaneGeometry(w, d), new THREE.MeshStandardMaterial({ map: t, roughness: 0.92 })); m.rotation.x = -Math.PI / 2; m.position.set(x, 0.058, z); m.receiveShadow = true; scene.add(m); };
   // routes vers les chantiers : bande axiale dans le sens de la route, raccord propre sur l'anneau
   const branch = (len, wd, x, z, alongX) => {
