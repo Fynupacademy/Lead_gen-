@@ -42,7 +42,7 @@ function nb(text: string): string {
 const NON_MERCI =
   "Et si ce n’est pas pour vous, un simple «¤non merci¤» suffit¤: je ne vous recontacterai plus.";
 
-function build(ouverture: string, outil: string, question: string, page = "avec une courte vidéo"): string {
+function build(ouverture: string, outil: string, question: string, page = "avec une courte vidéo et un exemple d’outil que j’ai réalisé, mon appli Devis Vocal"): string {
   return `Bonjour à toute l’équipe de {{NomEntreprise}},
 
 ${ouverture}
