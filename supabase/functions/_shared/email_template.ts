@@ -15,23 +15,23 @@ export type Secteur = "batiment" | "alimentaire" | "personne" | "generique" | "r
 const KNOWN_SECTEURS: Secteur[] = ["batiment", "alimentaire", "personne", "generique", "restauration"];
 
 const SUBJECTS: Record<Secteur, string> = {
-  batiment: "Vos devis du soir : 5 750 CHF par an ?",
-  restauration: "4 000 CHF par point de coût matières",
-  personne: "Votre chiffre d’affaires, vous le suivez quand ?",
-  alimentaire: "20 000 CHF d’invendus par an ?",
-  generique: "Des outils faits pour votre façon de travailler",
+  batiment: "Un coup de main pour vos devis",
+  restauration: "Un coup de main pour vos marges",
+  personne: "Un coup de main pour vos chiffres",
+  alimentaire: "Un coup de main pour vos stocks",
+  generique: "Un coup de main pour votre gestion",
 };
 
 export function subjectFor(secteur: string): string {
   return SUBJECTS[(secteur || "").toLowerCase() as Secteur] ?? SUBJECTS.generique;
 }
 
-// Structure commune (texte validé par Pierre-Olivier) : accroche chiffrée, l'outil, qui je suis
-// (outils digitaux + accompagnement de gestion, que ça aille bien ou mal), la vidéo, le « oui ».
+// Structure commune (texte validé par Pierre-Olivier) : ouverture du métier, qui je suis (terrain
+// d'abord, puis comptable de formation), résultat et outil, plaquette et site, question fermée.
 // ¤ = espace insécable (évite un « : » ou un montant coupé en fin de ligne), converti par nb().
-const QUI_JE_SUIS = `Je suis Pierre-Olivier D’Oria, de FynUp Consulting. Je conçois des outils sur mesure pour votre gestion de tous les jours, accessibles sur natel ou sur PC. Certifié Anthropic, j’utilise l’intelligence artificielle au quotidien pour vous faire gagner du temps, et je peux aussi vous aider à l’utiliser.
+const QUI_JE_SUIS = `Je suis Pierre-Olivier D’Oria, de FynUp Consulting. Depuis plus de 20¤ans, je travaille sur le terrain dans la gestion opérationnelle et financière, avec des portefeuilles allant jusqu’à 15¤millions de chiffre d’affaires. Comptable de formation, je connais plusieurs secteurs, dont le commerce de détail et la restauration.
 
-Avec plus de 20 ans d’expérience sur le terrain, j’ai piloté la gestion opérationnelle et financière de portefeuilles allant jusqu’à 15¤millions de chiffre d’affaires. Je connais les problématiques du quotidien d’une entreprise et je peux vous accompagner, pour améliorer vos résultats ou si la situation est compliquée.`;
+Je suis spécialisé dans l’optimisation de la rentabilité et la gestion saine de la trésorerie, pour développer vos affaires. Aujourd’hui, je vous aide aussi à gagner du temps avec des outils sur mesure.`;
 
 function nb(text: string): string {
   return text.replaceAll("¤", String.fromCharCode(160));
@@ -42,59 +42,74 @@ function nb(text: string): string {
 const NON_MERCI =
   "Et si ce n’est pas pour vous, un simple «¤non merci¤» suffit¤: je ne vous recontacterai plus.";
 
-function build(accroche: string, outil: string, cta: string): string {
+function build(ouverture: string, outil: string, question: string, page = "avec une courte vidéo"): string {
   return `Bonjour à toute l’équipe de {{NomEntreprise}},
 
-${accroche}
-
-${outil}
+${ouverture}
 
 ${QUI_JE_SUIS}
 
-Pour en savoir plus sur FynUp¤: www.fynup-consulting.ch
+${outil}
 
-Moins d’une minute de vidéo pour découvrir mes services¤:
+Ma plaquette d’information, ${page}¤:
 {{lien}}
 
-${cta}
+Mon site¤:
+www.fynup-consulting.ch
+
+${question} Un simple «¤oui¤» en réponse suffit.
+
+Pour une question ou un conseil, nous pouvons aussi en discuter sans engagement.
 
 ${NON_MERCI}
 
 {{signature}}`;
 }
 
-const CTA_SITUATION = "Si ça vous parle, répondez simplement «¤oui¤», je vous le montre en situation.";
-const CTA_CHIFFRES = "Si ça vous parle, répondez simplement «¤oui¤», je vous le montre avec vos chiffres.";
+// Résultat réel de la dernière mission (pertes de marchandises) : secteurs avec de la marchandise.
+const RESULTAT_PERTES =
+  "Un résultat concret¤: lors de ma dernière mission, j’ai réduit les pertes de marchandises de plus de 30¤%.";
+
+const QUESTION_CHIFFRES = "Est-ce que je peux vous montrer un tableau de bord avec vos chiffres¤?";
 
 const TEMPLATES: Record<Secteur, string> = {
   batiment: build(
-    "Un devis le soir, une fois le chantier terminé, c’est au minimum 30¤minutes. Cinq par semaine, ça fait 2¤h¤30 de votre temps. À 50¤CHF de l’heure sur 46¤semaines, on arrive à environ 5¤750¤CHF par an.",
-    "C’est pour ça que je développe des solutions digitales, comme une appli vocale¤: vous dictez le devis directement sur le chantier, depuis votre natel, et il est prêt à envoyer. Fini les soirées devant l’ordinateur.",
-    CTA_SITUATION,
+    "Les journées de chantier sont déjà longues, et le soir il reste souvent les devis à faire.",
+    `Concrètement¤: rien que les devis, à 5 par semaine et 30¤minutes chacun, c’est 2¤h¤30. Avec la facturation et le reste de l’administratif, vous y passez bien plus.
+
+C’est pour ça que j’ai développé une appli vocale¤: vous dictez le devis sur place, depuis votre natel, et il est prêt à envoyer. La facturation est aussi dedans, tout est au même endroit.`,
+    "Est-ce que je peux vous montrer l’appli sur un de vos devis¤?",
+    "avec la démo de l’appli",
   ),
 
   alimentaire: build(
-    "Sur 200¤000¤CHF d’achats par an, si 10¤% partent en invendus ou en pertes, c’est 20¤000¤CHF qui s’envolent. Et sans suivi du stock, c’est difficile de le voir.",
-    "C’est pour ça que je développe des solutions digitales, comme des tableaux de bord intelligents¤: vos ventes, vos stocks et vos marges en un coup d’œil.",
-    CTA_CHIFFRES,
+    "Entre les clients, les commandes et les livraisons, les invendus passent vite inaperçus.",
+    `${RESULTAT_PERTES}
+
+Je développe aussi des tableaux de bord¤: vous suivez vos ventes, vos stocks et vos marges au même endroit.`,
+    QUESTION_CHIFFRES,
   ),
 
   restauration: build(
-    "Sur 400¤000¤CHF de chiffre d’affaires, un seul point de coût matières en trop, c’est 4¤000¤CHF par an. Et quand on regarde la marge seulement en fin de mois, il est souvent trop tard pour corriger.",
-    "C’est pour ça que je développe des solutions digitales, comme des tableaux de bord intelligents¤: vos coûts, vos marges et votre chiffre d’affaires, jour après jour.",
-    CTA_CHIFFRES,
+    "Entre le service, l’équipe et les commandes, il reste peu de temps pour regarder les chiffres.",
+    `${RESULTAT_PERTES}
+
+Je développe aussi des tableaux de bord¤: vous suivez vos coûts, vos marges et votre chiffre d’affaires au même endroit.`,
+    QUESTION_CHIFFRES,
   ),
 
   personne: build(
-    "Entre les rendez-vous, les prestations et la caisse, on n’a pas toujours le temps de regarder où en est vraiment l’activité. Le suivi du chiffre d’affaires passe vite au second plan.",
-    "C’est pour ça que je développe des solutions digitales, comme des tableaux de bord intelligents¤: votre chiffre d’affaires et vos encaissements en un coup d’œil.",
-    CTA_CHIFFRES,
+    "Entre les rendez-vous, les prestations et la caisse, il reste peu de temps pour regarder les chiffres.",
+    "Je développe aussi des tableaux de bord¤: votre chiffre d’affaires et vos encaissements au même endroit. Vous gagnez du temps sur le suivi de votre caisse.",
+    QUESTION_CHIFFRES,
   ),
 
   generique: build(
-    "Chaque entreprise travaille à sa façon, et les logiciels standards obligent souvent à s’adapter à l’outil, alors que ce devrait être l’inverse.",
-    "C’est pour ça que je développe des solutions digitales sur mesure¤: devis, suivi financier, gestion des clients, tâches répétitives automatisées.",
-    CTA_SITUATION,
+    "Chaque entreprise travaille à sa façon, et les logiciels standards obligent souvent à s’adapter à l’outil.",
+    `${RESULTAT_PERTES}
+
+Je développe aussi des outils faits pour votre façon de travailler¤: devis, suivi financier, gestion des clients, tâches répétitives automatisées.`,
+    "Est-ce que je peux vous montrer ce que cela donnerait chez vous¤?",
   ),
 };
 
