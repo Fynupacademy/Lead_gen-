@@ -15,11 +15,11 @@ export type Secteur = "batiment" | "alimentaire" | "personne" | "generique" | "r
 const KNOWN_SECTEURS: Secteur[] = ["batiment", "alimentaire", "personne", "generique", "restauration"];
 
 const SUBJECTS: Record<Secteur, string> = {
-  batiment: "Un coup de main pour vos devis",
-  restauration: "Un coup de main pour vos marges",
-  personne: "Un coup de main pour vos chiffres",
-  alimentaire: "Un coup de main pour vos stocks",
-  generique: "Un coup de main pour votre gestion",
+  batiment: "Vos devis dictés depuis le chantier",
+  restauration: "Vos marges et vos pertes sous contrôle",
+  personne: "Moins de temps sur votre caisse",
+  alimentaire: "Moins de pertes sur vos marchandises",
+  generique: "Un outil fait pour votre entreprise",
 };
 
 export function subjectFor(secteur: string): string {
@@ -164,56 +164,53 @@ export interface GeneratedEmail {
 }
 
 // Relance manuelle (7 jours après l'envoi, jamais automatique). Texte validé par Pierre-Olivier :
-// ouverture commune (empathie sur le temps), résultat concret du métier, « certains de vos
-// confrères », choix simple en fin de mail. Objet propre à chaque métier, sans « Re: »
-// (un faux « Re: » est vu comme trompeur). Pas de vidéo : l'objectif est un échange de 10 minutes.
+// ton doux, l'évolution vers l'IA, invitation à voir la page, prise de contact libre. Objet propre
+// à chaque métier, sans « Re: » (un faux « Re: » est vu comme trompeur).
 const RELANCE_OUVERTURE =
-  "Je sais que vous êtes très sollicités par mail. C’est justement pour ça que j’ai créé ce service¤: vous faire gagner du temps, pas vous en prendre.";
+  "Je sais que vous êtes très sollicités par mail. C’est justement pour ça que j’ai créé mes services¤: vous faire gagner du temps, pas vous en prendre.";
 
-const RELANCE_CONFRERES = "Certains de vos confrères l’utilisent déjà.";
+const RELANCE_IA =
+  "Les entreprises évoluent et se mettent progressivement à l’intelligence artificielle pour gagner du temps et en efficacité, avec des effets rapides au quotidien. Je l’utilise tous les jours et je peux vous aider à en profiter, sans vous compliquer la vie.";
 
-// Rendez-vous Cal.com proposé dans la relance : l'analyse de 15 minutes offerte.
-const RELANCE_CAL_LINK = "https://cal.com/fynup-consulting/15min";
+const RELANCE_RESULTATS =
+  "Je vous apporte des résultats concrets pour développer et optimiser vos affaires.";
 
-const RELANCE_CTA_FIN =
-  "Plutôt cette semaine ou la semaine prochaine ? Répondez-moi simplement, ou choisissez directement votre créneau ici¤:";
+// Seul moyen de contact écrit dans la relance (pas de lien de rendez-vous).
+const RELANCE_EMAIL = "contact@fynup-consulting.ch";
 
-const RELANCE_APPEL =
-  "Vous pouvez aussi m’appeler au +41 76 506 28 71 pour plus d’informations. Je vous renseigne sans engagement.";
+const RELANCE_CONTACT =
+  "Pour une question ou un conseil, je vous réponds sans engagement. Vous pouvez m’écrire à¤:";
 
 const RELANCE_SIGNATURE =
-  "Je vous souhaite une excellente journée,\n\nPierre-Olivier D’Oria\nFynUp Consulting\nwww.fynup-consulting.ch";
+  "Je vous souhaite une excellente journée,\n\nPierre-Olivier D’Oria\nFynUp Consulting\n+41 76 506 28 71\nwww.fynup-consulting.ch";
 
-const RELANCES: Record<Secteur, { subject: string; corps: string; demo: string }> = {
+const VOIR_EXEMPLE = "ma plaquette et un exemple d’outil que j’ai réalisé";
+
+const RELANCES: Record<Secteur, { subject: string; situation: string; voir: string }> = {
   batiment: {
-    subject: "Votre devis dicté sur le chantier, facture QR comprise",
-    corps:
-      "Sur le chantier, vous dictez le devis avec votre voix. Il est prêt à envoyer, et la facture QR, aux normes suisses, suit en un clic. Fini les soirées devant l’ordinateur.",
-    demo: "sur vos vrais devis",
+    subject: "Au sujet de vos devis",
+    situation: "Si les devis vous prennent du temps le soir",
+    voir: "la démo de mon appli",
   },
   restauration: {
-    subject: "Vos marges du jour, sans attendre la fin du mois",
-    corps:
-      "Pendant le service, pas le temps de regarder les chiffres. Pourtant, un seul point de coût matières en trop, c’est 4¤000¤CHF par an sur 400¤000¤CHF de chiffre d’affaires. Avec le tableau de bord, vous voyez vos coûts et vos marges jour après jour, sur natel ou sur PC.",
-    demo: "avec vos vrais chiffres",
+    subject: "Au sujet de vos marges",
+    situation: "Si suivre vos coûts et vos marges vous prend du temps",
+    voir: VOIR_EXEMPLE,
   },
   alimentaire: {
-    subject: "Vos invendus visibles avant qu’ils ne coûtent",
-    corps:
-      "Entre les achats, la production et les ventes, les invendus passent inaperçus. Sur 200¤000¤CHF d’achats, 10¤% de pertes, c’est 20¤000¤CHF. Avec le tableau de bord, vous voyez ventes, stocks et marges en un coup d’œil, sur natel ou sur PC.",
-    demo: "avec vos vrais chiffres",
+    subject: "Au sujet de vos pertes",
+    situation: "Si les pertes et les stocks vous préoccupent",
+    voir: VOIR_EXEMPLE,
   },
   personne: {
-    subject: "Votre chiffre d’affaires en un coup d’œil",
-    corps:
-      "Entre les rendez-vous, les prestations et la caisse, le suivi du chiffre d’affaires passe au second plan. Avec le tableau de bord, vous voyez votre chiffre d’affaires et vos encaissements en un coup d’œil, sur natel ou sur PC.",
-    demo: "avec vos vrais chiffres",
+    subject: "Au sujet de votre caisse",
+    situation: "Si le suivi de la caisse vous prend du temps",
+    voir: VOIR_EXEMPLE,
   },
   generique: {
-    subject: "Moins d’administratif, plus de temps pour votre métier",
-    corps:
-      "Les logiciels standards vous obligent à vous adapter à l’outil. Ici, c’est l’inverse¤: devis, suivi financier, gestion des clients, tâches répétitives automatisées, sur mesure pour votre façon de travailler.",
-    demo: "sur un cas concret de votre quotidien",
+    subject: "Au sujet de votre gestion",
+    situation: "Si certaines tâches vous prennent trop de temps",
+    voir: VOIR_EXEMPLE,
   },
 };
 
@@ -232,12 +229,15 @@ export function generateRelance(nom: string, secteur: string): string {
 
 ${RELANCE_OUVERTURE}
 
-${r.corps} ${RELANCE_CONFRERES}
+${RELANCE_IA}
 
-Je vous montre volontiers, ${r.demo}, ce que cela peut donner. ${RELANCE_CTA_FIN}
-${RELANCE_CAL_LINK}
+${RELANCE_RESULTATS}
 
-${RELANCE_APPEL}
+${r.situation}, je vous invite à regarder ${r.voir}¤:
+${LIEN_URL}
+
+${RELANCE_CONTACT}
+${RELANCE_EMAIL}
 
 ${NON_MERCI}
 
